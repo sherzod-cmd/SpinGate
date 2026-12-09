@@ -44,7 +44,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    /* ==================== TITLE SCREEN (1:1 SPLIT LAYOUT) ==================== */
+    /* ==================== TITLE SCREEN ==================== */
     #title-screen {
       position: fixed;
       inset: 0;
@@ -58,19 +58,16 @@
     }
     .title-left {
       width: 44%;
-      min-width: 280px;
+      min-width: 260px;
       height: 100%;
       background: var(--card);
       border-right: 1.5px solid var(--border);
-      padding: 36px 40px 24px 44px;
+      padding: 32px 36px 22px 40px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       position: relative;
       z-index: 2;
-    }
-    .brand-block {
-      margin-top: 8px;
     }
     .brand-title {
       margin: 0;
@@ -81,7 +78,7 @@
       text-transform: uppercase;
     }
     .brand-sub {
-      margin: 12px 0 0;
+      margin: 10px 0 0;
       font-size: 13px;
       color: var(--muted);
       font-weight: 500;
@@ -167,19 +164,20 @@
       flex-direction: column;
       background: var(--bg);
       position: relative;
+      overflow: hidden;
     }
 
-    /* Top HUD */
     .top-hud {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
       z-index: 15;
-      padding: 8px 12px;
+      padding: 8px 10px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 8px;
       pointer-events: none;
     }
     .top-left-hud {
@@ -187,16 +185,18 @@
       flex-direction: column;
       gap: 6px;
       pointer-events: auto;
+      min-width: 0;
+      flex: 1;
     }
     .top-btn-row {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
     .circle-icon-btn {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 1.5px solid var(--border);
       background: var(--card);
@@ -206,8 +206,9 @@
       justify-content: center;
       cursor: pointer;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11px;
       padding: 0;
+      flex-shrink: 0;
     }
     .circle-icon-btn:active {
       background: var(--accent);
@@ -215,17 +216,19 @@
     }
     .status-chip {
       height: 28px;
-      padding: 0 11px;
+      padding: 0 10px;
       border-radius: 999px;
       border: 1.5px solid var(--border);
       background: var(--card);
       color: var(--fg);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .status-chip:active {
       background: var(--accent);
@@ -233,7 +236,7 @@
     }
     .mini-badge-row {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -242,56 +245,68 @@
       color: var(--fg);
       border: 1.25px solid var(--border);
       border-radius: 999px;
-      padding: 2px 7px;
-      font-size: 10px;
+      padding: 2px 6px;
+      font-size: 9px;
       font-weight: 800;
-    }
-    .tiny-pill.dark-pill {
-      background: var(--accent);
-      color: var(--btn-text);
+      white-space: nowrap;
     }
 
     .top-right-hud {
       text-align: right;
       line-height: 1.2;
       pointer-events: auto;
-      background: rgba(246, 246, 243, 0.85);
+      background: rgba(246, 246, 243, 0.9);
       padding: 4px 8px;
       border-radius: 8px;
+      border: 1px solid rgba(17, 17, 17, 0.14);
+      max-width: 46vw;
+      min-width: 0;
+      overflow: hidden;
+      flex-shrink: 0;
     }
     body.dark .top-right-hud {
-      background: rgba(17, 17, 17, 0.85);
+      background: rgba(24, 24, 24, 0.9);
+      border-color: rgba(244, 244, 241, 0.16);
     }
     .money-readout {
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.5px;
       font-variant-numeric: tabular-nums;
       display: flex;
       align-items: center;
       justify-content: flex-end;
       gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .money-dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: var(--fg);
       display: inline-block;
+      flex-shrink: 0;
     }
     .sub-readout {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--fg);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .muted-readout {
-      font-size: 9.5px;
+      font-size: 9px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Canvas viewport */
     #game-wrap {
       position: relative;
       flex: 1;
@@ -305,14 +320,13 @@
       height: 100%;
     }
 
-    /* Floating pills */
     .hud-pills {
       position: absolute;
-      top: 52px;
+      top: 54px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
       justify-content: center;
       max-width: 92%;
@@ -320,20 +334,20 @@
       z-index: 12;
     }
     .pill {
-      padding: 2px 9px;
+      padding: 2px 8px;
       border: 1.5px solid var(--border);
       background: var(--card);
       color: var(--fg);
       border-radius: 999px;
       font-weight: 800;
-      font-size: 10px;
+      font-size: 9.5px;
+      white-space: nowrap;
     }
     .pill.active-alert {
       background: var(--accent);
       color: var(--btn-text);
     }
 
-    /* Center prompt pill */
     #hint-pill {
       position: absolute;
       bottom: 104px;
@@ -343,8 +357,8 @@
       color: var(--fg);
       border: 1.5px solid var(--border);
       border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 11px;
+      padding: 4px 12px;
+      font-size: 10.5px;
       font-weight: 700;
       white-space: nowrap;
       pointer-events: none;
@@ -352,7 +366,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
-    /* Bottom corner tags */
     .corner-tag {
       position: absolute;
       bottom: 8px;
@@ -361,40 +374,50 @@
       color: var(--fg);
       border: 1.5px solid var(--border);
       border-radius: 7px;
-      padding: 4px 9px;
-      font-size: 10px;
+      padding: 4px 8px;
+      font-size: 9.5px;
       font-weight: 700;
       cursor: pointer;
+      max-width: 42vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .corner-tag:active {
       background: var(--accent);
       color: var(--btn-text);
     }
-    #tag-left { left: 10px; }
-    #tag-right { right: 10px; }
+    #tag-left { left: 8px; }
+    #tag-right { right: 8px; }
 
-    /* ==================== CIRCULAR UPGRADE DOCK ==================== */
+    /* ==================== CIRCULAR UPGRADE DOCK (OVERFLOW-SAFE) ==================== */
     .dock-container {
       position: absolute;
-      bottom: 24px;
+      bottom: 26px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 15;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      max-width: 98vw;
+      width: calc(100% - 12px);
+      max-width: 760px;
+      pointer-events: none;
     }
     .dock-frame {
+      pointer-events: auto;
       background: var(--card);
       border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 7px 14px 8px;
+      border-radius: 20px;
+      padding: 7px 8px 7px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 3px;
+      width: 100%;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
       position: relative;
+      overflow: hidden;
     }
     .dock-slot {
       display: flex;
@@ -402,24 +425,29 @@
       align-items: center;
       gap: 2px;
       position: relative;
-      min-width: 42px;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 78px;
     }
     .slot-top-label {
       position: absolute;
-      top: -15px;
+      top: -14px;
       background: var(--card);
       color: var(--fg);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 0 4px;
-      font-size: 8px;
+      padding: 0 3px;
+      font-size: 7.5px;
       font-weight: 800;
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       pointer-events: none;
     }
     .round-upg-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       border: 1.75px solid var(--border);
       background: var(--card);
@@ -430,6 +458,7 @@
       cursor: pointer;
       padding: 0;
       position: relative;
+      flex-shrink: 0;
       transition: transform 0.08s ease, background 0.12s ease;
     }
     .round-upg-btn:hover:not(:disabled) {
@@ -450,14 +479,14 @@
     }
     .slot-idx-dot {
       position: absolute;
-      bottom: -6px;
+      bottom: -5px;
       width: 12px;
       height: 12px;
       border-radius: 50%;
       background: var(--card);
       color: var(--fg);
       border: 1.25px solid var(--border);
-      font-size: 8px;
+      font-size: 7.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -465,27 +494,31 @@
       line-height: 1;
     }
     .slot-cost-text {
-      margin-top: 5px;
-      font-size: 9px;
+      margin-top: 4px;
+      font-size: 8.5px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 2px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      display: block;
     }
 
-    /* Center Rebirth Button */
     .rebirth-slot {
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin: 0 4px;
-      transform: translateY(-6px);
+      margin: 0 2px;
+      transform: translateY(-4px);
+      flex: 0 0 auto;
+      max-width: 68px;
+      overflow: hidden;
     }
     .rebirth-circle-btn {
-      width: 54px;
-      height: 54px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
       border: 2px solid var(--border);
       background: var(--card);
@@ -496,6 +529,7 @@
       justify-content: center;
       cursor: pointer;
       padding: 0;
+      flex-shrink: 0;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
     }
     .rebirth-circle-btn:not(:disabled):hover {
@@ -510,34 +544,37 @@
       cursor: not-allowed;
     }
     .rebirth-label {
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 900;
       margin-top: 1px;
       letter-spacing: -0.2px;
     }
     .rebirth-gain-sub {
-      margin-top: 3px;
-      font-size: 9.5px;
+      margin-top: 2px;
+      font-size: 8.5px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Blade count +/- mini stepper on blade button */
     .blade-mini-controls {
       position: absolute;
-      top: -16px;
+      top: -15px;
       display: flex;
-      gap: 3px;
+      gap: 2px;
       z-index: 4;
     }
     .blade-step-btn {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       border: 1.25px solid var(--border);
       background: var(--card);
       color: var(--fg);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 900;
       line-height: 1;
       padding: 0;
@@ -551,32 +588,29 @@
       color: var(--btn-text);
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 640px) {
       .dock-frame {
-        gap: 4px;
-        padding: 6px 8px 7px;
-        border-radius: 18px;
-      }
-      .dock-slot {
-        min-width: 32px;
+        gap: 2px;
+        padding: 6px 5px 6px;
+        border-radius: 16px;
       }
       .round-upg-btn {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
       }
       .rebirth-circle-btn {
-        width: 44px;
-        height: 44px;
+        width: 42px;
+        height: 42px;
       }
       .slot-cost-text, .rebirth-gain-sub {
-        font-size: 8px;
+        font-size: 7.5px;
       }
       .money-readout {
-        font-size: 15px;
+        font-size: 14px;
       }
     }
 
-    /* ==================== MODALS (REOPEN LAB, CONTRACTS, INFO) ==================== */
+    /* ==================== MODALS ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -642,6 +676,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
+      min-width: 0;
     }
     .lab-card:disabled {
       opacity: 0.42;
@@ -653,20 +688,24 @@
     .lab-card-top {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      gap: 4px;
+      font-size: 10.5px;
       font-weight: 800;
     }
     .lab-card-desc {
-      font-size: 9.5px;
+      font-size: 9px;
       color: var(--muted);
     }
     .lab-card:not(:disabled):active .lab-card-desc {
       color: inherit;
     }
     .lab-card-cost {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 900;
       margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .perk-choice {
       background: var(--bg);
@@ -715,7 +754,6 @@
   </style>
 </head>
 <body>
-  <!-- ==================== TITLE SCREEN ==================== -->
   <div id="title-screen">
     <div class="title-left">
       <div class="brand-block">
@@ -742,7 +780,6 @@
     </div>
   </div>
 
-  <!-- ==================== MAIN GAME SHELL ==================== -->
   <div id="app-shell">
     <div id="game-wrap">
       <canvas id="game"></canvas>
@@ -770,28 +807,24 @@
       <div class="hud-pills" id="hud-pills"></div>
       <div id="hint-pill">Hold and move in a circle (16 turns = Gulp!)</div>
 
-      <!-- Circular Upgrade Dock -->
       <div class="dock-container">
         <div class="dock-frame">
-          <!-- 1: Walk-ins / Crowd -->
           <div class="dock-slot">
             <span class="slot-top-label" id="top-walkin">Lv1</span>
             <button class="round-upg-btn" id="upg-walkin" title="Walk-in Promotion">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M11 5L6 9H2v6h4l5 4V5z"/>
                 <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
-                <path d="M19 5a9 9 0 0 1 0 14"/>
               </svg>
               <span class="slot-idx-dot">1</span>
             </button>
             <span class="slot-cost-text" id="cost-walkin">$3</span>
           </div>
 
-          <!-- 2: Gear & Flywheel -->
           <div class="dock-slot">
             <span class="slot-top-label" id="top-gear">Lv1</span>
             <button class="round-upg-btn" id="upg-gear" title="Gear & Flywheel">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <circle cx="12" cy="12" r="3"/>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
               </svg>
@@ -800,11 +833,10 @@
             <span class="slot-cost-text" id="cost-gear">$8</span>
           </div>
 
-          <!-- 3: Automatic Drive -->
           <div class="dock-slot">
             <span class="slot-top-label" id="top-auto">Lv0</span>
             <button class="round-upg-btn" id="upg-auto" title="Automatic Drive">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <circle cx="12" cy="12" r="9"/>
                 <polyline points="12 7 12 12 15.5 14"/>
               </svg>
@@ -813,11 +845,10 @@
             <span class="slot-cost-text" id="cost-auto">$25</span>
           </div>
 
-          <!-- 4: Rush / Surge -->
           <div class="dock-slot">
             <span class="slot-top-label" id="top-rush">4x</span>
             <button class="round-upg-btn" id="upg-rush" title="Ad Campaign Rush">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
               </svg>
               <span class="slot-idx-dot">4</span>
@@ -825,10 +856,9 @@
             <span class="slot-cost-text" id="cost-rush">$150</span>
           </div>
 
-          <!-- CENTER: REBIRTH / REOPEN -->
           <div class="rebirth-slot">
             <button class="rebirth-circle-btn" id="upg-rebirth" title="Rebirth / Reopen">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
                 <polyline points="21 3 21 9 15 9"/>
               </svg>
@@ -837,11 +867,10 @@
             <span class="rebirth-gain-sub" id="rebirth-gain">⚡+0</span>
           </div>
 
-          <!-- 5: Door Expansion -->
           <div class="dock-slot">
             <span class="slot-top-label" id="top-expand">Lv1</span>
             <button class="round-upg-btn" id="upg-expand" title="Door Expansion">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="15 3 21 3 21 9"/>
                 <polyline points="9 21 3 21 3 15"/>
                 <line x1="21" y1="3" x2="14" y2="10"/>
@@ -852,14 +881,13 @@
             <span class="slot-cost-text" id="cost-expand">$30</span>
           </div>
 
-          <!-- 6: Blade Morph & Count (+/-) -->
           <div class="dock-slot">
             <div class="blade-mini-controls">
               <button class="blade-step-btn" id="btn-blade-minus" title="Kamaytirish (-)">-</button>
               <button class="blade-step-btn" id="btn-blade-plus" title="Ko'paytirish (+)">+</button>
             </div>
             <button class="round-upg-btn" id="upg-blades" title="Blade Shape & Count">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <path d="M12 12c0-4 3-7 7-7"/>
                 <path d="M12 12c4 0 7 3 7 7"/>
                 <path d="M12 12c0 4-3 7-7 7"/>
@@ -871,11 +899,10 @@
             <span class="slot-cost-text" id="cost-blades">$60</span>
           </div>
 
-          <!-- 7: Admission Fee -->
           <div class="dock-slot">
             <span class="slot-top-label" id="top-fee">Lv1</span>
             <button class="round-upg-btn" id="upg-fee" title="Admission Fee">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <rect x="3" y="6" width="18" height="12" rx="2"/>
                 <line x1="8" y1="6" x2="8" y2="18" stroke-dasharray="2 2"/>
               </svg>
@@ -884,11 +911,10 @@
             <span class="slot-cost-text" id="cost-fee">$12</span>
           </div>
 
-          <!-- 8: Reopen Energy Lab / Transport -->
           <div class="dock-slot">
             <span class="slot-top-label" id="top-energy">⚡0</span>
             <button class="round-upg-btn" id="btn-open-lab" title="Energy Lab & Transit">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
               </svg>
               <span class="slot-idx-dot">8</span>
@@ -903,7 +929,6 @@
     </div>
   </div>
 
-  <!-- ==================== REOPEN & TRANSIT MODAL ==================== -->
   <div class="modal-backdrop" id="lab-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -975,7 +1000,6 @@
     </div>
   </div>
 
-  <!-- ==================== FRANCHISE CONTRACT MODAL ==================== -->
   <div class="modal-backdrop" id="perk-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -986,7 +1010,6 @@
     </div>
   </div>
 
-  <!-- ==================== INFO / CREDITS MODAL ==================== -->
   <div class="modal-backdrop" id="info-modal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1090,7 +1113,6 @@
     let W = 0, H = 0, cx = 0, cy = 0, baseR = 66;
     let TW = 0, TH = 0, tcx = 0, tcy = 0, tBaseR = 72;
 
-    // Slanted 3D isometric perspective parameters
     const TILT_Y = 0.60;
     const SKEW_X = -0.25;
     const BLADE_HEIGHT = 15;
@@ -1133,7 +1155,6 @@
 
     const WORLD_GOAL = 8_200_000_000;
 
-    // Pacing calibrated for up to ~3 hours of active play to reach 8.20B
     const state = {
       money: 0,
       globalPassed: 0,
@@ -1148,7 +1169,7 @@
       gearLvl: 1,
       autoLvl: 0,
       expandLvl: 1,
-      bladeTier: 0,      // 0: straight 3, 1: gentle curve 4, 2: swirl 6, 3: vortex 8, 4: turbo vortex 10
+      bladeTier: 0,
       activeBladeCount: 3,
 
       walkinLvl: 1,
@@ -1195,7 +1216,7 @@
     function formatNum(n) {
       if (!Number.isFinite(n)) return "MAX";
       if (n < 1000) return Math.floor(n).toString();
-      const units = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+      const units = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td"];
       let u = -1;
       let val = n;
       while (val >= 1000 && u < units.length - 1) {
@@ -1203,7 +1224,7 @@
         u++;
       }
       if (u < 0) return Math.floor(val).toString();
-      return val.toFixed(val >= 100 ? 1 : 2) + units[u];
+      return val.toFixed(val >= 100 ? 0 : 1) + units[u];
     }
 
     function getGateR() {
@@ -1440,7 +1461,6 @@
       ctx.restore();
     }
 
-    // Builds points along a blade from center hub to outer rim with dynamic curve
     function getBladeCurvePoints(bladeIdx, totalBlades, centerAngle, radius, curveAmt, originX, originY, zHeight) {
       const baseA = centerAngle + (bladeIdx * Math.PI * 2) / totalBlades;
       const steps = 10;
@@ -1472,7 +1492,6 @@
       bladeData.sort((a, b) => a.depthY - b.depthY);
 
       for (const bd of bladeData) {
-        // Side wall skirt of curved blade
         targetCtx.fillStyle = bg;
         targetCtx.strokeStyle = fg;
         targetCtx.lineWidth = 2.0;
@@ -1488,7 +1507,6 @@
         targetCtx.fill();
         targetCtx.stroke();
 
-        // Top curved vane stroke
         targetCtx.strokeStyle = fg;
         targetCtx.lineWidth = Math.max(2.6, 5.2 - bladeCount * 0.22);
         targetCtx.lineCap = "round";
@@ -1501,7 +1519,6 @@
         targetCtx.stroke();
       }
 
-      // Center axle column
       targetCtx.strokeStyle = fg;
       targetCtx.fillStyle = bg;
       targetCtx.lineWidth = 2.4;
@@ -1531,7 +1548,6 @@
       tCtx.clearRect(0, 0, TW, TH);
       const tAngle = now * 0.00055;
 
-      // Diagonal isometric corridor wall
       const p1 = toIso(tcx - TW * 0.7, tcy - tBaseR * 0.2, 0, tcx, tcy);
       const p2 = toIso(tcx - tBaseR, tcy - tBaseR * 0.2, 0, tcx, tcy);
       const p3 = toIso(tcx + tBaseR, tcy + tBaseR * 0.2, 0, tcx, tcy);
@@ -1556,7 +1572,6 @@
 
       drawMorphingBlades(tCtx, tcx, tcy, tBaseR, tAngle, 4, 0.35, fg, bg);
 
-      // Decorative crowd around title door
       for (let i = 0; i < 34; i++) {
         const ang = (i / 34) * Math.PI * 2 + now * 0.00025;
         const rad = tBaseR + 22 + (i % 4) * 18;
@@ -1610,7 +1625,6 @@
       document.getElementById("info-modal").classList.add("open");
     }
 
-    // Title screen interactions
     function startGame() {
       Sound.init();
       document.getElementById("title-screen").classList.add("hidden");
@@ -1673,7 +1687,6 @@
       `);
     });
 
-    // Pointer / Drag controls on game canvas
     let dragging = false;
     let lastPointerAngle = 0;
 
@@ -1737,7 +1750,6 @@
       dragging = false;
     });
 
-    // Top HUD buttons
     document.getElementById("btn-pause").addEventListener("click", () => {
       Sound.init();
       document.getElementById("title-screen").classList.remove("hidden");
@@ -1784,7 +1796,6 @@
       document.getElementById("info-modal").classList.remove("open");
     });
 
-    // Dock upgrade handlers
     document.getElementById("upg-walkin").addEventListener("click", () => {
       Sound.init();
       const c = getWalkinCost();
@@ -1820,7 +1831,6 @@
       if (state.money >= c) { state.money -= c; state.expandLvl++; Sound.playUpgrade(); }
     });
 
-    // Blade upgrade morphs shape & updates blade count
     document.getElementById("upg-blades").addEventListener("click", () => {
       Sound.init();
       if (state.bladeTier >= bladeTierCosts.length) return;
@@ -1834,7 +1844,6 @@
       }
     });
 
-    // Dynamic blade count increase/decrease (+/-)
     document.getElementById("btn-blade-plus").addEventListener("click", (e) => {
       e.stopPropagation();
       Sound.init();
@@ -1859,7 +1868,6 @@
       if (state.money >= c) { state.money -= c; state.feeLvl++; Sound.playUpgrade(); }
     });
 
-    // Lab & Transit handlers
     document.getElementById("upg-special").addEventListener("click", () => {
       Sound.init();
       const c = getSpecialCost();
@@ -1908,7 +1916,6 @@
       }
     });
 
-    // Rebirth handler
     document.getElementById("upg-rebirth").addEventListener("click", () => {
       if (state.pausedForPerk) return;
       Sound.init();
@@ -2194,7 +2201,6 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // Subtle diagonal architectural perspective guide lines
       ctx.save();
       ctx.strokeStyle = fg;
       ctx.globalAlpha = 0.07;
@@ -2211,7 +2217,6 @@
 
       const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 1.5;
 
-      // Diagonal slanted corridor wall with 3D thickness
       const leftWallStart = toIso(-W * 0.5, cy + pulse, 0);
       const leftWallEnd = toIso(cx - gateR, cy + pulse, 0);
       const rightWallStart = toIso(cx + gateR, cy + pulse, 0);
@@ -2253,7 +2258,6 @@
         ctx.restore();
       }
 
-      // Revolving door base & upper rim ellipses
       ctx.strokeStyle = fg;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -2265,13 +2269,11 @@
       ctx.ellipse(cx, cy - BLADE_HEIGHT, gateR, gateR * TILT_Y, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Morphing curved 3D blades
       const curveAmt = bladeTierCurve[state.bladeTier] || 0;
       drawMorphingBlades(ctx, cx, cy, gateR, state.angle, state.activeBladeCount, curveAmt, fg, bg);
 
       for (const v of vehicles) drawVehicle(v, fg, bg);
 
-      // Depth-sorted ink stick-figure guests
       const sortedPeople = [...people].sort((a, b) => a.y - b.y);
       for (const p of sortedPeople) drawStickPerson(p, fg, bg);
 
@@ -2302,7 +2304,6 @@
       document.getElementById("modal-global").textContent = `${formatNum(state.globalPassed)} / 8.20B`;
       document.getElementById("modal-goal-fill").style.width = pct + "%";
 
-      // Active contracts badges
       const contractBadges = [];
       if (state.contracts.wordOfMouth > 0) contractBadges.push(`<span class="tiny-pill">+${state.contracts.wordOfMouth * 30}% Flow</span>`);
       if (state.contracts.loyaltyCard > 0) contractBadges.push(`<span class="tiny-pill">+${state.contracts.loyaltyCard * 45}% Pay</span>`);
@@ -2318,7 +2319,6 @@
       if (state.navierUnlocked) pills.push(`<span class="pill">Navier-Stokes</span>`);
       document.getElementById("hud-pills").innerHTML = pills.join("");
 
-      // Dock buttons state
       const wC = getWalkinCost();
       document.getElementById("top-walkin").textContent = `Lv${state.walkinLvl}`;
       document.getElementById("cost-walkin").textContent = `$${formatNum(wC)}`;
@@ -2366,7 +2366,6 @@
       document.getElementById("rebirth-gain").textContent = `⚡+${rGain}`;
       document.getElementById("upg-rebirth").disabled = rGain <= 0 || state.pausedForPerk;
 
-      // Lab modal items
       const sC = getSpecialCost();
       document.getElementById("lvl-special").textContent = `Lv ${state.specialLvl}`;
       document.getElementById("cost-special").textContent = `$${formatNum(sC)}`;
