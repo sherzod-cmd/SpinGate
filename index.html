@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111111" />
-  <link rel="manifest" href="./manifest.json" />
   <title>SPINGATE</title>
   <style>
     :root {
@@ -1117,18 +1116,15 @@
     const BLADE_HEIGHT = 15;
 
     function getTiltY() {
-      // As expandLvl grows, camera pulls back and looks down from slightly higher angle
       const zoomFactor = getCameraZoom();
       return Math.max(0.46, Math.min(0.66, 0.58 + (1 - zoomFactor) * 0.18));
     }
 
     function getCameraZoom() {
-      // Zoom out smoothly as Door Expansion (expandLvl) increases
       return Math.max(0.54, 1 / (1 + Math.max(0, state.expandLvl - 1) * 0.032));
     }
 
     function getGuestScaleFactor() {
-      // People appear smaller as the door expands and camera zooms out
       const z = getCameraZoom();
       return Math.max(0.46, z * 0.92);
     }
@@ -1244,7 +1240,6 @@
     }
 
     function getGateR() {
-      // Door expands noticeably in world units while camera zooms out for wider view
       return Math.min(190, baseR + (state.expandLvl - 1) * 5.5);
     }
 
@@ -1347,7 +1342,6 @@
       popups.push({ x, y, text, life: 1 });
     }
 
-    // Character styled like reference screenshot: round dark head with crisp white rim, compact torso & legs
     function drawFigure(p, fg, bg, tiltY, zoom) {
       const iso = toIso(p.x, p.y, p.z || 0, cx, cy, tiltY, zoom);
       const s = p.baseScale * getGuestScaleFactor();
@@ -1363,7 +1357,6 @@
       const stride = Math.sin(p.walkPhase) * (p.state === "queue" ? 3.8 : 2.6);
       const hop = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.4 : 0;
 
-      // Ground contact shadow
       ctx.fillStyle = fg;
       ctx.globalAlpha = 0.18;
       ctx.beginPath();
@@ -1376,7 +1369,6 @@
       const shoulderY = -12.5 - hop;
       const headY = -17.5 - hop;
 
-      // Short sturdy legs with white outline for crisp readability in crowds
       ctx.strokeStyle = bg;
       ctx.lineWidth = 4.6;
       ctx.lineCap = "round";
@@ -1396,7 +1388,6 @@
       ctx.lineTo(1.4 - stride, footY);
       ctx.stroke();
 
-      // Rounded compact torso capsule
       ctx.fillStyle = fg;
       ctx.strokeStyle = bg;
       ctx.lineWidth = 1.6;
@@ -1405,7 +1396,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Round head with crisp white border matching reference figure
       ctx.fillStyle = p.isSpecial ? bg : fg;
       ctx.strokeStyle = p.isSpecial ? fg : bg;
       ctx.lineWidth = 1.8;
@@ -1555,7 +1545,7 @@
         targetCtx.stroke();
 
         targetCtx.strokeStyle = fg;
-        targetCtx.lineWidth = Math.max(2.2, (5.2 - bladeCount * 0.22) * Math.max(0.72, zoom));
+        targetCtx.lineWidth = Math.max(2.6, (5.8 - bladeCount * 0.2) * Math.max(0.72, zoom));
         targetCtx.lineCap = "round";
         targetCtx.lineJoin = "round";
         targetCtx.beginPath();
@@ -1566,10 +1556,10 @@
         targetCtx.stroke();
       }
 
-      const hubW = 7 * Math.max(0.72, zoom);
+      const hubW = 12 * Math.max(0.72, zoom);
       targetCtx.strokeStyle = fg;
       targetCtx.fillStyle = bg;
-      targetCtx.lineWidth = 2.4 * Math.max(0.72, zoom);
+      targetCtx.lineWidth = 2.5 * Math.max(0.72, zoom);
       targetCtx.beginPath();
       targetCtx.moveTo(hubBottom.x - hubW, hubBottom.y);
       targetCtx.lineTo(hubTop.x - hubW, hubTop.y);
@@ -1577,16 +1567,32 @@
       targetCtx.lineTo(hubTop.x + hubW, hubTop.y);
       targetCtx.stroke();
 
-      targetCtx.fillStyle = fg;
-      targetCtx.beginPath();
-      targetCtx.ellipse(hubTop.x, hubTop.y, hubW * 1.2, hubW * 1.2 * tiltY, 0, 0, Math.PI * 2);
-      targetCtx.fill();
+      // Central ring / spoked hub matching reference scene
       targetCtx.fillStyle = bg;
+      targetCtx.strokeStyle = fg;
+      targetCtx.lineWidth = 3.0 * Math.max(0.72, zoom);
       targetCtx.beginPath();
-      targetCtx.ellipse(hubTop.x, hubTop.y, hubW * 0.45, hubW * 0.45 * tiltY, 0, 0, Math.PI * 2);
+      targetCtx.ellipse(hubTop.x, hubTop.y, hubW * 1.45, hubW * 1.45 * tiltY, 0, 0, Math.PI * 2);
       targetCtx.fill();
+      targetCtx.stroke();
+
+      targetCtx.lineWidth = 2.0 * Math.max(0.72, zoom);
+      targetCtx.beginPath();
+      targetCtx.ellipse(hubTop.x, hubTop.y, hubW * 0.85, hubW * 0.85 * tiltY, 0, 0, Math.PI * 2);
+      targetCtx.stroke();
+
+      for (let k = 0; k < 4; k++) {
+        const sa = angle + (k * Math.PI) / 2;
+        const sx = hubTop.x + Math.cos(sa) * hubW * 1.4;
+        const sy = hubTop.y + Math.sin(sa) * hubW * 1.4 * tiltY;
+        targetCtx.beginPath();
+        targetCtx.moveTo(hubTop.x, hubTop.y);
+        targetCtx.lineTo(sx, sy);
+        targetCtx.stroke();
+      }
     }
 
+    // Title screen scene matching the curved-blade revolving door, walls, steps & dense crowd
     function drawTitleScene(now) {
       if (document.getElementById("title-screen").classList.contains("hidden")) return;
       const dark = document.body.classList.contains("dark");
@@ -1595,49 +1601,143 @@
 
       tCtx.clearRect(0, 0, TW, TH);
       const tAngle = now * 0.00055;
-      const tTilt = 0.58;
+      const tTilt = 0.56;
+      const r = tBaseR;
 
-      const p1 = toIso(tcx - TW * 0.7, tcy - tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
-      const p2 = toIso(tcx - tBaseR, tcy - tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
-      const p3 = toIso(tcx + tBaseR, tcy + tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
-      const p4 = toIso(tcx + TW * 0.7, tcy + tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
+      // Left & right architectural corridor walls with window bays
+      const drawCorridorSide = (dir) => {
+        const startX = tcx + dir * (r + 12);
+        const endX = tcx + dir * (TW * 0.72);
+        const y0 = tcy - r * 0.25;
+        const wH = 18;
+        const a0 = toIso(startX, y0, 0, tcx, tcy, tTilt, 1);
+        const a1 = toIso(endX, y0, 0, tcx, tcy, tTilt, 1);
+        const b0 = toIso(startX, y0, wH, tcx, tcy, tTilt, 1);
+        const b1 = toIso(endX, y0, wH, tcx, tcy, tTilt, 1);
 
+        tCtx.fillStyle = bg;
+        tCtx.strokeStyle = fg;
+        tCtx.lineWidth = 2.2;
+        tCtx.beginPath();
+        tCtx.moveTo(a0.x, a0.y);
+        tCtx.lineTo(a1.x, a1.y);
+        tCtx.lineTo(b1.x, b1.y);
+        tCtx.lineTo(b0.x, b0.y);
+        tCtx.closePath();
+        tCtx.fill();
+        tCtx.stroke();
+
+        // Window recesses
+        const bays = 4;
+        for (let i = 0; i < bays; i++) {
+          const tA = 0.1 + (i / bays) * 0.8;
+          const tB = 0.1 + ((i + 0.68) / bays) * 0.8;
+          const xA = startX + (endX - startX) * tA;
+          const xB = startX + (endX - startX) * tB;
+          const w1 = toIso(xA, y0, 4, tcx, tcy, tTilt, 1);
+          const w2 = toIso(xB, y0, 4, tcx, tcy, tTilt, 1);
+          const w3 = toIso(xB, y0, 13, tcx, tcy, tTilt, 1);
+          const w4 = toIso(xA, y0, 13, tcx, tcy, tTilt, 1);
+          tCtx.beginPath();
+          tCtx.moveTo(w1.x, w1.y);
+          tCtx.lineTo(w2.x, w2.y);
+          tCtx.lineTo(w3.x, w3.y);
+          tCtx.lineTo(w4.x, w4.y);
+          tCtx.closePath();
+          tCtx.stroke();
+        }
+      };
+      drawCorridorSide(-1);
+      drawCorridorSide(1);
+
+      // Left & right stepped platforms / ramps
+      const drawStepsBlock = (ox, oy) => {
+        const bw = 54, bh = 38;
+        const c1 = toIso(ox - bw / 2, oy - bh / 2, 0, tcx, tcy, tTilt, 1);
+        const c2 = toIso(ox + bw / 2, oy - bh / 2, 0, tcx, tcy, tTilt, 1);
+        const c3 = toIso(ox + bw / 2, oy + bh / 2, 0, tcx, tcy, tTilt, 1);
+        const c4 = toIso(ox - bw / 2, oy + bh / 2, 0, tcx, tcy, tTilt, 1);
+
+        tCtx.fillStyle = bg;
+        tCtx.strokeStyle = fg;
+        tCtx.lineWidth = 2.0;
+        tCtx.beginPath();
+        tCtx.moveTo(c1.x, c1.y);
+        tCtx.lineTo(c2.x, c2.y);
+        tCtx.lineTo(c3.x, c3.y);
+        tCtx.lineTo(c4.x, c4.y);
+        tCtx.closePath();
+        tCtx.fill();
+        tCtx.stroke();
+
+        for (let s = 1; s <= 4; s++) {
+          const sy = oy - bh / 2 + (bh / 5) * s;
+          const pA = toIso(ox - bw / 2 + 3, sy, s * 1.5, tcx, tcy, tTilt, 1);
+          const pB = toIso(ox + bw / 2 - 3, sy, s * 1.5, tcx, tcy, tTilt, 1);
+          tCtx.beginPath();
+          tCtx.moveTo(pA.x, pA.y);
+          tCtx.lineTo(pB.x, pB.y);
+          tCtx.stroke();
+        }
+      };
+      drawStepsBlock(tcx - r - 64, tcy + 28);
+      drawStepsBlock(tcx + r + 64, tcy + 62);
+
+      // Outer curved enclosure wall segments + dashed top arc
       tCtx.strokeStyle = fg;
-      tCtx.lineWidth = 3.5;
+      tCtx.lineWidth = 2.6;
       tCtx.beginPath();
-      tCtx.moveTo(p1.x, p1.y);
-      tCtx.lineTo(p2.x, p2.y);
-      tCtx.moveTo(p3.x, p3.y);
-      tCtx.lineTo(p4.x, p4.y);
+      tCtx.ellipse(tcx, tcy, r, r * tTilt, 0, Math.PI * 0.15, Math.PI * 0.85);
       tCtx.stroke();
 
+      tCtx.save();
+      tCtx.setLineDash([4, 6]);
       tCtx.beginPath();
-      tCtx.ellipse(tcx, tcy, tBaseR, tBaseR * tTilt, 0, 0, Math.PI * 2);
+      tCtx.ellipse(tcx, tcy - BLADE_HEIGHT, r, r * tTilt, 0, -Math.PI * 0.85, -Math.PI * 0.15);
       tCtx.stroke();
+      tCtx.restore();
 
-      tCtx.beginPath();
-      tCtx.ellipse(tcx, tcy - BLADE_HEIGHT, tBaseR, tBaseR * tTilt, 0, 0, Math.PI * 2);
-      tCtx.stroke();
+      // Curved blades + central spoked hub
+      drawMorphingBlades(tCtx, tcx, tcy, r, tAngle, 4, 0.72, fg, bg, tTilt, 1);
 
-      drawMorphingBlades(tCtx, tcx, tcy, tBaseR, tAngle, 4, 0.35, fg, bg, tTilt, 1);
-
-      for (let i = 0; i < 34; i++) {
-        const ang = (i / 34) * Math.PI * 2 + now * 0.00025;
-        const rad = tBaseR + 22 + (i % 4) * 18;
-        const px = tcx + Math.cos(ang) * rad;
-        const py = tcy + Math.sin(ang) * rad;
+      // Dense crowd streaming in from bottom/sides and exiting upward
+      const drawMiniPerson = (px, py, sc = 1) => {
         const iso = toIso(px, py, 0, tcx, tcy, tTilt, 1);
+        tCtx.save();
+        tCtx.translate(iso.x, iso.y);
+        tCtx.scale(sc, sc);
         tCtx.fillStyle = fg;
         tCtx.strokeStyle = bg;
         tCtx.lineWidth = 1.4;
         tCtx.beginPath();
-        tCtx.roundRect(iso.x - 3.2, iso.y - 11, 6.4, 6.4, 2.5);
+        tCtx.roundRect(-3.2, -10.5, 6.4, 6.2, 2.5);
         tCtx.fill();
         tCtx.stroke();
         tCtx.beginPath();
-        tCtx.arc(iso.x, iso.y - 14.5, 3.4, 0, Math.PI * 2);
+        tCtx.arc(0, -14, 3.3, 0, Math.PI * 2);
         tCtx.fill();
         tCtx.stroke();
+        tCtx.restore();
+      };
+
+      // Incoming queue & clustered crowd around gate
+      for (let i = 0; i < 95; i++) {
+        const seedA = i * 2.39996;
+        const ring = (i % 7) * 9;
+        const rad = r * 0.45 + ring + ((i * 13) % 24);
+        const ang = Math.PI * 0.12 + (i / 95) * Math.PI * 0.76 + Math.sin(now * 0.0008 + i) * 0.04;
+        const px = tcx + Math.cos(ang) * rad;
+        const py = tcy + Math.sin(ang) * rad;
+        drawMiniPerson(px, py, 0.86);
+      }
+
+      // Outgoing stream rising above the revolving door
+      for (let j = 0; j < 42; j++) {
+        const prog = ((now * 0.00018 + j / 42) % 1);
+        const spread = (Math.sin(j * 4.1) * 0.5) * (24 + prog * 70);
+        const px = tcx + spread;
+        const py = tcy - r * 0.4 - prog * (TH * 0.65);
+        drawMiniPerson(px, py, 0.85);
       }
     }
 
@@ -2468,12 +2568,6 @@
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
