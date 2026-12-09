@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111111" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Round & Round Inc — Full Edition</title>
+  <title>Round & Round Inc — 16:9 Edition</title>
   <style>
     :root {
       --bg: #f6f6f3;
@@ -16,6 +16,7 @@
       --accent: #121212;
       --btn-text: #ffffff;
       --bar-bg: #e2e2dd;
+      --outer-bg: #181818;
     }
     body.dark {
       --bg: #101010;
@@ -26,6 +27,7 @@
       --accent: #f3f3f0;
       --btn-text: #101010;
       --bar-bg: #2a2a2a;
+      --outer-bg: #070707;
     }
     * {
       box-sizing: border-box;
@@ -35,39 +37,58 @@
     }
     body {
       margin: 0;
-      padding: 0;
-      background: var(--bg);
+      padding: 6px;
+      background: var(--outer-bg);
       color: var(--fg);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
       height: 100dvh;
       overflow: hidden;
     }
+
+    /* 16:9 asosiy konteyner */
+    #app-16x9 {
+      width: min(100vw - 12px, calc((100dvh - 12px) * 16 / 9));
+      height: min(calc((100vw - 12px) * 9 / 16), 100dvh - 12px);
+      aspect-ratio: 16 / 9;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
     header {
-      padding: 6px 10px;
-      border-bottom: 2px solid var(--border);
+      padding: 4px 10px;
+      border-bottom: 1.5px solid var(--border);
       background: var(--card);
       z-index: 10;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
+      flex-shrink: 0;
     }
     .top-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
     .stats {
       display: flex;
-      gap: 10px;
-      font-size: 10px;
+      gap: 14px;
+      font-size: 9.5px;
       min-width: 0;
     }
     .stat-box strong {
-      display: block;
-      font-size: 13.5px;
+      display: inline;
+      margin-left: 4px;
+      font-size: 12px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -80,10 +101,10 @@
       background: var(--card);
       color: var(--fg);
       border: 1.5px solid var(--border);
-      border-radius: 7px;
-      padding: 4px 7px;
+      border-radius: 6px;
+      padding: 2px 7px;
       font-weight: 700;
-      font-size: 10px;
+      font-size: 9.5px;
       cursor: pointer;
     }
     button.mini-btn:active {
@@ -91,18 +112,20 @@
     }
     .goal-wrap {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
+      align-items: center;
+      gap: 8px;
     }
     .goal-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      gap: 10px;
+      font-size: 9px;
       font-weight: 700;
+      white-space: nowrap;
     }
     .goal-bar {
-      width: 100%;
-      height: 6px;
+      flex: 1;
+      height: 5px;
       background: var(--bar-bg);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -114,11 +137,22 @@
       background: var(--accent);
       transition: width 0.2s;
     }
+
+    /* 16:9 ichida chapda o'yin sahnasi, o'ngda ixcham do'kon */
+    .main-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+    }
+
     #game-wrap {
       position: relative;
-      flex: 1;
-      width: 100%;
+      flex: 1.35;
+      min-width: 0;
+      height: 100%;
       overflow: hidden;
+      border-right: 1.5px solid var(--border);
     }
     canvas {
       display: block;
@@ -127,23 +161,23 @@
     }
     .hud-pills {
       position: absolute;
-      top: 7px;
+      top: 6px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
       justify-content: center;
       width: 96%;
       pointer-events: none;
     }
     .pill {
-      padding: 2px 8px;
+      padding: 2px 7px;
       border: 1.5px solid var(--border);
       background: var(--card);
       border-radius: 999px;
       font-weight: 800;
-      font-size: 10px;
+      font-size: 9px;
     }
     .pill.active-alert {
       background: var(--accent);
@@ -151,28 +185,37 @@
     }
     #hint {
       position: absolute;
-      bottom: 8px;
+      bottom: 6px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--muted);
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
     }
 
+    .shop-side {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+    }
     .shop-tabs {
       display: flex;
-      border-top: 2px solid var(--border);
+      border-bottom: 1.5px solid var(--border);
       background: var(--card);
+      flex-shrink: 0;
     }
     .tab-btn {
       flex: 1;
-      padding: 6px 4px;
-      font-size: 10.5px;
+      padding: 5px 4px;
+      font-size: 9.5px;
       font-weight: 800;
       border: none;
       background: var(--bg);
@@ -187,13 +230,14 @@
     }
     .shop {
       background: var(--card);
-      padding: 7px 8px 9px;
+      padding: 6px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      z-index: 10;
-      max-height: 36dvh;
+      gap: 5px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
+      align-content: start;
     }
     .shop.hidden {
       display: none;
@@ -202,8 +246,8 @@
       background: var(--bg);
       color: var(--fg);
       border: 1.5px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 8px;
+      border-radius: 8px;
+      padding: 5px 6px;
       text-align: left;
       cursor: pointer;
       display: flex;
@@ -220,19 +264,20 @@
     }
     .upg-title {
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10px;
       display: flex;
       justify-content: space-between;
-      gap: 4px;
+      gap: 3px;
     }
     .upg-desc {
-      font-size: 9.5px;
+      font-size: 8.5px;
       color: var(--muted);
-      margin: 2px 0 3px;
+      margin: 1px 0 2px;
+      line-height: 1.15;
     }
     .upg-cost {
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -243,7 +288,7 @@
       color: var(--btn-text);
       text-align: center;
       align-items: center;
-      padding: 7px 10px;
+      padding: 6px 8px;
     }
     .rebirth-btn .upg-desc {
       color: inherit;
@@ -265,7 +310,7 @@
     }
     .perk-card-box {
       width: 100%;
-      max-width: 390px;
+      max-width: 420px;
       background: var(--card);
       color: var(--fg);
       border: 2px solid var(--border);
@@ -277,12 +322,12 @@
     }
     .perk-card-box h3 {
       margin: 0;
-      font-size: 15px;
+      font-size: 14px;
       text-align: center;
     }
     .perk-card-box p {
       margin: 0;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--muted);
       text-align: center;
     }
@@ -291,7 +336,7 @@
       color: var(--fg);
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       text-align: left;
       cursor: pointer;
     }
@@ -301,11 +346,11 @@
     }
     .perk-choice strong {
       display: block;
-      font-size: 12.5px;
+      font-size: 12px;
       margin-bottom: 2px;
     }
     .perk-choice span {
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--muted);
     }
     .perk-choice:active span {
@@ -314,145 +359,151 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="top-row">
-      <div class="stats">
-        <div class="stat-box">Pul<strong id="ui-money">$0</strong></div>
-        <div class="stat-box">Odam/min<strong id="ui-ppm">0</strong></div>
-        <div class="stat-box">Spin Energy<strong id="ui-energy">0</strong></div>
+  <div id="app-16x9">
+    <header>
+      <div class="top-row">
+        <div class="stats">
+          <div class="stat-box">Pul<strong id="ui-money">$0</strong></div>
+          <div class="stat-box">Odam/min<strong id="ui-ppm">0</strong></div>
+          <div class="stat-box">Spin Energy<strong id="ui-energy">0</strong></div>
+        </div>
+        <div class="top-actions">
+          <button class="mini-btn" id="btn-sound">Ovoz: ON</button>
+          <button class="mini-btn" id="btn-brake">Tormoz</button>
+          <button class="mini-btn" id="btn-theme">Tema</button>
+        </div>
       </div>
-      <div class="top-actions">
-        <button class="mini-btn" id="btn-sound">Ovoz: ON</button>
-        <button class="mini-btn" id="btn-brake">Tormoz</button>
-        <button class="mini-btn" id="btn-theme">Tema</button>
+      <div class="goal-wrap">
+        <div class="goal-labels">
+          <span id="ui-pct">0.000000% INSONIYAT</span>
+          <span id="ui-global">0 / 8.20B</span>
+        </div>
+        <div class="goal-bar"><div class="goal-fill" id="goal-fill"></div></div>
+      </div>
+    </header>
+
+    <div class="main-body">
+      <div id="game-wrap">
+        <canvas id="game"></canvas>
+        <div class="hud-pills" id="hud-pills"></div>
+        <div id="hint">Barmoq/sichqoncha bilan eshikni aylantiring (16 aylanish = GULP)</div>
+      </div>
+
+      <div class="shop-side">
+        <div class="shop-tabs">
+          <button class="tab-btn active" id="tab-door">1. Eshik</button>
+          <button class="tab-btn" id="tab-routes">2. Transport</button>
+          <button class="tab-btn" id="tab-reopen">3. Reopen (<span id="tab-eng-cnt">0</span>)</button>
+        </div>
+
+        <div class="shop" id="panel-door">
+          <button class="upg-btn" id="upg-fee">
+            <div class="upg-title"><span>Admission Fee</span><span id="lvl-fee">Lv 1</span></div>
+            <div class="upg-desc">Har odamdan tushum (2x o'sadi)</div>
+            <div class="upg-cost" id="cost-fee">$12</div>
+          </button>
+
+          <button class="upg-btn" id="upg-gear">
+            <div class="upg-title"><span>Gear & Flywheel</span><span id="lvl-gear">Lv 1</span></div>
+            <div class="upg-desc">Aylanish kuchi va inersiya</div>
+            <div class="upg-cost" id="cost-gear">$8</div>
+          </button>
+
+          <button class="upg-btn" id="upg-auto">
+            <div class="upg-title"><span>Automatic Drive</span><span id="lvl-auto">Lv 0</span></div>
+            <div class="upg-desc">Eshik o'zi aylanish tezligi</div>
+            <div class="upg-cost" id="cost-auto">$25</div>
+          </button>
+
+          <button class="upg-btn" id="upg-expand">
+            <div class="upg-title"><span>Door Expansion</span><span id="lvl-expand">Lv 1</span></div>
+            <div class="upg-desc">Kattaroq eshik + auto-zoom</div>
+            <div class="upg-cost" id="cost-expand">$30</div>
+          </button>
+
+          <button class="upg-btn" id="upg-blades" style="grid-column: span 2;">
+            <div class="upg-title"><span>Blade Replacement</span><span id="lvl-blades">3 parrak</span></div>
+            <div class="upg-desc">Ko'proq bo'lim va tezroq itarish</div>
+            <div class="upg-cost" id="cost-blades">$60</div>
+          </button>
+        </div>
+
+        <div class="shop hidden" id="panel-routes">
+          <button class="upg-btn" id="upg-walkin">
+            <div class="upg-title"><span>Promotion (Walk-ins)</span><span id="lvl-walkin">Lv 1</span></div>
+            <div class="upg-desc">Ko'proq piyoda keluvchilar</div>
+            <div class="upg-cost" id="cost-walkin">$3</div>
+          </button>
+
+          <button class="upg-btn" id="upg-special">
+            <div class="upg-title"><span>Special Guests</span><span id="lvl-special">Lv 0</span></div>
+            <div class="upg-desc">VIP, Idol, Giant (5x pul)</div>
+            <div class="upg-cost" id="cost-special">$35</div>
+          </button>
+
+          <button class="upg-btn" id="upg-bus">
+            <div class="upg-title"><span>Bus Route</span><span id="lvl-bus">Yopiq</span></div>
+            <div class="upg-desc">Katta avtobus oqimi</div>
+            <div class="upg-cost" id="cost-bus">$55</div>
+          </button>
+
+          <button class="upg-btn" id="upg-train">
+            <div class="upg-title"><span>Train Line</span><span id="lvl-train">Yopiq</span></div>
+            <div class="upg-desc">Poyezd vagonlarida guruh</div>
+            <div class="upg-cost" id="cost-train">$260</div>
+          </button>
+
+          <button class="upg-btn" id="upg-plane">
+            <div class="upg-title"><span>Airport / Planes</span><span id="lvl-plane">Yopiq</span></div>
+            <div class="upg-desc">Samolyotdan desant oqimi</div>
+            <div class="upg-cost" id="cost-plane">$1.20K</div>
+          </button>
+
+          <button class="upg-btn" id="upg-rush">
+            <div class="upg-title"><span>Ad Campaign (Rush)</span><span id="lvl-rush">Tayyor</span></div>
+            <div class="upg-desc">20s 4x olomon oqimi!</div>
+            <div class="upg-cost" id="cost-rush">$150</div>
+          </button>
+        </div>
+
+        <div class="shop hidden" id="panel-reopen">
+          <button class="upg-btn" id="eng-group">
+            <div class="upg-title"><span>Group Admission</span><span id="elvl-group">1 odam = 1</span></div>
+            <div class="upg-desc">Har odam 2x ko'p sanaladi</div>
+            <div class="upg-cost" id="ecost-group">2 Energy</div>
+          </button>
+
+          <button class="upg-btn" id="eng-startup">
+            <div class="upg-title"><span>Startup Capital</span><span id="elvl-startup">Lv 0</span></div>
+            <div class="upg-desc">Reopen dan keyin +$400</div>
+            <div class="upg-cost" id="ecost-startup">1 Energy</div>
+          </button>
+
+          <button class="upg-btn" id="eng-crank">
+            <div class="upg-title"><span>Crank Fee +25%</span><span id="elvl-crank">Lv 0</span></div>
+            <div class="upg-desc">Qo'lda aylantirganda +25%</div>
+            <div class="upg-cost" id="ecost-crank">1 Energy</div>
+          </button>
+
+          <button class="upg-btn" id="eng-drone">
+            <div class="upg-title"><span>Ad Drone & Gulp</span><span id="elvl-drone">Lv 0</span></div>
+            <div class="upg-desc">Sharchalarni yoradi + Gulp</div>
+            <div class="upg-cost" id="ecost-drone">2 Energy</div>
+          </button>
+
+          <button class="upg-btn" id="eng-navier" style="grid-column: span 2;">
+            <div class="upg-title"><span>Navier-Stokes Fluid Lab</span><span id="elvl-navier">Yopiq</span></div>
+            <div class="upg-desc">Suyuqlikdek tez oqadi (3x tezlik va daromad)</div>
+            <div class="upg-cost" id="ecost-navier">12 Energy</div>
+          </button>
+
+          <button class="upg-btn rebirth-btn" id="upg-rebirth">
+            <div class="upg-title" style="gap:8px;"><span>REOPENING (PRESTIGE)</span><span id="rebirth-gain">+0 Energy</span></div>
+            <div class="upg-desc">50+ odam o'tganda — Spin Energy + Franchise Contract!</div>
+          </button>
+        </div>
       </div>
     </div>
-    <div class="goal-wrap">
-      <div class="goal-labels">
-        <span id="ui-pct">0.000000% INSONIYAT</span>
-        <span id="ui-global">0 / 8.20B</span>
-      </div>
-      <div class="goal-bar"><div class="goal-fill" id="goal-fill"></div></div>
-    </div>
-  </header>
-
-  <div id="game-wrap">
-    <canvas id="game"></canvas>
-    <div class="hud-pills" id="hud-pills"></div>
-    <div id="hint">Barmoq bilan eshikni aylantiring (16 aylanish = GULP)</div>
-  </div>
-
-  <div class="shop-tabs">
-    <button class="tab-btn active" id="tab-door">1. Eshik</button>
-    <button class="tab-btn" id="tab-routes">2. Transport</button>
-    <button class="tab-btn" id="tab-reopen">3. Reopen (<span id="tab-eng-cnt">0</span>)</button>
-  </div>
-
-  <div class="shop" id="panel-door">
-    <button class="upg-btn" id="upg-fee">
-      <div class="upg-title"><span>Admission Fee</span><span id="lvl-fee">Lv 1</span></div>
-      <div class="upg-desc">Har odamdan tushum (2x o'sadi)</div>
-      <div class="upg-cost" id="cost-fee">$12</div>
-    </button>
-
-    <button class="upg-btn" id="upg-gear">
-      <div class="upg-title"><span>Gear & Flywheel</span><span id="lvl-gear">Lv 1</span></div>
-      <div class="upg-desc">Aylanish kuchi va uzoq inersiya</div>
-      <div class="upg-cost" id="cost-gear">$8</div>
-    </button>
-
-    <button class="upg-btn" id="upg-auto">
-      <div class="upg-title"><span>Automatic Drive</span><span id="lvl-auto">Lv 0</span></div>
-      <div class="upg-desc">Eshik o'zi aylanish tezligi</div>
-      <div class="upg-cost" id="cost-auto">$25</div>
-    </button>
-
-    <button class="upg-btn" id="upg-expand">
-      <div class="upg-title"><span>Door Expansion</span><span id="lvl-expand">Lv 1</span></div>
-      <div class="upg-desc">Kattaroq eshik + auto-zoom</div>
-      <div class="upg-cost" id="cost-expand">$30</div>
-    </button>
-
-    <button class="upg-btn" id="upg-blades" style="grid-column: span 2;">
-      <div class="upg-title"><span>Blade Replacement</span><span id="lvl-blades">3 parrak</span></div>
-      <div class="upg-desc">Ko'proq bo'lim va tezroq itarish</div>
-      <div class="upg-cost" id="cost-blades">$60</div>
-    </button>
-  </div>
-
-  <div class="shop hidden" id="panel-routes">
-    <button class="upg-btn" id="upg-walkin">
-      <div class="upg-title"><span>Promotion (Walk-ins)</span><span id="lvl-walkin">Lv 1</span></div>
-      <div class="upg-desc">Ko'proq piyoda keluvchilar</div>
-      <div class="upg-cost" id="cost-walkin">$3</div>
-    </button>
-
-    <button class="upg-btn" id="upg-special">
-      <div class="upg-title"><span>Special Guests</span><span id="lvl-special">Lv 0</span></div>
-      <div class="upg-desc">Kuryer, VIP, Idol, Giant (5x pul)</div>
-      <div class="upg-cost" id="cost-special">$35</div>
-    </button>
-
-    <button class="upg-btn" id="upg-bus">
-      <div class="upg-title"><span>Bus Route</span><span id="lvl-bus">Yopiq</span></div>
-      <div class="upg-desc">Har 10s da katta avtobus oqimi</div>
-      <div class="upg-cost" id="cost-bus">$55</div>
-    </button>
-
-    <button class="upg-btn" id="upg-train">
-      <div class="upg-title"><span>Train Line</span><span id="lvl-train">Yopiq</span></div>
-      <div class="upg-desc">Poyezd vagonlarida yirik guruh</div>
-      <div class="upg-cost" id="cost-train">$260</div>
-    </button>
-
-    <button class="upg-btn" id="upg-plane">
-      <div class="upg-title"><span>Airport / Planes</span><span id="lvl-plane">Yopiq</span></div>
-      <div class="upg-desc">Samolyotdan desant oqimi</div>
-      <div class="upg-cost" id="cost-plane">$1.20K</div>
-    </button>
-
-    <button class="upg-btn" id="upg-rush">
-      <div class="upg-title"><span>Ad Campaign (Rush)</span><span id="lvl-rush">Tayyor</span></div>
-      <div class="upg-desc">20 soniya 4x olomon oqimi!</div>
-      <div class="upg-cost" id="cost-rush">$150</div>
-    </button>
-  </div>
-
-  <div class="shop hidden" id="panel-reopen">
-    <button class="upg-btn" id="eng-group">
-      <div class="upg-title"><span>Group Admission</span><span id="elvl-group">1 odam = 1</span></div>
-      <div class="upg-desc">Har stick-figure 2x ko'p odam sanaladi</div>
-      <div class="upg-cost" id="ecost-group">2 Energy</div>
-    </button>
-
-    <button class="upg-btn" id="eng-startup">
-      <div class="upg-title"><span>Startup Capital</span><span id="elvl-startup">Lv 0</span></div>
-      <div class="upg-desc">Reopen dan keyin +$400 kapital</div>
-      <div class="upg-cost" id="ecost-startup">1 Energy</div>
-    </button>
-
-    <button class="upg-btn" id="eng-crank">
-      <div class="upg-title"><span>Crank Fee +25%</span><span id="elvl-crank">Lv 0</span></div>
-      <div class="upg-desc">Qo'lda aylantirganda ko'proq pul</div>
-      <div class="upg-cost" id="ecost-crank">1 Energy</div>
-    </button>
-
-    <button class="upg-btn" id="eng-drone">
-      <div class="upg-title"><span>Ad Drone & Gulp</span><span id="elvl-drone">Lv 0</span></div>
-      <div class="upg-desc">Sharchalarni yoradi + Gulp tezroq</div>
-      <div class="upg-cost" id="ecost-drone">2 Energy</div>
-    </button>
-
-    <button class="upg-btn" id="eng-navier" style="grid-column: span 2;">
-      <div class="upg-title"><span>Navier-Stokes Fluid Lab</span><span id="elvl-navier">Yopiq</span></div>
-      <div class="upg-desc">Olomon suyuqlikdek tez oqadi (3x tezlik va daromad)</div>
-      <div class="upg-cost" id="ecost-navier">12 Energy</div>
-    </button>
-
-    <button class="upg-btn rebirth-btn" id="upg-rebirth">
-      <div class="upg-title" style="gap:8px;"><span>REOPENING (PRESTIGE)</span><span id="rebirth-gain">+0 Energy</span></div>
-      <div class="upg-desc">Kamida 50 odam o'tganda ochiladi — Spin Energy + 3 ta Franchise Contract tanlovi!</div>
-    </button>
   </div>
 
   <div id="perk-modal">
@@ -550,12 +601,12 @@
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    let W = 0, H = 0, cx = 0, cy = 0, baseR = 64;
+    let W = 0, H = 0, cx = 0, cy = 0, baseR = 54;
 
     // Yonbosh / qiya (3D/isometrik) perspektiva parametrlari
-    const TILT_Y = 0.62; // Vertikal qisqarish (yonbosh ko'rinish)
-    const SKEW_X = -0.24; // Sal yonbosh og'ish
-    const BLADE_HEIGHT = 14; // Parraklarning 3D balandligi
+    const TILT_Y = 0.62;
+    const SKEW_X = -0.24;
+    const BLADE_HEIGHT = 13;
 
     function toIso(x, y, z = 0) {
       const dy = y - cy;
@@ -576,7 +627,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx = W / 2;
       cy = H * 0.50;
-      baseR = Math.max(58, Math.min(W, H) * 0.18);
+      baseR = Math.max(46, Math.min(W, H) * 0.22);
     }
     window.addEventListener("resize", resize);
     resize();
@@ -654,7 +705,7 @@
     }
 
     function getGateR() {
-      return Math.min(Math.min(W, H) * 0.27, baseR + Math.min(state.expandLvl - 1, 20) * 3.5);
+      return Math.min(Math.min(W, H) * 0.34, baseR + Math.min(state.expandLvl - 1, 20) * 2.8);
     }
 
     function getFeeCost() { return Math.floor(12 * Math.pow(1.65, state.feeLvl - 1)); }
@@ -713,9 +764,9 @@
       people.push({
         x,
         y,
-        z: initState === "falling" ? 38 : 0,
+        z: initState === "falling" ? 36 : 0,
         vx: (Math.random() - 0.5) * 40,
-        vy: initState === "falling" ? 55 : 0,
+        vy: initState === "falling" ? 50 : 0,
         vz: 0,
         state: initState,
         pocketAngle: Math.PI * 0.5,
@@ -725,16 +776,16 @@
         slotOffset: (Math.random() - 0.5) * 2,
         isSpecial,
         isGiant,
-        scale: isGiant ? 1.32 : (isSpecial ? 1.12 : 0.92)
+        scale: isGiant ? 1.28 : (isSpecial ? 1.08 : 0.88)
       });
     }
 
     function spawnBalloon() {
       const fromLeft = Math.random() < 0.5;
       balloons.push({
-        x: fromLeft ? -30 : W + 30,
-        y: cy - getGateR() - 28 + (Math.random() - 0.5) * 35,
-        vx: (fromLeft ? 1 : -1) * 62,
+        x: fromLeft ? -25 : W + 25,
+        y: cy - getGateR() - 22 + (Math.random() - 0.5) * 28,
+        vx: (fromLeft ? 1 : -1) * 68,
         bob: Math.random() * Math.PI * 2,
         autoAge: 0
       });
@@ -766,22 +817,22 @@
       }
 
       const swing = Math.sin(p.walkPhase) * (p.state === "queue" ? 0.55 : 0.35);
-      const bounce = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.8 : 0;
+      const bounce = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.6 : 0;
 
       ctx.strokeStyle = fg;
       ctx.fillStyle = fg;
-      ctx.lineWidth = p.isSpecial ? 2.4 : 1.8;
+      ctx.lineWidth = p.isSpecial ? 2.2 : 1.7;
       ctx.lineCap = "round";
 
-      const hipY = -7 - bounce;
-      const shoulderY = -14 - bounce;
-      const headY = -19.5 - bounce;
+      const hipY = -6.5 - bounce;
+      const shoulderY = -13 - bounce;
+      const headY = -18 - bounce;
 
       ctx.beginPath();
       ctx.moveTo(0, hipY);
-      ctx.lineTo(Math.sin(swing) * 5.2, 0);
+      ctx.lineTo(Math.sin(swing) * 4.8, 0);
       ctx.moveTo(0, hipY);
-      ctx.lineTo(Math.sin(-swing) * 5.2, 0);
+      ctx.lineTo(Math.sin(-swing) * 4.8, 0);
       ctx.stroke();
 
       ctx.beginPath();
@@ -790,15 +841,15 @@
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(0, headY, 3.2, 0, Math.PI * 2);
+      ctx.arc(0, headY, 3, 0, Math.PI * 2);
       if (p.isSpecial) {
         ctx.fillStyle = bg;
         ctx.fill();
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(-3.5, headY - 3.5);
-        ctx.lineTo(0, headY - 7);
-        ctx.lineTo(3.5, headY - 3.5);
+        ctx.moveTo(-3.2, headY - 3.2);
+        ctx.lineTo(0, headY - 6.5);
+        ctx.lineTo(3.2, headY - 3.2);
         ctx.stroke();
       } else {
         ctx.fill();
@@ -808,54 +859,54 @@
     }
 
     function drawVehicle(v, fg, bg) {
-      const iso = toIso(v.x, v.y, v.type === "plane" ? 24 : 0);
+      const iso = toIso(v.x, v.y, v.type === "plane" ? 22 : 0);
       ctx.save();
       ctx.translate(iso.x, iso.y);
       ctx.strokeStyle = fg;
       ctx.fillStyle = bg;
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = 1.9;
 
       if (v.type === "bus") {
         const dir = v.vx >= 0 ? 1 : -1;
         ctx.scale(dir, 1);
-        ctx.fillRect(-26, -12, 52, 14);
-        ctx.strokeRect(-26, -12, 52, 14);
+        ctx.fillRect(-24, -11, 48, 13);
+        ctx.strokeRect(-24, -11, 48, 13);
         ctx.fillStyle = fg;
-        [-18, -6, 6, 16].forEach((wx) => ctx.fillRect(wx, -9, 6, 4));
-        [-16, 16].forEach((wx) => {
+        [-16, -5, 6, 15].forEach((wx) => ctx.fillRect(wx, -8, 5, 3.5));
+        [-15, 15].forEach((wx) => {
           ctx.beginPath();
-          ctx.arc(wx, 4, 3.5, 0, Math.PI * 2);
+          ctx.arc(wx, 3.5, 3, 0, Math.PI * 2);
           ctx.fill();
         });
       } else if (v.type === "train") {
         const dir = v.vx >= 0 ? 1 : -1;
         ctx.scale(dir, 1);
-        ctx.fillRect(-40, -11, 34, 13);
-        ctx.strokeRect(-40, -11, 34, 13);
-        ctx.fillRect(-2, -13, 38, 15);
-        ctx.strokeRect(-2, -13, 38, 15);
+        ctx.fillRect(-36, -10, 31, 12);
+        ctx.strokeRect(-36, -10, 31, 12);
+        ctx.fillRect(-2, -12, 34, 14);
+        ctx.strokeRect(-2, -12, 34, 14);
         ctx.fillStyle = fg;
-        [-30, -14, 6, 24].forEach((wx) => {
+        [-27, -12, 6, 22].forEach((wx) => {
           ctx.beginPath();
-          ctx.arc(wx, 4, 3.5, 0, Math.PI * 2);
+          ctx.arc(wx, 3.5, 3, 0, Math.PI * 2);
           ctx.fill();
         });
       } else if (v.type === "plane") {
         const dir = v.vx >= 0 ? 1 : -1;
         ctx.scale(dir, 1);
         ctx.beginPath();
-        ctx.moveTo(-26, -3);
-        ctx.lineTo(18, -3);
-        ctx.quadraticCurveTo(28, -2, 28, 2);
-        ctx.lineTo(-24, 3);
+        ctx.moveTo(-24, -2.5);
+        ctx.lineTo(16, -2.5);
+        ctx.quadraticCurveTo(25, -2, 25, 2);
+        ctx.lineTo(-22, 2.5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.moveTo(-6, -2);
-        ctx.lineTo(-14, -13);
-        ctx.lineTo(-2, -13);
+        ctx.moveTo(-5, -2);
+        ctx.lineTo(-12, -11);
+        ctx.lineTo(-2, -11);
         ctx.lineTo(4, -2);
         ctx.stroke();
       }
@@ -864,25 +915,25 @@
 
     function drawBalloon(b, fg, bg) {
       ctx.save();
-      ctx.translate(b.x, b.y + Math.sin(b.bob) * 5);
+      ctx.translate(b.x, b.y + Math.sin(b.bob) * 4);
       ctx.strokeStyle = fg;
       ctx.fillStyle = bg;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
 
       ctx.beginPath();
-      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(0, 14);
-      ctx.lineTo(0, 24);
+      ctx.moveTo(0, 12);
+      ctx.lineTo(0, 21);
       ctx.stroke();
 
       ctx.fillStyle = fg;
-      ctx.font = "800 9px sans-serif";
+      ctx.font = "800 8px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("AD$", 0, 3);
+      ctx.fillText("AD$", 0, 2.5);
       ctx.restore();
     }
 
@@ -902,7 +953,7 @@
           state.pausedForPerk = false;
           modal.classList.remove("open");
           Sound.playUpgrade();
-          addPopup(cx, cy - getGateR() - 24, `${c.name.split(" (")[0]}!`);
+          addPopup(cx, cy - getGateR() - 20, `${c.name.split(" (")[0]}!`);
         });
         box.appendChild(btn);
       });
@@ -931,7 +982,6 @@
       const rect = canvas.getBoundingClientRect();
       const px = clientX - rect.left;
       const py = clientY - rect.top;
-      // Qiya (isometrik) koordinatani qayta tiklab burchakni hisoblash
       const dyIso = py - cy;
       const yUnscaled = cy + dyIso / TILT_Y;
       const xUnscaled = px - (yUnscaled - cy) * SKEW_X;
@@ -952,7 +1002,7 @@
       const py = e.clientY - rect.top;
 
       for (let i = balloons.length - 1; i >= 0; i--) {
-        if (Math.hypot(px - balloons[i].x, py - balloons[i].y) < 26) {
+        if (Math.hypot(px - balloons[i].x, py - balloons[i].y) < 24) {
           popBalloon(i);
           return;
         }
@@ -979,7 +1029,7 @@
         state.crankAccum = 0;
         const dur = 12 * (1 + state.contracts.gulpMaster) * (1 + state.engDroneLvl * 0.25);
         state.gulpTimer = dur;
-        addPopup(cx, cy - getGateR() - 18, "GULP SUCTION ON!");
+        addPopup(cx, cy - getGateR() - 16, "GULP SUCTION ON!");
         Sound.playUpgrade();
       }
     });
@@ -1063,7 +1113,7 @@
         state.money -= c;
         state.rushTimer = 20;
         Sound.playUpgrade();
-        addPopup(cx, cy - getGateR() - 20, "RUSH HOUR x4!");
+        addPopup(cx, cy - getGateR() - 18, "RUSH HOUR x4!");
       }
     });
 
@@ -1090,7 +1140,7 @@
         state.energy -= 12;
         state.navierUnlocked = true;
         Sound.playRebirth();
-        addPopup(cx, cy - getGateR() - 24, "NAVIER-STOKES FLUID!");
+        addPopup(cx, cy - getGateR() - 20, "NAVIER-STOKES FLUID!");
       }
     });
 
@@ -1129,8 +1179,8 @@
     for (let k = 0; k < 10; k++) {
       const rInit = getGateR();
       spawnPerson(
-        cx + (Math.random() - 0.5) * Math.min(80, rInit * 0.9),
-        cy + rInit + 8 + Math.random() * 22,
+        cx + (Math.random() - 0.5) * Math.min(70, rInit * 0.85),
+        cy + rInit + 8 + Math.random() * 18,
         "queue"
       );
     }
@@ -1180,7 +1230,7 @@
         walkTimer -= 1;
         const batch = Math.min(8, 1 + Math.floor(Math.min(state.walkinLvl, 20) / 3));
         for (let k = 0; k < batch; k++) {
-          spawnPerson(cx + (Math.random() - 0.5) * Math.min(W - 50, gateR * 1.4), H - 24, "queue");
+          spawnPerson(cx + (Math.random() - 0.5) * Math.min(W - 40, gateR * 1.3), H - 16, "queue");
         }
       }
 
@@ -1191,9 +1241,9 @@
           const fromLeft = Math.random() < 0.5;
           vehicles.push({
             type: "bus",
-            x: fromLeft ? -75 : W + 75,
-            y: H - 22,
-            vx: (fromLeft ? 1 : -1) * 160,
+            x: fromLeft ? -60 : W + 60,
+            y: H - 16,
+            vx: (fromLeft ? 1 : -1) * 150,
             stopX: cx + (fromLeft ? -gateR * 0.7 : gateR * 0.7),
             stopTimer: 0,
             dropped: false,
@@ -1209,9 +1259,9 @@
           const fromLeft = Math.random() < 0.5;
           vehicles.push({
             type: "train",
-            x: fromLeft ? -115 : W + 115,
-            y: H - 22,
-            vx: (fromLeft ? 1 : -1) * 215,
+            x: fromLeft ? -95 : W + 95,
+            y: H - 16,
+            vx: (fromLeft ? 1 : -1) * 200,
             dropX: cx + (Math.random() - 0.5) * gateR * 0.6,
             dropped: false,
             count: Math.min(16, Math.round((6 + Math.min(state.trainLvl, 15) * 2) * fleetMult))
@@ -1226,10 +1276,10 @@
           const fromLeft = Math.random() < 0.5;
           vehicles.push({
             type: "plane",
-            x: fromLeft ? -75 : W + 75,
-            y: cy - gateR * 0.4,
-            vx: (fromLeft ? 1 : -1) * 225,
-            dropX: cx + (Math.random() - 0.5) * gateR * 0.85,
+            x: fromLeft ? -60 : W + 60,
+            y: cy - gateR * 0.35,
+            vx: (fromLeft ? 1 : -1) * 210,
+            dropX: cx + (Math.random() - 0.5) * gateR * 0.8,
             dropped: false,
             count: Math.min(18, Math.round((8 + Math.min(state.planeLvl, 15) * 2) * fleetMult))
           });
@@ -1250,7 +1300,7 @@
           popBalloon(i);
           continue;
         }
-        if (b.x < -60 || b.x > W + 60) balloons.splice(i, 1);
+        if (b.x < -50 || b.x > W + 50) balloons.splice(i, 1);
       }
 
       for (let i = vehicles.length - 1; i >= 0; i--) {
@@ -1260,25 +1310,25 @@
             v.stopTimer += dt;
             if (v.stopTimer >= 0.35) {
               v.dropped = true;
-              for (let k = 0; k < v.count; k++) spawnPerson(v.x + (Math.random() - 0.5) * 24, v.y - 14, "queue");
+              for (let k = 0; k < v.count; k++) spawnPerson(v.x + (Math.random() - 0.5) * 22, v.y - 12, "queue");
             }
           } else {
             v.x += v.vx * dt;
           }
-          if (v.x < -120 || v.x > W + 120) vehicles.splice(i, 1);
+          if (v.x < -110 || v.x > W + 110) vehicles.splice(i, 1);
         } else {
           v.x += v.vx * dt;
           if (!v.dropped && Math.abs(v.x - v.dropX) < 16) {
             v.dropped = true;
             const st = v.type === "plane" ? "falling" : "queue";
-            for (let k = 0; k < v.count; k++) spawnPerson(v.x + (Math.random() - 0.5) * 26, v.y + 6, st);
+            for (let k = 0; k < v.count; k++) spawnPerson(v.x + (Math.random() - 0.5) * 24, v.y + 5, st);
           }
-          if (v.x < -150 || v.x > W + 150) vehicles.splice(i, 1);
+          if (v.x < -140 || v.x > W + 140) vehicles.splice(i, 1);
         }
       }
 
       const gulpActive = state.gulpTimer > 0;
-      const walkSpeed = (gulpActive ? 210 : 145) * (state.navierUnlocked ? 1.5 : 1);
+      const walkSpeed = (gulpActive ? 195 : 135) * (state.navierUnlocked ? 1.5 : 1);
 
       for (let i = people.length - 1; i >= 0; i--) {
         const p = people[i];
@@ -1286,9 +1336,9 @@
         if (p.state === "falling") {
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.z = Math.max(0, (p.z || 0) - 95 * dt);
+          p.z = Math.max(0, (p.z || 0) - 90 * dt);
           p.walkPhase += dt * 14;
-          const floorY = cy + gateR + 12;
+          const floorY = cy + gateR + 10;
           if (p.y >= floorY && (p.z || 0) <= 0.5) {
             p.y = floorY;
             p.z = 0;
@@ -1297,9 +1347,9 @@
             p.state = "queue";
           }
         } else if (p.state === "queue") {
-          const spread = Math.min(gateR * 0.55, 38);
+          const spread = Math.min(gateR * 0.55, 34);
           const targetX = cx + Math.sin(i * 1.9 + p.slotOffset) * spread;
-          const targetY = cy + gateR - 2 + ((i % 3) * 4);
+          const targetY = cy + gateR - 2 + ((i % 3) * 3.5);
           const dx = targetX - p.x;
           const dy = targetY - p.y;
           const dist = Math.hypot(dx, dy);
@@ -1312,9 +1362,9 @@
             p.walkPhase += dt * 3;
           }
 
-          if (Math.abs(p.x - cx) < gateR * 0.9 && p.y <= cy + gateR + 8 && (speed > 0.12 || gulpActive)) {
+          if (Math.abs(p.x - cx) < gateR * 0.9 && p.y <= cy + gateR + 7 && (speed > 0.12 || gulpActive)) {
             p.state = "inside";
-            p.pocketAngle = Math.PI * 0.5 + (p.x - cx) / Math.max(20, gateR);
+            p.pocketAngle = Math.PI * 0.5 + (p.x - cx) / Math.max(18, gateR);
             p.pocketDist = 0.55 + Math.random() * 0.25;
             p.spinTime = 0;
           }
@@ -1328,7 +1378,7 @@
 
           if (p.spinTime >= Math.PI * 0.55 && p.y < cy + gateR * 0.25) {
             p.state = "entered";
-            p.x = cx + p.slotOffset * Math.min(gateR * 0.85, 56);
+            p.x = cx + p.slotOffset * Math.min(gateR * 0.85, 50);
             p.y = cy - gateR * 0.65;
             state.combo = Math.min(30, state.combo + 1);
             state.comboTimer = 3.0;
@@ -1347,14 +1397,14 @@
             if (popupCooldown <= 0) {
               popupCooldown = 0.08;
               const popPos = toIso(p.x, p.y, 0);
-              addPopup(popPos.x, popPos.y - 12, `${p.isSpecial ? "VIP " : ""}+$${formatNum(earned)}`);
+              addPopup(popPos.x, popPos.y - 10, `${p.isSpecial ? "VIP " : ""}+$${formatNum(earned)}`);
             }
           }
         } else if (p.state === "entered") {
-          p.y -= 195 * dt;
-          p.x += p.slotOffset * 28 * dt;
+          p.y -= 185 * dt;
+          p.x += p.slotOffset * 26 * dt;
           p.walkPhase += dt * 16;
-          if (toIso(p.x, p.y, 0).y < -18) people.splice(i, 1);
+          if (toIso(p.x, p.y, 0).y < -14) people.splice(i, 1);
         }
       }
 
@@ -1364,7 +1414,7 @@
       }
 
       for (let i = popups.length - 1; i >= 0; i--) {
-        popups[i].y -= 42 * dt;
+        popups[i].y -= 36 * dt;
         popups[i].life -= dt * 1.45;
         if (popups[i].life <= 0) popups.splice(i, 1);
       }
@@ -1378,16 +1428,15 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 1.5;
+      const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 1.4;
 
-      // Qiya (yonbosh) devor chiziqlari
       const leftWallStart = toIso(0, cy + pulse, 0);
       const leftWallEnd = toIso(Math.max(0, cx - gateR), cy + pulse, 0);
       const rightWallStart = toIso(Math.min(W, cx + gateR), cy + pulse, 0);
       const rightWallEnd = toIso(W, cy + pulse, 0);
 
       ctx.strokeStyle = fg;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.moveTo(leftWallStart.x, leftWallStart.y);
       ctx.lineTo(leftWallEnd.x, leftWallEnd.y);
@@ -1395,27 +1444,26 @@
       ctx.lineTo(rightWallEnd.x, rightWallEnd.y);
       ctx.stroke();
 
-      // Devorning pastki qalinligi (yonbosh hajm)
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.globalAlpha = 0.35;
       ctx.beginPath();
-      ctx.moveTo(leftWallStart.x, leftWallStart.y + 8);
-      ctx.lineTo(leftWallEnd.x, leftWallEnd.y + 8);
-      ctx.moveTo(rightWallStart.x, rightWallStart.y + 8);
-      ctx.lineTo(rightWallEnd.x, rightWallEnd.y + 8);
+      ctx.moveTo(leftWallStart.x, leftWallStart.y + 7);
+      ctx.lineTo(leftWallEnd.x, leftWallEnd.y + 7);
+      ctx.moveTo(rightWallStart.x, rightWallStart.y + 7);
+      ctx.lineTo(rightWallEnd.x, rightWallEnd.y + 7);
       ctx.stroke();
       ctx.globalAlpha = 1;
 
       if (state.gulpTimer > 0) {
         ctx.save();
         ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.ellipse(
           cx,
           cy,
-          gateR + 12 + Math.sin(performance.now() * 0.01) * 4,
-          (gateR + 12 + Math.sin(performance.now() * 0.01) * 4) * TILT_Y,
+          gateR + 10 + Math.sin(performance.now() * 0.01) * 3.5,
+          (gateR + 10 + Math.sin(performance.now() * 0.01) * 3.5) * TILT_Y,
           0,
           0,
           Math.PI * 2
@@ -1424,27 +1472,24 @@
         ctx.restore();
       }
 
-      // Aylanuvchi eshikning pastki (pol) aylanasi
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.ellipse(cx, cy, gateR, gateR * TILT_Y, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Aylanuvchi eshikning yuqori (3D) aylanasi
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.ellipse(cx, cy - BLADE_HEIGHT, gateR, gateR * TILT_Y, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.fillStyle = fg;
       ctx.globalAlpha = 0.38;
-      ctx.font = "700 10px sans-serif";
+      ctx.font = "700 9.5px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("ICHKARI", cx, 20);
-      ctx.fillText("NAVBAT", cx, H - 38);
+      ctx.fillText("ICHKARI", cx, 15);
+      ctx.fillText("NAVBAT", cx, H - 22);
       ctx.globalAlpha = 1;
 
-      // Hajmli (3D) parraklar
       const blades = bladeOptions[state.bladeIndex];
       const bladeTips = [];
       for (let b = 0; b < blades; b++) {
@@ -1456,17 +1501,15 @@
         bladeTips.push({ bottomPt, topPt, depth: rawY });
       }
 
-      // Orqadagi parraklarni avval, oldindagilarni keyin chizish
       bladeTips.sort((a, b) => a.depth - b.depth);
 
       const hubBottom = toIso(cx, cy, 0);
       const hubTop = toIso(cx, cy, BLADE_HEIGHT);
 
       for (const tip of bladeTips) {
-        // Parrak yuzi (yonbosh hajm)
         ctx.fillStyle = bg;
         ctx.strokeStyle = fg;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(hubBottom.x, hubBottom.y);
         ctx.lineTo(tip.bottomPt.x, tip.bottomPt.y);
@@ -1476,8 +1519,7 @@
         ctx.fill();
         ctx.stroke();
 
-        // Ustki qirrasi
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5;
         ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(hubTop.x, hubTop.y);
@@ -1485,36 +1527,34 @@
         ctx.stroke();
       }
 
-      // Markaziy ustun (3D o'q)
       ctx.strokeStyle = fg;
       ctx.fillStyle = bg;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(hubBottom.x - 8, hubBottom.y);
-      ctx.lineTo(hubTop.x - 8, hubTop.y);
-      ctx.moveTo(hubBottom.x + 8, hubBottom.y);
-      ctx.lineTo(hubTop.x + 8, hubTop.y);
+      ctx.moveTo(hubBottom.x - 7, hubBottom.y);
+      ctx.lineTo(hubTop.x - 7, hubTop.y);
+      ctx.moveTo(hubBottom.x + 7, hubBottom.y);
+      ctx.lineTo(hubTop.x + 7, hubTop.y);
       ctx.stroke();
 
       ctx.fillStyle = fg;
       ctx.beginPath();
-      ctx.ellipse(hubTop.x, hubTop.y, 9, 9 * TILT_Y, 0, 0, Math.PI * 2);
+      ctx.ellipse(hubTop.x, hubTop.y, 8, 8 * TILT_Y, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.ellipse(hubTop.x, hubTop.y, 3.5, 3.5 * TILT_Y, 0, 0, Math.PI * 2);
+      ctx.ellipse(hubTop.x, hubTop.y, 3, 3 * TILT_Y, 0, 0, Math.PI * 2);
       ctx.fill();
 
       for (const v of vehicles) drawVehicle(v, fg, bg);
 
-      // Odamchalarni yuqoridan pastga (chuqurlik bo'yicha) chizish
       const sortedPeople = [...people].sort((a, b) => a.y - b.y);
       for (const p of sortedPeople) drawStickPerson(p, fg, bg);
 
       for (const b of balloons) drawBalloon(b, fg, bg);
 
       ctx.fillStyle = fg;
-      ctx.font = "800 11px sans-serif";
+      ctx.font = "800 10px sans-serif";
       ctx.textAlign = "center";
       for (const pop of popups) {
         ctx.globalAlpha = Math.max(0, pop.life);
