@@ -1,21 +1,49 @@
-var CACHE = "suz-yodlash-v9";
-var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+const CACHE_NAME = "spingate-v0.1.0";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json"
+];
+
+// O'rnatish: kerakli fayllarni keshga saqlash
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
   self.skipWaiting();
 });
-self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+
+// Faollashtirish: eski keshlarni tozalash
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
 });
-self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request).then(function (r) {
-    var copy = r.clone();
-    caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-    return r;
-  }).catch(function () {
-    return caches.match(e.request).then(function (m) { return m || caches.match("index.html"); });
-  }));
+
+// So'rovlarni ushlash: avval keshdan olish, bo'lmasa tarmoqdan yuklash
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((response) => {
+          if (!response || response.status !== 200 || response.type !== "basic") {
+            return response;
+          }
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match("./index.html"));
+    })
+  );
 });
