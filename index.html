@@ -776,7 +776,7 @@
       </div>
 
       <div class="title-footer">
-        <span>v1.2.1 · Fullscreen</span>
+        <span>v1.2.2 · Fullscreen</span>
         <span>Goal: 8.20B</span>
       </div>
     </div>
@@ -930,7 +930,7 @@
         </div>
       </div>
 
-      <button class="corner-tag" id="tag-left">Transit & Guests</button>
+      <button class="corner-tag" id="tag-left">Metro & Guests</button>
       <button class="corner-tag" id="tag-right">Reopen Lab (⚡<span id="tag-eng-val">0</span>)</button>
     </div>
   </div>
@@ -962,8 +962,8 @@
         </button>
 
         <button class="lab-card" id="upg-train">
-          <div class="lab-card-top"><span>Train Line</span><span id="lvl-train">Locked</span></div>
-          <div class="lab-card-desc">Heavy rail passenger surge</div>
+          <div class="lab-card-top"><span>Metro Line</span><span id="lvl-train">Locked</span></div>
+          <div class="lab-card-desc">Stairway metro surge</div>
           <div class="lab-card-cost" id="cost-train">$260</div>
         </button>
 
@@ -1027,7 +1027,6 @@
   </div>
 
   <script>
-    // Generate SVG app icon matching the 3-blade circle mark
     (function setThreeBladeAppIcon() {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <rect width="512" height="512" rx="124" fill="#181818"/>
@@ -1043,6 +1042,9 @@
       if (fav) fav.href = url;
       if (apple) apple.href = url;
     })();
+
+    const refImage = new Image();
+    refImage.src = "./59066_2.jpg";
 
     const Sound = {
       ctx: null,
@@ -1150,7 +1152,7 @@
 
     function getGuestScaleFactor() {
       const z = getCameraZoom();
-      return Math.max(0.46, z * 0.92);
+      return Math.max(0.48, z * 0.96);
     }
 
     function toIso(x, y, z = 0, originX = cx, originY = cy, tiltY = 0.58, zoom = 1) {
@@ -1171,8 +1173,8 @@
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx = W * 0.5;
-      cy = H * 0.48;
-      baseR = Math.max(58, Math.min(W, H) * 0.20);
+      cy = H * 0.49;
+      baseR = Math.max(58, Math.min(W, H) * 0.19);
 
       if (titleCanvas && !document.getElementById("title-screen").classList.contains("hidden")) {
         const tRect = titleCanvas.parentElement.getBoundingClientRect();
@@ -1183,7 +1185,7 @@
         tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         tcx = TW * 0.52;
         tcy = TH * 0.52;
-        tBaseR = Math.max(58, Math.min(TW, TH) * 0.21);
+        tBaseR = Math.max(58, Math.min(TW, TH) * 0.20);
       }
     }
     window.addEventListener("resize", resize);
@@ -1238,9 +1240,9 @@
     };
 
     const CONTRACT_POOL = [
-      { id: "wordOfMouth", name: "Word of Mouth (+30% Flow)", desc: "Permanently increases pedestrian & transit arrivals by 30%." },
+      { id: "wordOfMouth", name: "Word of Mouth (+30% Flow)", desc: "Permanently increases pedestrian & metro arrivals by 30%." },
       { id: "loyaltyCard", name: "Loyalty Card (+45% Payout)", desc: "Increases ticket earnings per admitted guest by 45%." },
-      { id: "busPartner", name: "Fleet Partnership (x1.5 Transit)", desc: "Buses, trains, and planes bring 50% more passengers." },
+      { id: "busPartner", name: "Fleet Partnership (x1.5 Transit)", desc: "Buses, metro trains, and planes bring 50% more passengers." },
       { id: "autoCert", name: "Automatic Door Certification", desc: "Each Automatic Drive level adds +15% to admission value." },
       { id: "gulpMaster", name: "Turbo Gulp Suction (2x Duration)", desc: "16-turn Gulp suction lasts twice as long." }
     ];
@@ -1318,7 +1320,7 @@
     }
 
     function spawnPerson(x, y, initState = "queue") {
-      if (people.length > 180) return;
+      if (people.length > 190) return;
       const isSpecial = state.specialLvl > 0 && Math.random() < Math.min(0.32, 0.05 + state.specialLvl * 0.03);
       const isGiant = isSpecial && Math.random() < 0.22;
       people.push({
@@ -1333,10 +1335,11 @@
         pocketDist: 0.55,
         spinTime: 0,
         walkPhase: Math.random() * Math.PI * 2,
+        armPhase: Math.random() * Math.PI * 2,
         slotOffset: (Math.random() - 0.5) * 2,
         isSpecial,
         isGiant,
-        baseScale: isGiant ? 1.38 : (isSpecial ? 1.15 : 1.02)
+        baseScale: isGiant ? 1.38 : (isSpecial ? 1.15 : 1.04)
       });
     }
 
@@ -1366,6 +1369,142 @@
       popups.push({ x, y, text, life: 1 });
     }
 
+    function drawReferenceUnderlay(targetCtx, originX, originY, radius, tiltY, zoom) {
+      if (!refImage.complete || refImage.naturalWidth === 0) return;
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.14;
+      const size = radius * 4.5 * zoom;
+      targetCtx.drawImage(refImage, originX - size * 0.5, originY - size * 0.52, size, size);
+      targetCtx.restore();
+    }
+
+    function drawStairwayMetro(targetCtx, originX, originY, radius, tiltY, zoom, nowMs, isTitle = false) {
+      const stairX = originX - radius - 64;
+      const stairY = originY + 34;
+      const bw = 58;
+      const bh = 42;
+
+      const c1 = toIso(stairX - bw / 2, stairY - bh / 2, 0, originX, originY, tiltY, zoom);
+      const c2 = toIso(stairX + bw / 2, stairY - bh / 2, 0, originX, originY, tiltY, zoom);
+      const c3 = toIso(stairX + bw / 2, stairY + bh / 2, 0, originX, originY, tiltY, zoom);
+      const c4 = toIso(stairX - bw / 2, stairY + bh / 2, 0, originX, originY, tiltY, zoom);
+
+      const dark = document.body.classList.contains("dark");
+      const fg = dark ? "#f4f4f1" : "#111111";
+      const bg = dark ? "#111111" : "#f6f6f3";
+
+      // Soya (zinapoya va metro ostidagi soya)
+      targetCtx.save();
+      targetCtx.fillStyle = fg;
+      targetCtx.globalAlpha = 0.15;
+      targetCtx.beginPath();
+      targetCtx.moveTo(c1.x + 6 * zoom, c1.y + 5 * zoom);
+      targetCtx.lineTo(c2.x + 8 * zoom, c2.y + 5 * zoom);
+      targetCtx.lineTo(c3.x + 8 * zoom, c3.y + 7 * zoom);
+      targetCtx.lineTo(c4.x + 6 * zoom, c4.y + 7 * zoom);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.restore();
+
+      // Zinapoya bloki
+      targetCtx.fillStyle = bg;
+      targetCtx.strokeStyle = fg;
+      targetCtx.lineWidth = 2.0 * Math.max(0.75, zoom);
+      targetCtx.beginPath();
+      targetCtx.moveTo(c1.x, c1.y);
+      targetCtx.lineTo(c2.x, c2.y);
+      targetCtx.lineTo(c3.x, c3.y);
+      targetCtx.lineTo(c4.x, c4.y);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+
+      for (let s = 1; s <= 5; s++) {
+        const sy = stairY - bh / 2 + (bh / 6) * s;
+        const pA = toIso(stairX - bw / 2 + 3, sy, s * 1.4, originX, originY, tiltY, zoom);
+        const pB = toIso(stairX + bw / 2 - 3, sy, s * 1.4, originX, originY, tiltY, zoom);
+        targetCtx.beginPath();
+        targetCtx.moveTo(pA.x, pA.y);
+        targetCtx.lineTo(pB.x, pB.y);
+        targetCtx.stroke();
+      }
+
+      // Metro kirish arkasi / tunneli
+      const metroX = stairX - 24;
+      const metroY = stairY + bh / 2 + 20;
+      const mLeft = toIso(metroX - 24, metroY, 0, originX, originY, tiltY, zoom);
+      const mRight = toIso(metroX + 24, metroY, 0, originX, originY, tiltY, zoom);
+      const mTopL = toIso(metroX - 24, metroY, 20, originX, originY, tiltY, zoom);
+      const mTopR = toIso(metroX + 24, metroY, 20, originX, originY, tiltY, zoom);
+
+      targetCtx.fillStyle = fg;
+      targetCtx.strokeStyle = fg;
+      targetCtx.beginPath();
+      targetCtx.moveTo(mLeft.x, mLeft.y);
+      targetCtx.lineTo(mTopL.x, mTopL.y);
+      targetCtx.quadraticCurveTo((mTopL.x + mTopR.x) * 0.5, (mTopL.y + mTopR.y) * 0.5 - 10 * zoom, mTopR.x, mTopR.y);
+      targetCtx.lineTo(mRight.x, mRight.y);
+      targetCtx.closePath();
+      targetCtx.stroke();
+
+      // Ichki qorong'u metro portali
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.25;
+      targetCtx.fillStyle = fg;
+      targetCtx.fillRect(mTopL.x + 3 * zoom, mTopL.y + 4 * zoom, Math.max(8, mTopR.x - mTopL.x - 6 * zoom), Math.max(8, mLeft.y - mTopL.y - 4 * zoom));
+      targetCtx.restore();
+
+      // "METRO" belgisi
+      targetCtx.fillStyle = fg;
+      targetCtx.font = `900 ${Math.max(8, Math.round(9 * zoom))}px sans-serif`;
+      targetCtx.textAlign = "center";
+      targetCtx.fillText("METRO", (mTopL.x + mTopR.x) * 0.5, (mTopL.y + mTopR.y) * 0.5 - 6 * zoom);
+
+      // Metro zinasi bo'ylab chiqib kelayotgan mini yo'lovchilar (qo'llari harakatlanuvchi)
+      const count = isTitle ? 5 : 4;
+      for (let i = 0; i < count; i++) {
+        const prog = ((nowMs * 0.00035 + i / count) % 1);
+        const px = metroX + 8 + prog * 24;
+        const py = metroY - 4 - prog * (bh + 14);
+        const pz = (1 - prog) * 7;
+        const pIso = toIso(px, py, pz, originX, originY, tiltY, zoom);
+        const swing = Math.sin(nowMs * 0.01 + i * 1.7) * 3.2;
+
+        targetCtx.save();
+        targetCtx.translate(pIso.x, pIso.y);
+        targetCtx.scale(0.88 * zoom, 0.88 * zoom);
+
+        // Soya
+        targetCtx.fillStyle = fg;
+        targetCtx.globalAlpha = 0.2;
+        targetCtx.beginPath();
+        targetCtx.ellipse(2, 2, 4.5, 1.8, 0, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.globalAlpha = 1;
+
+        // Qo'llar
+        targetCtx.strokeStyle = fg;
+        targetCtx.lineWidth = 2.0;
+        targetCtx.lineCap = "round";
+        targetCtx.beginPath();
+        targetCtx.moveTo(-3, -11);
+        targetCtx.lineTo(-5.5, -7 + swing * 0.5);
+        targetCtx.moveTo(3, -11);
+        targetCtx.lineTo(5.5, -7 - swing * 0.5);
+        targetCtx.stroke();
+
+        // Tana va bosh
+        targetCtx.fillStyle = fg;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-3.6, -12, 7.2, 6.8, 2.6);
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.arc(0, -15.5, 3.6, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+    }
+
     function drawFigure(p, fg, bg, tiltY, zoom) {
       const iso = toIso(p.x, p.y, p.z || 0, cx, cy, tiltY, zoom);
       const s = p.baseScale * getGuestScaleFactor();
@@ -1379,12 +1518,14 @@
       }
 
       const stride = Math.sin(p.walkPhase) * (p.state === "queue" ? 3.8 : 2.6);
+      const armSwing = Math.cos(p.walkPhase + (p.armPhase || 0)) * 3.6;
       const hop = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.4 : 0;
 
+      // 1. Soya (ground shadow)
       ctx.fillStyle = fg;
-      ctx.globalAlpha = 0.18;
+      ctx.globalAlpha = 0.22;
       ctx.beginPath();
-      ctx.ellipse(0, 1, 5.5, 2.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(2.6, 1.8, 6.4, 2.4, 0.12, 0, Math.PI * 2);
       ctx.fill();
       ctx.globalAlpha = 1;
 
@@ -1393,6 +1534,7 @@
       const shoulderY = -12.5 - hop;
       const headY = -17.5 - hop;
 
+      // 2. Oyoqlar
       ctx.strokeStyle = bg;
       ctx.lineWidth = 4.6;
       ctx.lineCap = "round";
@@ -1412,6 +1554,32 @@
       ctx.lineTo(1.4 - stride, footY);
       ctx.stroke();
 
+      // 3. Qo'llar (harakatlanuvchi qo'llar + kaft)
+      ctx.strokeStyle = bg;
+      ctx.lineWidth = 4.0;
+      ctx.beginPath();
+      ctx.moveTo(-3.8, shoulderY + 1);
+      ctx.lineTo(-5.8, shoulderY + 5.5 + armSwing * 0.65);
+      ctx.moveTo(3.8, shoulderY + 1);
+      ctx.lineTo(5.8, shoulderY + 5.5 - armSwing * 0.65);
+      ctx.stroke();
+
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.moveTo(-3.8, shoulderY + 1);
+      ctx.lineTo(-5.8, shoulderY + 5.5 + armSwing * 0.65);
+      ctx.moveTo(3.8, shoulderY + 1);
+      ctx.lineTo(5.8, shoulderY + 5.5 - armSwing * 0.65);
+      ctx.stroke();
+
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(-5.8, shoulderY + 5.5 + armSwing * 0.65, 1.5, 0, Math.PI * 2);
+      ctx.arc(5.8, shoulderY + 5.5 - armSwing * 0.65, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Tana
       ctx.fillStyle = fg;
       ctx.strokeStyle = bg;
       ctx.lineWidth = 1.6;
@@ -1420,6 +1588,7 @@
       ctx.fill();
       ctx.stroke();
 
+      // 5. Bosh
       ctx.fillStyle = p.isSpecial ? bg : fg;
       ctx.strokeStyle = p.isSpecial ? fg : bg;
       ctx.lineWidth = 1.8;
@@ -1447,6 +1616,15 @@
       ctx.save();
       ctx.translate(iso.x, iso.y);
       ctx.scale(s, s);
+
+      // Transport soyasi
+      ctx.fillStyle = fg;
+      ctx.globalAlpha = 0.16;
+      ctx.beginPath();
+      ctx.ellipse(4, 6, v.type === "train" ? 42 : 28, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
       ctx.strokeStyle = fg;
       ctx.fillStyle = bg;
       ctx.lineWidth = 2.0;
@@ -1538,6 +1716,15 @@
     }
 
     function drawMorphingBlades(targetCtx, originX, originY, radius, angle, bladeCount, curveAmt, fg, bg, tiltY = 0.58, zoom = 1) {
+      // Aylanma eshik ostidagi soya
+      targetCtx.save();
+      targetCtx.fillStyle = fg;
+      targetCtx.globalAlpha = 0.14;
+      targetCtx.beginPath();
+      targetCtx.ellipse(originX + 5 * zoom, originY + 5 * zoom, radius * zoom * 1.02, radius * zoom * tiltY * 1.02, 0, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+
       const hubBottom = toIso(originX, originY, 0, originX, originY, tiltY, zoom);
       const hubTop = toIso(originX, originY, BLADE_HEIGHT, originX, originY, tiltY, zoom);
 
@@ -1626,6 +1813,8 @@
       const tTilt = 0.56;
       const r = tBaseR;
 
+      drawReferenceUnderlay(tCtx, tcx, tcy, r, tTilt, 1);
+
       const drawCorridorSide = (dir) => {
         const startX = tcx + dir * (r + 12);
         const endX = tcx + dir * (TW * 0.72);
@@ -1635,6 +1824,19 @@
         const a1 = toIso(endX, y0, 0, tcx, tcy, tTilt, 1);
         const b0 = toIso(startX, y0, wH, tcx, tcy, tTilt, 1);
         const b1 = toIso(endX, y0, wH, tcx, tcy, tTilt, 1);
+
+        // Devor soyasi
+        tCtx.save();
+        tCtx.fillStyle = fg;
+        tCtx.globalAlpha = 0.12;
+        tCtx.beginPath();
+        tCtx.moveTo(a0.x, a0.y + 4);
+        tCtx.lineTo(a1.x, a1.y + 4);
+        tCtx.lineTo(a1.x + 8, a1.y + 8);
+        tCtx.lineTo(a0.x + 8, a0.y + 8);
+        tCtx.closePath();
+        tCtx.fill();
+        tCtx.restore();
 
         tCtx.fillStyle = bg;
         tCtx.strokeStyle = fg;
@@ -1670,37 +1872,8 @@
       drawCorridorSide(-1);
       drawCorridorSide(1);
 
-      const drawStepsBlock = (ox, oy) => {
-        const bw = 54, bh = 38;
-        const c1 = toIso(ox - bw / 2, oy - bh / 2, 0, tcx, tcy, tTilt, 1);
-        const c2 = toIso(ox + bw / 2, oy - bh / 2, 0, tcx, tcy, tTilt, 1);
-        const c3 = toIso(ox + bw / 2, oy + bh / 2, 0, tcx, tcy, tTilt, 1);
-        const c4 = toIso(ox - bw / 2, oy + bh / 2, 0, tcx, tcy, tTilt, 1);
-
-        tCtx.fillStyle = bg;
-        tCtx.strokeStyle = fg;
-        tCtx.lineWidth = 2.0;
-        tCtx.beginPath();
-        tCtx.moveTo(c1.x, c1.y);
-        tCtx.lineTo(c2.x, c2.y);
-        tCtx.lineTo(c3.x, c3.y);
-        tCtx.lineTo(c4.x, c4.y);
-        tCtx.closePath();
-        tCtx.fill();
-        tCtx.stroke();
-
-        for (let s = 1; s <= 4; s++) {
-          const sy = oy - bh / 2 + (bh / 5) * s;
-          const pA = toIso(ox - bw / 2 + 3, sy, s * 1.5, tcx, tcy, tTilt, 1);
-          const pB = toIso(ox + bw / 2 - 3, sy, s * 1.5, tcx, tcy, tTilt, 1);
-          tCtx.beginPath();
-          tCtx.moveTo(pA.x, pA.y);
-          tCtx.lineTo(pB.x, pB.y);
-          tCtx.stroke();
-        }
-      };
-      drawStepsBlock(tcx - r - 64, tcy + 28);
-      drawStepsBlock(tcx + r + 64, tcy + 62);
+      // Zinapoyali metro (titul sahnasida)
+      drawStairwayMetro(tCtx, tcx, tcy, r, tTilt, 1, now, true);
 
       tCtx.strokeStyle = fg;
       tCtx.lineWidth = 2.6;
@@ -1717,11 +1890,32 @@
 
       drawMorphingBlades(tCtx, tcx, tcy, r, tAngle, 4, 0.72, fg, bg, tTilt, 1);
 
-      const drawMiniPerson = (px, py, sc = 1) => {
+      const drawMiniPerson = (px, py, sc = 1, idx = 0) => {
         const iso = toIso(px, py, 0, tcx, tcy, tTilt, 1);
+        const swing = Math.sin(now * 0.008 + idx) * 2.8;
         tCtx.save();
         tCtx.translate(iso.x, iso.y);
         tCtx.scale(sc, sc);
+
+        // Soya
+        tCtx.fillStyle = fg;
+        tCtx.globalAlpha = 0.2;
+        tCtx.beginPath();
+        tCtx.ellipse(2, 1.5, 4.8, 1.8, 0, 0, Math.PI * 2);
+        tCtx.fill();
+        tCtx.globalAlpha = 1;
+
+        // Qo'llar
+        tCtx.strokeStyle = fg;
+        tCtx.lineWidth = 1.8;
+        tCtx.beginPath();
+        tCtx.moveTo(-3.2, -9.8);
+        tCtx.lineTo(-5.2, -6 + swing * 0.5);
+        tCtx.moveTo(3.2, -9.8);
+        tCtx.lineTo(5.2, -6 - swing * 0.5);
+        tCtx.stroke();
+
+        // Tana va bosh
         tCtx.fillStyle = fg;
         tCtx.strokeStyle = bg;
         tCtx.lineWidth = 1.4;
@@ -1736,21 +1930,21 @@
         tCtx.restore();
       };
 
-      for (let i = 0; i < 95; i++) {
+      for (let i = 0; i < 85; i++) {
         const ring = (i % 7) * 9;
         const rad = r * 0.45 + ring + ((i * 13) % 24);
-        const ang = Math.PI * 0.12 + (i / 95) * Math.PI * 0.76 + Math.sin(now * 0.0008 + i) * 0.04;
+        const ang = Math.PI * 0.12 + (i / 85) * Math.PI * 0.76 + Math.sin(now * 0.0008 + i) * 0.04;
         const px = tcx + Math.cos(ang) * rad;
         const py = tcy + Math.sin(ang) * rad;
-        drawMiniPerson(px, py, 0.86);
+        drawMiniPerson(px, py, 0.88, i);
       }
 
-      for (let j = 0; j < 42; j++) {
-        const prog = ((now * 0.00018 + j / 42) % 1);
+      for (let j = 0; j < 38; j++) {
+        const prog = ((now * 0.00018 + j / 38) % 1);
         const spread = (Math.sin(j * 4.1) * 0.5) * (24 + prog * 70);
         const px = tcx + spread;
         const py = tcy - r * 0.4 - prog * (TH * 0.65);
-        drawMiniPerson(px, py, 0.85);
+        drawMiniPerson(px, py, 0.86, j + 100);
       }
     }
 
@@ -1808,12 +2002,9 @@
       state.rushTimer = 0;
       state.gulpTimer = 0;
       state.crankAccum = 0;
-      state.engGroupLvl = 0;
-      state.engStartupLvl = 0;
-      state.engCrankLvl = 0;
-      state.engDroneLvl = 0;
-      state.navierUnlocked = false;
-      state.contracts = { wordOfMouth: 0, loyaltyCard: 0, busPartner: 0, autoCert: 0, gulpMaster: 0 };
+      state.angVel = 0;
+      state.combo = 1;
+      state.money = 0;
       people.length = 0;
       vehicles.length = 0;
       for (let k = 0; k < 10; k++) {
@@ -1835,8 +2026,7 @@
       Sound.init();
       showInfoModal("SPINGATE — Credits", `
         <p><strong>SPINGATE INC.</strong></p>
-        <p>Slanted 3D Revolving Door Incremental Simulation.</p>
-        <p>Crafted for responsive portrait & landscape play.</p>
+        <p>Slanted 3D Revolving Door Incremental Simulation with Stairway Metro, Shadows & Animated Arms.</p>
       `);
     });
     document.getElementById("menu-quit").addEventListener("click", () => {
@@ -2130,8 +2320,6 @@
       if (state.pausedForPerk) return;
 
       const gateR = getGateR();
-      const tiltY = getTiltY();
-      const zoom = getCameraZoom();
 
       const autoTarget = Math.min(28, state.autoLvl * 1.2 * (state.navierUnlocked ? 1.5 : 1));
       if (autoTarget > 0 && Math.abs(state.angVel) < autoTarget) {
@@ -2166,12 +2354,15 @@
       const flowMult = getFlowMultiplier();
       const fleetMult = 1 + state.contracts.busPartner * 0.5;
 
-      walkTimer += dt * (0.9 + Math.min(state.walkinLvl, 35) * 0.28) * flowMult;
+      walkTimer += dt * (0.95 + Math.min(state.walkinLvl, 35) * 0.28) * flowMult;
       while (walkTimer >= 1) {
         walkTimer -= 1;
         const batch = Math.min(9, 1 + Math.floor(Math.min(state.walkinLvl, 20) / 3));
         for (let k = 0; k < batch; k++) {
-          spawnPerson(cx + (Math.random() - 0.5) * Math.min(W - 50, gateR * 1.4), H - 48, "queue");
+          const fromMetro = state.trainLvl > 0 && Math.random() < 0.35;
+          const sx = fromMetro ? (cx - gateR - 55) : (cx + (Math.random() - 0.5) * Math.min(W - 50, gateR * 1.4));
+          const sy = fromMetro ? (cy + 34) : (H - 48);
+          spawnPerson(sx, sy, "queue");
         }
       }
 
@@ -2194,7 +2385,7 @@
       }
 
       if (state.trainLvl > 0) {
-        trainTimer += dt * (0.14 + Math.min(state.trainLvl, 20) * 0.022) * flowMult;
+        trainTimer += dt * (0.16 + Math.min(state.trainLvl, 20) * 0.025) * flowMult;
         if (trainTimer >= 1) {
           trainTimer = 0;
           const fromLeft = Math.random() < 0.5;
@@ -2203,7 +2394,7 @@
             x: fromLeft ? -115 : W + 115,
             y: H - 56,
             vx: (fromLeft ? 1 : -1) * 215,
-            dropX: cx + (Math.random() - 0.5) * gateR * 0.6,
+            dropX: cx - gateR - 55,
             dropped: false,
             count: Math.min(16, Math.round((6 + Math.min(state.trainLvl, 15) * 2) * fleetMult))
           });
@@ -2368,8 +2559,11 @@
       const gateR = getGateR();
       const tiltY = getTiltY();
       const zoom = getCameraZoom();
+      const nowMs = performance.now();
 
       ctx.clearRect(0, 0, W, H);
+
+      drawReferenceUnderlay(ctx, cx, cy, gateR, tiltY, zoom);
 
       ctx.save();
       ctx.strokeStyle = fg;
@@ -2384,6 +2578,9 @@
         ctx.stroke();
       }
       ctx.restore();
+
+      // Zinapoyali metro (o'yin sahnasida)
+      drawStairwayMetro(ctx, cx, cy, gateR, tiltY, zoom, nowMs, false);
 
       const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 1.5;
 
@@ -2417,7 +2614,7 @@
         ctx.save();
         ctx.setLineDash([5, 5]);
         ctx.lineWidth = 2;
-        const gPad = (12 + Math.sin(performance.now() * 0.01) * 4) * zoom;
+        const gPad = (12 + Math.sin(nowMs * 0.01) * 4) * zoom;
         ctx.beginPath();
         ctx.ellipse(cx, cy, rx + gPad, (rx + gPad) * tiltY, 0, 0, Math.PI * 2);
         ctx.stroke();
