@@ -161,7 +161,6 @@
       white-space: nowrap;
     }
 
-    /* Tablar */
     .shop-tabs {
       display: flex;
       border-top: 2px solid var(--border);
@@ -244,7 +243,6 @@
       opacity: 0.85;
     }
 
-    /* Franchise Contract Modal */
     #perk-modal {
       position: fixed;
       inset: 0;
@@ -343,7 +341,6 @@
     <button class="tab-btn" id="tab-reopen">3. Reopen (<span id="tab-eng-cnt">0</span>)</button>
   </div>
 
-  <!-- 1-TAB: ESHIK MEXANIKALARI -->
   <div class="shop" id="panel-door">
     <button class="upg-btn" id="upg-fee">
       <div class="upg-title"><span>Admission Fee</span><span id="lvl-fee">Lv 1</span></div>
@@ -376,7 +373,6 @@
     </button>
   </div>
 
-  <!-- 2-TAB: TRANSPORT VA MAXSUS MEHMONLAR -->
   <div class="shop hidden" id="panel-routes">
     <button class="upg-btn" id="upg-walkin">
       <div class="upg-title"><span>Promotion (Walk-ins)</span><span id="lvl-walkin">Lv 1</span></div>
@@ -415,7 +411,6 @@
     </button>
   </div>
 
-  <!-- 3-TAB: REOPENING VA SPIN ENERGY DO'KONI -->
   <div class="shop hidden" id="panel-reopen">
     <button class="upg-btn" id="eng-group">
       <div class="upg-title"><span>Group Admission</span><span id="elvl-group">1 odam = 1</span></div>
@@ -453,7 +448,6 @@
     </button>
   </div>
 
-  <!-- 3 TA FRANCHISE CONTRACT TANLASH MODALI -->
   <div id="perk-modal">
     <div class="perk-card-box">
       <h3>Franchise Contract Tanlang (3 tadan 1 ta)</h3>
@@ -463,7 +457,6 @@
   </div>
 
   <script>
-    // ================= WEB AUDIO OVOZ =================
     const Sound = {
       ctx: null,
       enabled: true,
@@ -547,7 +540,6 @@
       }
     };
 
-    // ================= CANVAS SOZLAMALARI =================
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
@@ -568,7 +560,6 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // ================= O'YIN HOLATI =================
     const WORLD_GOAL = 8_200_000_000;
 
     const state = {
@@ -581,14 +572,12 @@
       combo: 1,
       comboTimer: 0,
 
-      // Eshik va inersiya darajalari
       feeLvl: 1,
       gearLvl: 1,
       autoLvl: 0,
       expandLvl: 1,
       bladeIndex: 0,
 
-      // Transport va oqim darajalari
       walkinLvl: 1,
       specialLvl: 0,
       busLvl: 0,
@@ -596,24 +585,21 @@
       planeLvl: 0,
       rushTimer: 0,
 
-      // Gulp (16 aylanishda tortish)
       crankAccum: 0,
       gulpTimer: 0,
 
-      // Spin Energy doimiy darajalari
       engGroupLvl: 0,
       engStartupLvl: 0,
       engCrankLvl: 0,
       engDroneLvl: 0,
       navierUnlocked: false,
 
-      // Franchise Contracts (3 tadan 1 tanlanadi)
       contracts: {
-        wordOfMouth: 0,  // Har 50 odam +5% oqim
-        loyaltyCard: 0,  // +35% umumiy daromad
-        busPartner: 0,   // Avtobus/poyezd/samolyot 2x sig'im
-        autoCert: 0,     // Auto-Drive har darajasi +15% pul beradi
-        gulpMaster: 0    // Gulp davomiyligi 2x uzoq
+        wordOfMouth: 0,
+        loyaltyCard: 0,
+        busPartner: 0,
+        autoCert: 0,
+        gulpMaster: 0
       },
 
       wallPulse: 0,
@@ -622,31 +608,11 @@
     };
 
     const CONTRACT_POOL = [
-      {
-        id: "wordOfMouth",
-        name: "Word of Mouth (+30% Oqim)",
-        desc: "Barcha transport va piyodalar sonini doimiy 30% oshiradi."
-      },
-      {
-        id: "loyaltyCard",
-        name: "Loyalty Card (+45% Daromad)",
-        desc: "Har bir o'tgan odamdan keladigan daromadni 45% ga oshiradi."
-      },
-      {
-        id: "busPartner",
-        name: "Fleet Partnership (x1.5 Transport)",
-        desc: "Avtobus, poyezd va samolyotlar 50% ko'proq yo'lovchi olib keladi."
-      },
-      {
-        id: "autoCert",
-        name: "Automatic Door Certification",
-        desc: "Automatic Drive har bir darajasi bilet narxiga +15% qo'shadi."
-      },
-      {
-        id: "gulpMaster",
-        name: "Turbo Gulp Suction (2x Vaqt)",
-        desc: "16 aylanishdan keyingi tortish (GULP) 2 barobar uzoq ishlaydi."
-      }
+      { id: "wordOfMouth", name: "Word of Mouth (+30% Oqim)", desc: "Barcha transport va piyodalar sonini doimiy 30% oshiradi." },
+      { id: "loyaltyCard", name: "Loyalty Card (+45% Daromad)", desc: "Har bir o'tgan odamdan keladigan daromadni 45% ga oshiradi." },
+      { id: "busPartner", name: "Fleet Partnership (x1.5 Transport)", desc: "Avtobus, poyezd va samolyotlar 50% ko'proq yo'lovchi olib keladi." },
+      { id: "autoCert", name: "Automatic Door Certification", desc: "Automatic Drive har bir darajasi bilet narxiga +15% qo'shadi." },
+      { id: "gulpMaster", name: "Turbo Gulp Suction (2x Vaqt)", desc: "16 aylanishdan keyingi tortish (GULP) 2 barobar uzoq ishlaydi." }
     ];
 
     const bladeOptions = [3, 4, 6, 8, 10];
@@ -664,9 +630,8 @@
       return val.toFixed(2) + units[u];
     }
 
-    // Eshik radiusi Door Expansion bilan kattalashadi (auto-zoom effekti)
     function getGateR() {
-      return Math.min(Math.min(W, H) * 0.28, baseR + (state.expandLvl - 1) * 7);
+      return Math.min(Math.min(W, H) * 0.27, baseR + (state.expandLvl - 1) * 7);
     }
 
     function getFeeCost() { return Math.floor(12 * Math.pow(2.15, state.feeLvl - 1)); }
@@ -681,9 +646,7 @@
     function getPlaneCost() { return state.planeLvl === 0 ? 1200 : Math.floor(2000 * Math.pow(1.95, state.planeLvl - 1)); }
     function getRushCost() { return Math.max(150, Math.floor(state.money * 0.28)); }
 
-    function getGroupMult() {
-      return Math.pow(2, state.engGroupLvl);
-    }
+    function getGroupMult() { return Math.pow(2, state.engGroupLvl); }
 
     function getIncomePerPerson(isSpecial = false) {
       let val = Math.pow(2, state.feeLvl - 1) * 2;
@@ -700,7 +663,6 @@
       return Math.max(1, Math.floor(Math.sqrt(state.runPassed / 20)));
     }
 
-    // ================= ODAMLAR, TRANSPORTLAR VA AD BALLOON =================
     const people = [];
     const vehicles = [];
     const balloons = [];
@@ -803,7 +765,6 @@
         ctx.fillStyle = bg;
         ctx.fill();
         ctx.stroke();
-        // Toj / VIP belgisi
         ctx.beginPath();
         ctx.moveTo(-3.5, headY - 3.5);
         ctx.lineTo(0, headY - 7);
@@ -894,7 +855,6 @@
       ctx.restore();
     }
 
-    // ================= FRANCHISE MODAL =================
     function openContractModal(choices) {
       state.pausedForPerk = true;
       const modal = document.getElementById("perk-modal");
@@ -919,7 +879,6 @@
       modal.classList.add("open");
     }
 
-    // ================= TABLAR VA BOSHQARUV =================
     const tabs = [
       { btn: document.getElementById("tab-door"), panel: document.getElementById("panel-door") },
       { btn: document.getElementById("tab-routes"), panel: document.getElementById("panel-routes") },
@@ -955,7 +914,6 @@
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
 
-      // Ad Balloon bosilganini tekshirish
       for (let i = balloons.length - 1; i >= 0; i--) {
         if (Math.hypot(px - balloons[i].x, py - balloons[i].y) < 26) {
           popBalloon(i);
@@ -979,7 +937,6 @@
       state.angle += delta;
       state.angVel = state.angVel * 0.65 + delta * 25;
 
-      // 16 aylanish = GULP (tortish) faollashadi
       state.crankAccum += Math.abs(delta);
       if (state.crankAccum >= Math.PI * 2 * 16) {
         state.crankAccum = 0;
@@ -1010,7 +967,6 @@
       document.body.classList.toggle("dark");
     });
 
-    // 1-Tab tugmalari
     document.getElementById("upg-fee").addEventListener("click", () => {
       Sound.init();
       const c = getFeeCost();
@@ -1038,7 +994,6 @@
       if (state.money >= c) { state.money -= c; state.bladeIndex++; Sound.playUpgrade(); }
     });
 
-    // 2-Tab tugmalari
     document.getElementById("upg-walkin").addEventListener("click", () => {
       Sound.init();
       const c = getWalkinCost();
@@ -1075,7 +1030,6 @@
       }
     });
 
-    // 3-Tab Spin Energy tugmalari
     document.getElementById("eng-group").addEventListener("click", () => {
       Sound.init();
       const cost = 2 * Math.pow(2, state.engGroupLvl);
@@ -1103,7 +1057,6 @@
       }
     });
 
-    // REOPENING (PRESTIGE)
     document.getElementById("upg-rebirth").addEventListener("click", () => {
       if (state.pausedForPerk) return;
       Sound.init();
@@ -1136,12 +1089,11 @@
       openContractModal(shuffled);
     });
 
-    // Boshlang'ich piyodalar
-    for (let k = 0; k < 4; k++) {
-      spawnPerson(cx + (Math.random() - 0.5) * 60, H - 30, "queue");
+    // Boshida odamlar navbatda turishi uchun darhol yaratamiz
+    for (let k = 0; k < 8; k++) {
+      spawnPerson(cx + (Math.random() - 0.5) * 90, cy + getGateR() + 26 + Math.random() * 24, "queue");
     }
 
-    // ================= ASOSIY O'YIN SIKLI =================
     let lastTime = performance.now();
 
     function update(dt) {
@@ -1149,15 +1101,13 @@
 
       const gateR = getGateR();
 
-      // Auto-Drive + Flywheel inersiyasi
-      const autoTarget = state.autoLvl * 1.15 * (state.navierUnlocked ? 1.8 : 1);
+      const autoTarget = state.autoLvl * 1.2 * (state.navierUnlocked ? 1.8 : 1);
       if (autoTarget > 0 && Math.abs(state.angVel) < autoTarget) {
         state.angVel += (autoTarget - state.angVel) * 3 * dt;
       }
 
       const prevAngle = state.angle;
       state.angle += state.angVel * dt;
-      // Flywheel darajasi qancha yuqori bo'lsa, eshik shuncha sekin to'xtaydi
       const friction = Math.min(0.86, 0.42 + (state.gearLvl - 1) * 0.04);
       state.angVel *= Math.pow(friction, dt);
 
@@ -1166,7 +1116,7 @@
       if (state.gulpTimer > 0) state.gulpTimer = Math.max(0, state.gulpTimer - dt);
 
       const speed = Math.abs(state.angVel);
-      if (speed > 1.2) {
+      if (speed > 1.0) {
         Sound.spinTickAccum += Math.abs(state.angle - prevAngle);
         if (Sound.spinTickAccum >= Math.PI / 2) {
           Sound.spinTickAccum %= Math.PI / 2;
@@ -1182,19 +1132,19 @@
       const flowMult = getFlowMultiplier();
       const fleetMult = 1 + state.contracts.busPartner * 0.5;
 
-      // 1. Piyodalar (Walk-ins)
-      walkTimer += dt * (0.55 + state.walkinLvl * 0.22) * flowMult;
+      // 1. Piyodalar
+      walkTimer += dt * (0.7 + state.walkinLvl * 0.25) * flowMult;
       while (walkTimer >= 1) {
         walkTimer -= 1;
         const batch = Math.min(12, 1 + Math.floor(state.walkinLvl / 2));
         for (let k = 0; k < batch; k++) {
-          spawnPerson(cx + (Math.random() - 0.5) * Math.min(W - 40, gateR * 2.2), H - 16, "queue");
+          spawnPerson(cx + (Math.random() - 0.5) * Math.min(W - 40, gateR * 2.2), H - 18, "queue");
         }
       }
 
       // 2. Avtobuslar
       if (state.busLvl > 0) {
-        busTimer += dt * (0.14 + state.busLvl * 0.03) * flowMult;
+        busTimer += dt * (0.15 + state.busLvl * 0.03) * flowMult;
         if (busTimer >= 1) {
           busTimer = 0;
           const fromLeft = Math.random() < 0.5;
@@ -1213,7 +1163,7 @@
 
       // 3. Poyezdlar
       if (state.trainLvl > 0) {
-        trainTimer += dt * (0.09 + state.trainLvl * 0.025) * flowMult;
+        trainTimer += dt * (0.1 + state.trainLvl * 0.025) * flowMult;
         if (trainTimer >= 1) {
           trainTimer = 0;
           const fromLeft = Math.random() < 0.5;
@@ -1231,7 +1181,7 @@
 
       // 4. Samolyotlar
       if (state.planeLvl > 0) {
-        planeTimer += dt * (0.07 + state.planeLvl * 0.02) * flowMult;
+        planeTimer += dt * (0.08 + state.planeLvl * 0.02) * flowMult;
         if (planeTimer >= 1) {
           planeTimer = 0;
           const fromLeft = Math.random() < 0.5;
@@ -1290,9 +1240,9 @@
         }
       }
 
-      // Odamlar harakati (devor chegarasi + Gulp tortish mexanikasi)
+      // Odamlar harakati — eshik oldida yig'ilib, aylanish bilan ichkariga kiradi va yuqoriga chiqadi
       const gulpActive = state.gulpTimer > 0;
-      const walkSpeed = (gulpActive ? 155 : 88) * (state.navierUnlocked ? 1.6 : 1);
+      const walkSpeed = (gulpActive ? 165 : 95) * (state.navierUnlocked ? 1.6 : 1);
 
       for (let i = people.length - 1; i >= 0; i--) {
         const p = people[i];
@@ -1302,7 +1252,7 @@
           p.y += p.vy * dt;
           p.vy += 320 * dt;
           p.walkPhase += dt * 14;
-          const floorY = cy + gateR + 22;
+          const floorY = cy + gateR + 18;
           if (p.y >= floorY) {
             p.y = floorY;
             p.vy = 0;
@@ -1310,13 +1260,14 @@
             p.state = "queue";
           }
         } else if (p.state === "queue") {
-          const targetX = gulpActive ? cx : cx + Math.sin(i * 1.45) * Math.min(gateR * 0.85, (W - 60) * 0.35);
-          const targetY = gulpActive ? cy + gateR * 0.55 : cy + gateR + 20 + ((i % 3) * 9);
+          const spread = Math.min(gateR * 0.72, (W - 70) * 0.3);
+          const targetX = gulpActive ? cx : cx + Math.sin(i * 1.37) * spread;
+          const targetY = gulpActive ? cy + gateR * 0.5 : cy + gateR + 16 + ((i % 3) * 8);
           const dx = targetX - p.x;
           const dy = targetY - p.y;
           const dist = Math.hypot(dx, dy);
 
-          if (dist > 3) {
+          if (dist > 2.5) {
             p.x += (dx / dist) * walkSpeed * dt;
             p.y += (dy / dist) * walkSpeed * dt;
             p.walkPhase += dt * 11;
@@ -1324,22 +1275,24 @@
             p.walkPhase += dt * 2.5;
           }
 
+          // Eshik aylanayotganda (yoki Gulp faol bo'lganda) odamlar qanotlar orasiga kiradi
           const dCenter = Math.hypot(p.x - cx, p.y - cy);
-          if (dCenter < gateR + 12 && p.y > cy - 2 && (speed > 0.32 || gulpActive)) {
+          if (dCenter < gateR + 18 && p.y >= cy - 6 && (speed > 0.18 || gulpActive)) {
             p.state = "inside";
             p.pocketAngle = Math.atan2(p.y - cy, p.x - cx);
             p.pocketDist = 0.45 + Math.random() * 0.3;
             p.spinTime = 0;
           }
         } else if (p.state === "inside") {
-          const spinRate = gulpActive && speed < 3 ? 4.5 : state.angVel;
+          const spinRate = gulpActive && speed < 3.5 ? 5.0 : (state.angVel || (speed > 0.1 ? state.angVel : 2.2));
           p.pocketAngle += spinRate * dt;
           p.spinTime += Math.abs(spinRate) * dt;
           p.walkPhase += dt * (8 + Math.abs(spinRate));
           p.x = cx + Math.cos(p.pocketAngle) * (gateR * p.pocketDist);
           p.y = cy + Math.sin(p.pocketAngle) * (gateR * p.pocketDist);
 
-          if (p.spinTime >= Math.PI * 0.85 && p.y < cy - gateR * 0.22) {
+          // Eshik aylanishi davomida ichkariga o'tkazish
+          if (p.spinTime >= Math.PI * 0.65 && p.y < cy + gateR * 0.1) {
             p.state = "entered";
             state.combo = Math.min(30, state.combo + 1);
             state.comboTimer = 3.0;
@@ -1354,7 +1307,7 @@
             addPopup(p.x, p.y - 14, `${p.isSpecial ? "VIP " : ""}+$${formatNum(earned)}`);
           }
         } else if (p.state === "entered") {
-          p.y -= 110 * dt;
+          p.y -= 115 * dt;
           p.walkPhase += dt * 14;
           if (p.y < -28) people.splice(i, 1);
         }
@@ -1380,20 +1333,18 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 2.2;
+      const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 2.0;
       ctx.strokeStyle = fg;
       ctx.lineWidth = 4;
 
-      // Eshik yonidagi qisqa devorchalar
-      const sideLen = Math.min(42, Math.max(16, (W - gateR * 2) * 0.2));
+      // Videodagidek gorizontal devor chizig'i (eshik markazidan ikki yonga cho'ziladi)
       ctx.beginPath();
-      ctx.moveTo(cx - gateR - sideLen, cy + pulse);
-      ctx.lineTo(cx - gateR, cy + pulse);
-      ctx.moveTo(cx + gateR, cy + pulse);
-      ctx.lineTo(cx + gateR + sideLen, cy + pulse);
+      ctx.moveTo(0, cy + pulse);
+      ctx.lineTo(Math.max(0, cx - gateR), cy + pulse);
+      ctx.moveTo(Math.min(W, cx + gateR), cy + pulse);
+      ctx.lineTo(W, cy + pulse);
       ctx.stroke();
 
-      // Gulp faol bo'lsa tortish halqasi
       if (state.gulpTimer > 0) {
         ctx.save();
         ctx.setLineDash([5, 5]);
@@ -1404,13 +1355,10 @@
         ctx.restore();
       }
 
-      // Aylanuvchi eshik qobig'i
+      // Aylanuvchi eshik doirasi
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(cx, cy, gateR, -Math.PI * 0.82, -Math.PI * 0.18);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx, cy, gateR, Math.PI * 0.18, Math.PI * 0.82);
+      ctx.arc(cx, cy, gateR, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.fillStyle = fg;
@@ -1429,7 +1377,7 @@
         const a = state.angle + (b * Math.PI * 2) / blades;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * (gateR - 4), cy + Math.sin(a) * (gateR - 4));
+        ctx.lineTo(cx + Math.cos(a) * (gateR - 3), cy + Math.sin(a) * (gateR - 3));
         ctx.stroke();
       }
 
@@ -1470,7 +1418,6 @@
       document.getElementById("ui-global").textContent = `${formatNum(state.globalPassed)} / 8.20B`;
       document.getElementById("goal-fill").style.width = pct + "%";
 
-      // HUD pills
       const pills = [];
       if (state.combo > 1) pills.push(`<span class="pill">COMBO x${state.combo}</span>`);
       if (state.gulpTimer > 0) pills.push(`<span class="pill active-alert">GULP ${Math.ceil(state.gulpTimer)}s</span>`);
@@ -1478,7 +1425,6 @@
       if (state.navierUnlocked) pills.push(`<span class="pill">NAVIER-STOKES</span>`);
       document.getElementById("hud-pills").innerHTML = pills.join("");
 
-      // 1-Tab
       const feeC = getFeeCost();
       document.getElementById("lvl-fee").textContent = `Lv ${state.feeLvl}`;
       document.getElementById("cost-fee").textContent = `$${formatNum(feeC)}`;
@@ -1509,7 +1455,6 @@
         document.getElementById("upg-blades").disabled = true;
       }
 
-      // 2-Tab
       const wC = getWalkinCost();
       document.getElementById("lvl-walkin").textContent = `Lv ${state.walkinLvl}`;
       document.getElementById("cost-walkin").textContent = `$${formatNum(wC)}`;
@@ -1540,7 +1485,6 @@
       document.getElementById("cost-rush").textContent = `$${formatNum(rC)}`;
       document.getElementById("upg-rush").disabled = state.money < rC || state.rushTimer > 0 || state.pausedForPerk;
 
-      // 3-Tab Spin Energy
       const gCost = 2 * Math.pow(2, state.engGroupLvl);
       document.getElementById("elvl-group").textContent = `1 odam = ${getGroupMult()}`;
       document.getElementById("ecost-group").textContent = `${gCost} Energy`;
