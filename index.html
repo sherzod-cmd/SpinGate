@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SpinGate — Mobil Prototip</title>
+  <title>SpinGate — Animatsiya va Ovozli Versiya</title>
   <style>
     :root {
-      --bg: #f6f6f4;
-      --fg: #111111;
+      --bg: #f5f5f2;
+      --fg: #121212;
       --muted: #666666;
       --card: #ffffff;
-      --border: #111111;
-      --accent: #111111;
+      --border: #121212;
+      --accent: #121212;
       --btn-text: #ffffff;
     }
     body.dark {
       --bg: #111111;
-      --fg: #f4f4f2;
+      --fg: #f4f4f1;
       --muted: #9a9a9a;
       --card: #1b1b1b;
-      --border: #f4f4f2;
-      --accent: #f4f4f2;
+      --border: #f4f4f1;
+      --accent: #f4f4f1;
       --btn-text: #111111;
     }
     * {
@@ -53,7 +53,7 @@
       display: flex;
       gap: 14px;
       flex-wrap: wrap;
-      font-size: 13px;
+      font-size: 12px;
     }
     .stat-box strong {
       display: block;
@@ -181,6 +181,7 @@
       <div class="stat-box">Spin Energy<strong id="ui-energy">0</strong></div>
     </div>
     <div class="top-actions">
+      <button class="mini-btn" id="btn-sound">Ovoz: ON</button>
       <button class="mini-btn" id="btn-brake">Tormoz</button>
       <button class="mini-btn" id="btn-theme">Tema</button>
     </div>
@@ -224,10 +225,113 @@
   </div>
 
   <script>
+    // ================= OVOZ TIZIMI (Web Audio API) =================
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      spinTickAccum: 0,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+
+      playEnter(combo = 1) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const baseFreq = 420 + Math.min(combo, 12) * 35;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.08);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      },
+
+      playFly(combo = 1) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        const startF = 240 + Math.min(combo, 15) * 25;
+        osc.frequency.setValueAtTime(startF, now);
+        osc.frequency.exponentialRampToValueAtTime(startF * 2.3, now + 0.18);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      },
+
+      playSpinTick(speed) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        const freq = 110 + Math.min(speed * 10, 220);
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.035);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      },
+
+      playUpgrade() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + idx * 0.05);
+          gain.gain.setValueAtTime(0.08, now + idx * 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.05);
+          osc.stop(now + idx * 0.05 + 0.13);
+        });
+      },
+
+      playRebirth() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        [330, 440, 554.37, 659.25, 880].forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(f, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.06, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.19);
+        });
+      }
+    };
+
+    // ================= CANVAS VA O'YIN HOLATI =================
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    let W = 0, H = 0, cx = 0, cy = 0, gateR = 82;
+    let W = 0, H = 0, cx = 0, cy = 0, gateR = 86;
 
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -239,12 +343,11 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx = W / 2;
       cy = H * 0.48;
-      gateR = Math.max(66, Math.min(W, H) * 0.21);
+      gateR = Math.max(70, Math.min(W, H) * 0.22);
     }
     window.addEventListener("resize", resize);
     resize();
 
-    // O'yin holati
     const state = {
       money: 0,
       passed: 0,
@@ -258,6 +361,7 @@
       autoLvl: 0,
       bladeIndex: 0,
       crowdLvl: 1,
+      wallPulse: 0
     };
 
     const bladeOptions = [3, 4, 6, 8];
@@ -279,31 +383,35 @@
     function getAutoCost() { return Math.floor(25 * Math.pow(1.6, state.autoLvl)); }
     function getCrowdCost() { return Math.floor(40 * Math.pow(1.55, state.crowdLvl - 1)); }
     function getIncomePerPerson() {
-      const energyMult = 1 + state.energy * 0.25;
-      return state.feeLvl * 2 * energyMult;
+      return state.feeLvl * 2 * (1 + state.energy * 0.25);
     }
     function getRebirthGain() {
       if (state.totalPassedRun < 50) return 0;
       return Math.floor(Math.sqrt(state.totalPassedRun / 25));
     }
 
-    // Odamchalar (olomon)
+    // ================= ODAMCHALAR VA EFFEKTLAR =================
     const people = [];
     const popups = [];
     let spawnTimer = 0;
 
     function spawnPerson() {
-      if (people.length > 260) return;
-      const spread = gateR * 0.85;
+      if (people.length > 180) return;
+      const spread = gateR * 0.9;
       people.push({
         x: cx + (Math.random() - 0.5) * spread * 2,
-        y: H + 12,
+        y: H + 18,
         vx: 0,
         vy: 0,
         state: "queue", // queue | inside | flying | entered
         pocketAngle: 0,
-        pocketDist: 0.55,
-        spinTime: 0
+        pocketDist: 0.56,
+        spinTime: 0,
+        walkPhase: Math.random() * Math.PI * 2,
+        tumbleAngle: 0,
+        tumbleVel: 0,
+        hat: Math.random() < 0.25,
+        scale: 0.92 + Math.random() * 0.18
       });
     }
 
@@ -311,15 +419,81 @@
       popups.push({ x, y, text, life: 1 });
     }
 
-    // Sensor / Sichqoncha bilan aylantirish
+    function drawStickPerson(p, fg, bg, speed) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(p.scale, p.scale);
+
+      if (p.state === "flying") {
+        ctx.rotate(p.tumbleAngle);
+      } else if (p.state === "inside") {
+        // Eshik ichida biroz egilib aylanadi
+        ctx.rotate(Math.sin(p.walkPhase) * 0.25);
+      }
+
+      const walkAmp = p.state === "queue" ? 0.55 : (p.state === "flying" ? 0.95 : 0.35);
+      const swing = Math.sin(p.walkPhase) * walkAmp;
+      const bounce = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 2.2 : 0;
+
+      ctx.strokeStyle = fg;
+      ctx.fillStyle = fg;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = "round";
+
+      const hipY = -7 - bounce;
+      const shoulderY = -14 - bounce;
+      const headY = -19.5 - bounce;
+
+      // Oyoqlar
+      ctx.beginPath();
+      ctx.moveTo(0, hipY);
+      ctx.lineTo(Math.sin(swing) * 6, 0);
+      ctx.moveTo(0, hipY);
+      ctx.lineTo(Math.sin(-swing) * 6, 0);
+      ctx.stroke();
+
+      // Tana
+      ctx.beginPath();
+      ctx.moveTo(0, hipY);
+      ctx.lineTo(0, shoulderY);
+      ctx.stroke();
+
+      // Qo'llar (uchganda yuqoriga ko'tariladi!)
+      const armLift = p.state === "flying" ? -0.9 : 0;
+      ctx.beginPath();
+      ctx.moveTo(0, shoulderY + 1);
+      ctx.lineTo(Math.sin(-swing + armLift) * 5.5, shoulderY + 5 + Math.cos(-swing + armLift) * 3);
+      ctx.moveTo(0, shoulderY + 1);
+      ctx.lineTo(Math.sin(swing + armLift) * 5.5, shoulderY + 5 + Math.cos(swing + armLift) * 3);
+      ctx.stroke();
+
+      // Bosh
+      ctx.beginPath();
+      ctx.arc(0, headY, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ba'zi odamlarda kichik shlyapa / qalpoqcha
+      if (p.hat) {
+        ctx.beginPath();
+        ctx.moveTo(-4.5, headY - 3.2);
+        ctx.lineTo(4.5, headY - 3.2);
+        ctx.moveTo(-2.5, headY - 3.2);
+        ctx.lineTo(-1.5, headY - 6.5);
+        ctx.lineTo(1.5, headY - 6.5);
+        ctx.lineTo(2.5, headY - 3.2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // ================= BOSHQARUV =================
     let dragging = false;
     let lastPointerAngle = 0;
 
     function getAngleFromCenter(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
-      const px = clientX - rect.left;
-      const py = clientY - rect.top;
-      return Math.atan2(py - cy, px - cx);
+      return Math.atan2(clientY - rect.top - cy, clientX - rect.left - cx);
     }
 
     function normalizeAngleDiff(a) {
@@ -329,6 +503,7 @@
     }
 
     canvas.addEventListener("pointerdown", (e) => {
+      Sound.init();
       dragging = true;
       lastPointerAngle = getAngleFromCenter(e.clientX, e.clientY);
       document.getElementById("hint").style.display = "none";
@@ -347,49 +522,65 @@
       dragging = false;
     });
 
-    // Tugmalar
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      Sound.init();
+      Sound.enabled = !Sound.enabled;
+      document.getElementById("btn-sound").textContent = Sound.enabled ? "Ovoz: ON" : "Ovoz: OFF";
+    });
+
     document.getElementById("btn-brake").addEventListener("click", () => {
+      Sound.init();
       state.angVel *= 0.1;
     });
 
     document.getElementById("btn-theme").addEventListener("click", () => {
+      Sound.init();
       document.body.classList.toggle("dark");
     });
 
     document.getElementById("upg-fee").addEventListener("click", () => {
+      Sound.init();
       const cost = getFeeCost();
       if (state.money >= cost) {
         state.money -= cost;
         state.feeLvl++;
+        Sound.playUpgrade();
       }
     });
 
     document.getElementById("upg-auto").addEventListener("click", () => {
+      Sound.init();
       const cost = getAutoCost();
       if (state.money >= cost) {
         state.money -= cost;
         state.autoLvl++;
+        Sound.playUpgrade();
       }
     });
 
     document.getElementById("upg-blades").addEventListener("click", () => {
+      Sound.init();
       if (state.bladeIndex >= bladeCosts.length) return;
       const cost = bladeCosts[state.bladeIndex];
       if (state.money >= cost) {
         state.money -= cost;
         state.bladeIndex++;
+        Sound.playUpgrade();
       }
     });
 
     document.getElementById("upg-crowd").addEventListener("click", () => {
+      Sound.init();
       const cost = getCrowdCost();
       if (state.money >= cost) {
         state.money -= cost;
         state.crowdLvl++;
+        Sound.playUpgrade();
       }
     });
 
     document.getElementById("upg-rebirth").addEventListener("click", () => {
+      Sound.init();
       const gain = getRebirthGain();
       if (gain <= 0) return;
       state.energy += gain;
@@ -402,57 +593,68 @@
       state.angVel = 0;
       state.combo = 1;
       people.length = 0;
-      addPopup(cx, cy - gateR - 20, `+${gain} Spin Energy!`);
+      Sound.playRebirth();
+      addPopup(cx, cy - gateR - 24, `+${gain} Spin Energy!`);
     });
 
-    // Asosiy o'yin sikli
+    // ================= ASOSIY SIKL =================
     let lastTime = performance.now();
 
     function update(dt) {
-      // Auto-drive va ishqalanish (maxovik)
       const autoTarget = state.autoLvl * 1.15;
       if (autoTarget > 0 && Math.abs(state.angVel) < autoTarget) {
         state.angVel += (autoTarget - state.angVel) * 3 * dt;
       }
+
+      const prevAngle = state.angle;
       state.angle += state.angVel * dt;
       state.angVel *= Math.pow(0.45, dt);
 
-      // Combo taymeri
+      if (state.wallPulse > 0) {
+        state.wallPulse = Math.max(0, state.wallPulse - dt * 3);
+      }
+
+      // Eshik aylanish ovozi (har chorak aylanishda yengil ovoz)
+      const speed = Math.abs(state.angVel);
+      if (speed > 1.2) {
+        Sound.spinTickAccum += Math.abs(state.angle - prevAngle);
+        if (Sound.spinTickAccum >= Math.PI / 2) {
+          Sound.spinTickAccum %= Math.PI / 2;
+          Sound.playSpinTick(speed);
+        }
+      }
+
       if (state.combo > 1) {
         state.comboTimer -= dt;
         if (state.comboTimer <= 0) state.combo = 1;
       }
 
-      // Olomon paydo bo'lishi
-      const spawnRate = 1.6 + state.crowdLvl * 1.3;
+      const spawnRate = 1.5 + state.crowdLvl * 1.2;
       spawnTimer += dt * spawnRate;
       while (spawnTimer >= 1) {
         spawnTimer -= 1;
         spawnPerson();
       }
 
-      const blades = bladeOptions[state.bladeIndex];
-      const sectorAngle = (Math.PI * 2) / blades;
-      const speed = Math.abs(state.angVel);
-
       for (let i = people.length - 1; i >= 0; i--) {
         const p = people[i];
 
         if (p.state === "queue") {
-          // Eshikning pastki kirish qismiga intilish
-          const targetX = cx + Math.sin(i * 1.7) * (gateR * 0.55);
-          const targetY = cy + gateR + 12;
+          const targetX = cx + Math.sin(i * 1.65) * (gateR * 0.58);
+          const targetY = cy + gateR + 18;
           const dx = targetX - p.x;
           const dy = targetY - p.y;
           const dist = Math.hypot(dx, dy);
 
           if (dist > 4) {
-            p.x += (dx / dist) * 75 * dt;
-            p.y += (dy / dist) * 75 * dt;
+            p.x += (dx / dist) * 78 * dt;
+            p.y += (dy / dist) * 78 * dt;
+            p.walkPhase += dt * 11;
+          } else {
+            p.walkPhase += dt * 3;
           }
 
-          // Eshik yetarlicha aylansa ichkariga tortiladi
-          if (dist < 26 && speed > 0.35) {
+          if (dist < 28 && speed > 0.35) {
             p.state = "inside";
             p.pocketAngle = Math.atan2(p.y - cy, p.x - cx);
             p.pocketDist = 0.45 + Math.random() * 0.32;
@@ -461,49 +663,55 @@
         } else if (p.state === "inside") {
           p.pocketAngle += state.angVel * dt;
           p.spinTime += Math.abs(state.angVel) * dt;
+          p.walkPhase += dt * (8 + speed);
           p.x = cx + Math.cos(p.pocketAngle) * (gateR * p.pocketDist);
           p.y = cy + Math.sin(p.pocketAngle) * (gateR * p.pocketDist);
 
-          // Haddan tez aylansa uchib ketadi (Combo!)
           if (speed > 13.5 && Math.random() < dt * 4) {
             p.state = "flying";
             const outAng = p.pocketAngle + (Math.random() - 0.5) * 0.6;
             p.vx = Math.cos(outAng) * (220 + speed * 12);
-            p.vy = Math.sin(outAng) * (220 + speed * 12) - 90;
+            p.vy = Math.sin(outAng) * (220 + speed * 12) - 100;
+            p.tumbleVel = (Math.random() < 0.5 ? -1 : 1) * (10 + speed * 0.5);
             state.combo = Math.min(25, state.combo + 1);
             state.comboTimer = 3.0;
-            addPopup(p.x, p.y, `UCHDI! x${state.combo}`);
+            Sound.playFly(state.combo);
+            addPopup(p.x, p.y - 12, `UCHDI! x${state.combo}`);
             continue;
           }
 
-          // Yarim doira aylangach yuqoridan ichkariga kiradi
           if (p.spinTime >= Math.PI * 0.85 && p.y < cy - gateR * 0.25) {
             p.state = "entered";
             const earned = getIncomePerPerson() * state.combo;
             state.money += earned;
             state.passed += 1;
             state.totalPassedRun += 1;
-            addPopup(p.x, p.y - 10, `+$${formatNum(earned)}`);
+            state.wallPulse = 1;
+            Sound.playEnter(state.combo);
+            addPopup(p.x, p.y - 16, `+$${formatNum(earned)}`);
           }
         } else if (p.state === "flying") {
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vy += 420 * dt; // gravitatsiya
-          if (p.y > cy + gateR + 30) {
-            // Yerga tushib yana navbatga qaytadi
+          p.vy += 430 * dt;
+          p.tumbleAngle += p.tumbleVel * dt;
+          p.walkPhase += dt * 22;
+          if (p.y > cy + gateR + 24) {
             p.state = "queue";
-            p.x = Math.max(20, Math.min(W - 20, p.x));
+            p.tumbleAngle = 0;
+            p.x = Math.max(24, Math.min(W - 24, p.x));
           }
         } else if (p.state === "entered") {
-          p.y -= 110 * dt;
-          if (p.y < -20) {
+          p.y -= 105 * dt;
+          p.walkPhase += dt * 14;
+          if (p.y < -28) {
             people.splice(i, 1);
           }
         }
       }
 
       for (let i = popups.length - 1; i >= 0; i--) {
-        popups[i].y -= 36 * dt;
+        popups[i].y -= 38 * dt;
         popups[i].life -= dt * 1.15;
         if (popups[i].life <= 0) popups.splice(i, 1);
       }
@@ -511,23 +719,24 @@
 
     function draw() {
       const dark = document.body.classList.contains("dark");
-      const fg = dark ? "#f4f4f2" : "#111111";
-      const bg = dark ? "#111111" : "#f6f6f4";
+      const fg = dark ? "#f4f4f1" : "#121212";
+      const bg = dark ? "#111111" : "#f5f5f2";
 
       ctx.clearRect(0, 0, W, H);
 
-      // Devorlar (tashqari va ichkari chegarasi)
+      // Devor chizig'i (odam kirganda yengil tebranadi)
+      const wallOffset = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 3;
       ctx.strokeStyle = fg;
       ctx.lineWidth = 4;
 
       ctx.beginPath();
-      ctx.moveTo(0, cy);
-      ctx.lineTo(cx - gateR, cy);
-      ctx.moveTo(cx + gateR, cy);
-      ctx.lineTo(W, cy);
+      ctx.moveTo(0, cy + wallOffset);
+      ctx.lineTo(cx - gateR, cy + wallOffset);
+      ctx.moveTo(cx + gateR, cy + wallOffset);
+      ctx.lineTo(W, cy + wallOffset);
       ctx.stroke();
 
-      // Eshikning yarim doira korpusi
+      // Eshik korpusi
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(cx, cy, gateR, -Math.PI * 0.82, -Math.PI * 0.18);
@@ -537,16 +746,16 @@
       ctx.arc(cx, cy, gateR, Math.PI * 0.18, Math.PI * 0.82);
       ctx.stroke();
 
-      // Yozuvlar (Tashqari / Ichkari)
+      // Yozuvlar
       ctx.fillStyle = fg;
       ctx.globalAlpha = 0.35;
       ctx.font = "700 12px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("ICHKARI (BINO)", cx, 26);
+      ctx.fillText("ICHKARI (BINO)", cx, 24);
       ctx.fillText("TASHQARI (NAVBAT)", cx, H - 14);
       ctx.globalAlpha = 1;
 
-      // Aylanuvchi eshik qanotlari
+      // Eshik qanotlari
       const blades = bladeOptions[state.bladeIndex];
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
@@ -568,15 +777,14 @@
       ctx.arc(cx, cy, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      // Odamchalar
-      ctx.fillStyle = fg;
+      // Animatsiyali odamchalar
+      const speed = Math.abs(state.angVel);
       for (const p of people) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.state === "flying" ? 5 : 4, 0, Math.PI * 2);
-        ctx.fill();
+        drawStickPerson(p, fg, bg, speed);
       }
 
-      // Uchuvchi matnlar (+$ va Combo)
+      // Uchuvchi matnlar
+      ctx.fillStyle = fg;
       ctx.font = "800 13px sans-serif";
       ctx.textAlign = "center";
       for (const pop of popups) {
