@@ -390,7 +390,7 @@
     #tag-left { left: 8px; }
     #tag-right { right: 8px; }
 
-    /* ==================== CIRCULAR UPGRADE DOCK (OVERFLOW-SAFE) ==================== */
+    /* ==================== CIRCULAR UPGRADE DOCK ==================== */
     .dock-container {
       position: absolute;
       bottom: 26px;
@@ -869,7 +869,7 @@
 
           <div class="dock-slot">
             <span class="slot-top-label" id="top-expand">Lv1</span>
-            <button class="round-upg-btn" id="upg-expand" title="Door Expansion">
+            <button class="round-upg-btn" id="upg-expand" title="Door Expansion & Zoom">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <polyline points="15 3 21 3 21 9"/>
                 <polyline points="9 21 3 21 3 15"/>
@@ -1110,19 +1110,35 @@
     const titleCanvas = document.getElementById("title-canvas");
     const tCtx = titleCanvas.getContext("2d");
 
-    let W = 0, H = 0, cx = 0, cy = 0, baseR = 66;
+    let W = 0, H = 0, cx = 0, cy = 0, baseR = 68;
     let TW = 0, TH = 0, tcx = 0, tcy = 0, tBaseR = 72;
 
-    const TILT_Y = 0.60;
     const SKEW_X = -0.25;
     const BLADE_HEIGHT = 15;
 
-    function toIso(x, y, z = 0, originX = cx, originY = cy) {
-      const dy = y - originY;
-      const dx = x - originX;
+    function getTiltY() {
+      // As expandLvl grows, camera pulls back and looks down from slightly higher angle
+      const zoomFactor = getCameraZoom();
+      return Math.max(0.46, Math.min(0.66, 0.58 + (1 - zoomFactor) * 0.18));
+    }
+
+    function getCameraZoom() {
+      // Zoom out smoothly as Door Expansion (expandLvl) increases
+      return Math.max(0.54, 1 / (1 + Math.max(0, state.expandLvl - 1) * 0.032));
+    }
+
+    function getGuestScaleFactor() {
+      // People appear smaller as the door expands and camera zooms out
+      const z = getCameraZoom();
+      return Math.max(0.46, z * 0.92);
+    }
+
+    function toIso(x, y, z = 0, originX = cx, originY = cy, tiltY = 0.58, zoom = 1) {
+      const dy = (y - originY) * zoom;
+      const dx = (x - originX) * zoom;
       return {
         x: originX + dx + dy * SKEW_X,
-        y: originY + dy * TILT_Y - z
+        y: originY + dy * tiltY - z * zoom
       };
     }
 
@@ -1136,7 +1152,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx = W * 0.5;
       cy = H * 0.48;
-      baseR = Math.max(54, Math.min(W, H) * 0.19);
+      baseR = Math.max(58, Math.min(W, H) * 0.20);
 
       if (titleCanvas && !document.getElementById("title-screen").classList.contains("hidden")) {
         const tRect = titleCanvas.parentElement.getBoundingClientRect();
@@ -1228,7 +1244,8 @@
     }
 
     function getGateR() {
-      return Math.min(Math.min(W, H) * 0.30, baseR + Math.min(state.expandLvl - 1, 22) * 3.0);
+      // Door expands noticeably in world units while camera zooms out for wider view
+      return Math.min(190, baseR + (state.expandLvl - 1) * 5.5);
     }
 
     function getFeeCost() { return Math.floor(12 * Math.pow(1.62, state.feeLvl - 1)); }
@@ -1282,7 +1299,7 @@
     }
 
     function spawnPerson(x, y, initState = "queue") {
-      if (people.length > 165) return;
+      if (people.length > 180) return;
       const isSpecial = state.specialLvl > 0 && Math.random() < Math.min(0.32, 0.05 + state.specialLvl * 0.03);
       const isGiant = isSpecial && Math.random() < 0.22;
       people.push({
@@ -1300,7 +1317,7 @@
         slotOffset: (Math.random() - 0.5) * 2,
         isSpecial,
         isGiant,
-        scale: isGiant ? 1.32 : (isSpecial ? 1.12 : 0.92)
+        baseScale: isGiant ? 1.38 : (isSpecial ? 1.15 : 1.02)
       });
     }
 
@@ -1308,7 +1325,7 @@
       const fromLeft = Math.random() < 0.5;
       balloons.push({
         x: fromLeft ? -30 : W + 30,
-        y: cy - getGateR() - 28 + (Math.random() - 0.5) * 35,
+        y: cy - getGateR() * getCameraZoom() - 28 + (Math.random() - 0.5) * 35,
         vx: (fromLeft ? 1 : -1) * 64,
         bob: Math.random() * Math.PI * 2,
         autoAge: 0
@@ -1330,62 +1347,92 @@
       popups.push({ x, y, text, life: 1 });
     }
 
-    function drawStickPerson(p, fg, bg) {
-      const iso = toIso(p.x, p.y, p.z || 0);
+    // Character styled like reference screenshot: round dark head with crisp white rim, compact torso & legs
+    function drawFigure(p, fg, bg, tiltY, zoom) {
+      const iso = toIso(p.x, p.y, p.z || 0, cx, cy, tiltY, zoom);
+      const s = p.baseScale * getGuestScaleFactor();
+
       ctx.save();
       ctx.translate(iso.x, iso.y);
-      ctx.scale(p.scale, p.scale);
+      ctx.scale(s, s);
 
       if (p.state === "inside") {
-        ctx.rotate(Math.sin(p.walkPhase) * 0.16);
+        ctx.rotate(Math.sin(p.walkPhase) * 0.14);
       }
 
-      const swing = Math.sin(p.walkPhase) * (p.state === "queue" ? 0.55 : 0.35);
-      const bounce = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.8 : 0;
+      const stride = Math.sin(p.walkPhase) * (p.state === "queue" ? 3.8 : 2.6);
+      const hop = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.4 : 0;
+
+      // Ground contact shadow
+      ctx.fillStyle = fg;
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 5.5, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      const footY = -hop;
+      const hipY = -5.5 - hop;
+      const shoulderY = -12.5 - hop;
+      const headY = -17.5 - hop;
+
+      // Short sturdy legs with white outline for crisp readability in crowds
+      ctx.strokeStyle = bg;
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-1.4, hipY);
+      ctx.lineTo(-1.4 + stride, footY);
+      ctx.moveTo(1.4, hipY);
+      ctx.lineTo(1.4 - stride, footY);
+      ctx.stroke();
 
       ctx.strokeStyle = fg;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-1.4, hipY);
+      ctx.lineTo(-1.4 + stride, footY);
+      ctx.moveTo(1.4, hipY);
+      ctx.lineTo(1.4 - stride, footY);
+      ctx.stroke();
+
+      // Rounded compact torso capsule
       ctx.fillStyle = fg;
-      ctx.lineWidth = p.isSpecial ? 2.4 : 1.8;
-      ctx.lineCap = "round";
-
-      const hipY = -7 - bounce;
-      const shoulderY = -14 - bounce;
-      const headY = -19.5 - bounce;
-
+      ctx.strokeStyle = bg;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(0, hipY);
-      ctx.lineTo(Math.sin(swing) * 5.2, 0);
-      ctx.moveTo(0, hipY);
-      ctx.lineTo(Math.sin(-swing) * 5.2, 0);
+      ctx.roundRect(-4.2, shoulderY, 8.4, 7.6, 3.8);
+      ctx.fill();
       ctx.stroke();
 
+      // Round head with crisp white border matching reference figure
+      ctx.fillStyle = p.isSpecial ? bg : fg;
+      ctx.strokeStyle = p.isSpecial ? fg : bg;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(0, hipY);
-      ctx.lineTo(0, shoulderY);
+      ctx.arc(0, headY, 4.4, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(0, headY, 3.2, 0, Math.PI * 2);
       if (p.isSpecial) {
-        ctx.fillStyle = bg;
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = fg;
         ctx.beginPath();
-        ctx.moveTo(-3.5, headY - 3.5);
-        ctx.lineTo(0, headY - 7);
-        ctx.lineTo(3.5, headY - 3.5);
-        ctx.stroke();
-      } else {
+        ctx.moveTo(-3.2, headY - 3.6);
+        ctx.lineTo(0, headY - 7.4);
+        ctx.lineTo(3.2, headY - 3.6);
+        ctx.closePath();
         ctx.fill();
       }
 
       ctx.restore();
     }
 
-    function drawVehicle(v, fg, bg) {
-      const iso = toIso(v.x, v.y, v.type === "plane" ? 24 : 0);
+    function drawVehicle(v, fg, bg, tiltY, zoom) {
+      const iso = toIso(v.x, v.y, v.type === "plane" ? 24 : 0, cx, cy, tiltY, zoom);
+      const s = getGuestScaleFactor();
       ctx.save();
       ctx.translate(iso.x, iso.y);
+      ctx.scale(s, s);
       ctx.strokeStyle = fg;
       ctx.fillStyle = bg;
       ctx.lineWidth = 2.0;
@@ -1461,7 +1508,7 @@
       ctx.restore();
     }
 
-    function getBladeCurvePoints(bladeIdx, totalBlades, centerAngle, radius, curveAmt, originX, originY, zHeight) {
+    function getBladeCurvePoints(bladeIdx, totalBlades, centerAngle, radius, curveAmt, originX, originY, zHeight, tiltY, zoom) {
       const baseA = centerAngle + (bladeIdx * Math.PI * 2) / totalBlades;
       const steps = 10;
       const pts = [];
@@ -1471,21 +1518,21 @@
         const a = baseA + Math.pow(t, 1.25) * curveAmt;
         const rx = originX + Math.cos(a) * r;
         const ry = originY + Math.sin(a) * r;
-        pts.push(toIso(rx, ry, zHeight, originX, originY));
+        pts.push(toIso(rx, ry, zHeight, originX, originY, tiltY, zoom));
       }
       return pts;
     }
 
-    function drawMorphingBlades(targetCtx, originX, originY, radius, angle, bladeCount, curveAmt, fg, bg) {
-      const hubBottom = toIso(originX, originY, 0, originX, originY);
-      const hubTop = toIso(originX, originY, BLADE_HEIGHT, originX, originY);
+    function drawMorphingBlades(targetCtx, originX, originY, radius, angle, bladeCount, curveAmt, fg, bg, tiltY = 0.58, zoom = 1) {
+      const hubBottom = toIso(originX, originY, 0, originX, originY, tiltY, zoom);
+      const hubTop = toIso(originX, originY, BLADE_HEIGHT, originX, originY, tiltY, zoom);
 
       const bladeData = [];
       for (let b = 0; b < bladeCount; b++) {
         const a = angle + (b * Math.PI * 2) / bladeCount + curveAmt * 0.5;
         const depthY = originY + Math.sin(a) * radius * 0.6;
-        const topPts = getBladeCurvePoints(b, bladeCount, angle, radius, curveAmt, originX, originY, BLADE_HEIGHT);
-        const botPts = getBladeCurvePoints(b, bladeCount, angle, radius, curveAmt, originX, originY, 0);
+        const topPts = getBladeCurvePoints(b, bladeCount, angle, radius, curveAmt, originX, originY, BLADE_HEIGHT, tiltY, zoom);
+        const botPts = getBladeCurvePoints(b, bladeCount, angle, radius, curveAmt, originX, originY, 0, tiltY, zoom);
         bladeData.push({ topPts, botPts, depthY });
       }
 
@@ -1494,7 +1541,7 @@
       for (const bd of bladeData) {
         targetCtx.fillStyle = bg;
         targetCtx.strokeStyle = fg;
-        targetCtx.lineWidth = 2.0;
+        targetCtx.lineWidth = 2.0 * Math.max(0.7, zoom);
         targetCtx.beginPath();
         targetCtx.moveTo(bd.botPts[0].x, bd.botPts[0].y);
         for (let i = 1; i < bd.botPts.length; i++) {
@@ -1508,7 +1555,7 @@
         targetCtx.stroke();
 
         targetCtx.strokeStyle = fg;
-        targetCtx.lineWidth = Math.max(2.6, 5.2 - bladeCount * 0.22);
+        targetCtx.lineWidth = Math.max(2.2, (5.2 - bladeCount * 0.22) * Math.max(0.72, zoom));
         targetCtx.lineCap = "round";
         targetCtx.lineJoin = "round";
         targetCtx.beginPath();
@@ -1519,23 +1566,24 @@
         targetCtx.stroke();
       }
 
+      const hubW = 7 * Math.max(0.72, zoom);
       targetCtx.strokeStyle = fg;
       targetCtx.fillStyle = bg;
-      targetCtx.lineWidth = 2.4;
+      targetCtx.lineWidth = 2.4 * Math.max(0.72, zoom);
       targetCtx.beginPath();
-      targetCtx.moveTo(hubBottom.x - 7, hubBottom.y);
-      targetCtx.lineTo(hubTop.x - 7, hubTop.y);
-      targetCtx.moveTo(hubBottom.x + 7, hubBottom.y);
-      targetCtx.lineTo(hubTop.x + 7, hubTop.y);
+      targetCtx.moveTo(hubBottom.x - hubW, hubBottom.y);
+      targetCtx.lineTo(hubTop.x - hubW, hubTop.y);
+      targetCtx.moveTo(hubBottom.x + hubW, hubBottom.y);
+      targetCtx.lineTo(hubTop.x + hubW, hubTop.y);
       targetCtx.stroke();
 
       targetCtx.fillStyle = fg;
       targetCtx.beginPath();
-      targetCtx.ellipse(hubTop.x, hubTop.y, 8.5, 8.5 * TILT_Y, 0, 0, Math.PI * 2);
+      targetCtx.ellipse(hubTop.x, hubTop.y, hubW * 1.2, hubW * 1.2 * tiltY, 0, 0, Math.PI * 2);
       targetCtx.fill();
       targetCtx.fillStyle = bg;
       targetCtx.beginPath();
-      targetCtx.ellipse(hubTop.x, hubTop.y, 3.2, 3.2 * TILT_Y, 0, 0, Math.PI * 2);
+      targetCtx.ellipse(hubTop.x, hubTop.y, hubW * 0.45, hubW * 0.45 * tiltY, 0, 0, Math.PI * 2);
       targetCtx.fill();
     }
 
@@ -1547,11 +1595,12 @@
 
       tCtx.clearRect(0, 0, TW, TH);
       const tAngle = now * 0.00055;
+      const tTilt = 0.58;
 
-      const p1 = toIso(tcx - TW * 0.7, tcy - tBaseR * 0.2, 0, tcx, tcy);
-      const p2 = toIso(tcx - tBaseR, tcy - tBaseR * 0.2, 0, tcx, tcy);
-      const p3 = toIso(tcx + tBaseR, tcy + tBaseR * 0.2, 0, tcx, tcy);
-      const p4 = toIso(tcx + TW * 0.7, tcy + tBaseR * 0.2, 0, tcx, tcy);
+      const p1 = toIso(tcx - TW * 0.7, tcy - tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
+      const p2 = toIso(tcx - tBaseR, tcy - tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
+      const p3 = toIso(tcx + tBaseR, tcy + tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
+      const p4 = toIso(tcx + TW * 0.7, tcy + tBaseR * 0.2, 0, tcx, tcy, tTilt, 1);
 
       tCtx.strokeStyle = fg;
       tCtx.lineWidth = 3.5;
@@ -1563,34 +1612,31 @@
       tCtx.stroke();
 
       tCtx.beginPath();
-      tCtx.ellipse(tcx, tcy, tBaseR, tBaseR * TILT_Y, 0, 0, Math.PI * 2);
+      tCtx.ellipse(tcx, tcy, tBaseR, tBaseR * tTilt, 0, 0, Math.PI * 2);
       tCtx.stroke();
 
       tCtx.beginPath();
-      tCtx.ellipse(tcx, tcy - BLADE_HEIGHT, tBaseR, tBaseR * TILT_Y, 0, 0, Math.PI * 2);
+      tCtx.ellipse(tcx, tcy - BLADE_HEIGHT, tBaseR, tBaseR * tTilt, 0, 0, Math.PI * 2);
       tCtx.stroke();
 
-      drawMorphingBlades(tCtx, tcx, tcy, tBaseR, tAngle, 4, 0.35, fg, bg);
+      drawMorphingBlades(tCtx, tcx, tcy, tBaseR, tAngle, 4, 0.35, fg, bg, tTilt, 1);
 
       for (let i = 0; i < 34; i++) {
         const ang = (i / 34) * Math.PI * 2 + now * 0.00025;
         const rad = tBaseR + 22 + (i % 4) * 18;
         const px = tcx + Math.cos(ang) * rad;
         const py = tcy + Math.sin(ang) * rad;
-        const iso = toIso(px, py, 0, tcx, tcy);
+        const iso = toIso(px, py, 0, tcx, tcy, tTilt, 1);
         tCtx.fillStyle = fg;
+        tCtx.strokeStyle = bg;
+        tCtx.lineWidth = 1.4;
         tCtx.beginPath();
-        tCtx.arc(iso.x, iso.y - 14, 2.6, 0, Math.PI * 2);
+        tCtx.roundRect(iso.x - 3.2, iso.y - 11, 6.4, 6.4, 2.5);
         tCtx.fill();
-        tCtx.strokeStyle = fg;
-        tCtx.lineWidth = 1.6;
+        tCtx.stroke();
         tCtx.beginPath();
-        tCtx.moveTo(iso.x, iso.y - 11);
-        tCtx.lineTo(iso.x, iso.y - 5);
-        tCtx.moveTo(iso.x, iso.y - 5);
-        tCtx.lineTo(iso.x - 3.5, iso.y);
-        tCtx.moveTo(iso.x, iso.y - 5);
-        tCtx.lineTo(iso.x + 3.5, iso.y);
+        tCtx.arc(iso.x, iso.y - 14.5, 3.4, 0, Math.PI * 2);
+        tCtx.fill();
         tCtx.stroke();
       }
     }
@@ -1611,7 +1657,7 @@
           state.pausedForPerk = false;
           modal.classList.remove("open");
           Sound.playUpgrade();
-          addPopup(cx, cy - getGateR() - 24, `${c.name.split(" (")[0]}!`);
+          addPopup(cx, cy - getGateR() * getCameraZoom() - 24, `${c.name.split(" (")[0]}!`);
         });
         box.appendChild(btn);
       });
@@ -1694,9 +1740,11 @@
       const rect = canvas.getBoundingClientRect();
       const px = clientX - rect.left;
       const py = clientY - rect.top;
+      const tiltY = getTiltY();
+      const zoom = getCameraZoom();
       const dyIso = py - cy;
-      const yUnscaled = cy + dyIso / TILT_Y;
-      const xUnscaled = px - (yUnscaled - cy) * SKEW_X;
+      const yUnscaled = cy + dyIso / (tiltY * zoom);
+      const xUnscaled = cx + (px - cx - (dyIso * SKEW_X)) / zoom;
       return Math.atan2(yUnscaled - cy, xUnscaled - cx);
     }
 
@@ -1741,7 +1789,7 @@
         state.crankAccum = 0;
         const dur = 12 * (1 + state.contracts.gulpMaster) * (1 + state.engDroneLvl * 0.25);
         state.gulpTimer = dur;
-        addPopup(cx, cy - getGateR() - 18, "GULP!");
+        addPopup(cx, cy - getGateR() * getCameraZoom() - 18, "GULP!");
         Sound.playUpgrade();
       }
     });
@@ -1821,14 +1869,19 @@
         state.money -= c;
         state.rushTimer = 20;
         Sound.playUpgrade();
-        addPopup(cx, cy - getGateR() - 20, "RUSH x4!");
+        addPopup(cx, cy - getGateR() * getCameraZoom() - 20, "RUSH x4!");
       }
     });
 
     document.getElementById("upg-expand").addEventListener("click", () => {
       Sound.init();
       const c = getExpandCost();
-      if (state.money >= c) { state.money -= c; state.expandLvl++; Sound.playUpgrade(); }
+      if (state.money >= c) {
+        state.money -= c;
+        state.expandLvl++;
+        Sound.playUpgrade();
+        addPopup(cx, cy - getGateR() * getCameraZoom() - 22, "ZOOM OUT & EXPAND!");
+      }
     });
 
     document.getElementById("upg-blades").addEventListener("click", () => {
@@ -1840,7 +1893,7 @@
         state.bladeTier++;
         state.activeBladeCount = bladeTierCounts[state.bladeTier];
         Sound.playUpgrade();
-        addPopup(cx, cy - getGateR() - 22, `${state.activeBladeCount} BLADES MORPH!`);
+        addPopup(cx, cy - getGateR() * getCameraZoom() - 22, `${state.activeBladeCount} BLADES MORPH!`);
       }
     });
 
@@ -1912,7 +1965,7 @@
         state.energy -= 12;
         state.navierUnlocked = true;
         Sound.playRebirth();
-        addPopup(cx, cy - getGateR() - 24, "NAVIER-STOKES FLUID!");
+        addPopup(cx, cy - getGateR() * getCameraZoom() - 24, "NAVIER-STOKES FLUID!");
       }
     });
 
@@ -1964,6 +2017,8 @@
       if (state.pausedForPerk) return;
 
       const gateR = getGateR();
+      const tiltY = getTiltY();
+      const zoom = getCameraZoom();
 
       const autoTarget = Math.min(28, state.autoLvl * 1.2 * (state.navierUnlocked ? 1.5 : 1));
       if (autoTarget > 0 && Math.abs(state.angVel) < autoTarget) {
@@ -2120,7 +2175,7 @@
             p.state = "queue";
           }
         } else if (p.state === "queue") {
-          const spread = Math.min(gateR * 0.55, 38);
+          const spread = Math.min(gateR * 0.55, 42);
           const targetX = cx + Math.sin(i * 1.9 + p.slotOffset) * spread;
           const targetY = cy + gateR - 2 + ((i % 3) * 4);
           const dx = targetX - p.x;
@@ -2169,7 +2224,7 @@
             }
             if (popupCooldown <= 0) {
               popupCooldown = 0.08;
-              const popPos = toIso(p.x, p.y, 0);
+              const popPos = toIso(p.x, p.y, 0, cx, cy, tiltY, zoom);
               addPopup(popPos.x, popPos.y - 12, `${p.isSpecial ? "VIP " : ""}+$${formatNum(earned)}`);
             }
           }
@@ -2177,7 +2232,7 @@
           p.y -= 195 * dt;
           p.x += p.slotOffset * 28 * dt;
           p.walkPhase += dt * 16;
-          if (toIso(p.x, p.y, 0).y < -18) people.splice(i, 1);
+          if (toIso(p.x, p.y, 0, cx, cy, tiltY, zoom).y < -18) people.splice(i, 1);
         }
       }
 
@@ -2198,6 +2253,8 @@
       const fg = dark ? "#f4f4f1" : "#111111";
       const bg = dark ? "#111111" : "#f6f6f3";
       const gateR = getGateR();
+      const tiltY = getTiltY();
+      const zoom = getCameraZoom();
 
       ctx.clearRect(0, 0, W, H);
 
@@ -2205,9 +2262,9 @@
       ctx.strokeStyle = fg;
       ctx.globalAlpha = 0.07;
       ctx.lineWidth = 1;
-      for (let k = -4; k <= 4; k++) {
-        const a = toIso(cx - W, cy + k * 70, 0);
-        const b = toIso(cx + W, cy + k * 70, 0);
+      for (let k = -5; k <= 5; k++) {
+        const a = toIso(cx - W * 1.4, cy + k * 75, 0, cx, cy, tiltY, zoom);
+        const b = toIso(cx + W * 1.4, cy + k * 75, 0, cx, cy, tiltY, zoom);
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -2217,18 +2274,18 @@
 
       const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 1.5;
 
-      const leftWallStart = toIso(-W * 0.5, cy + pulse, 0);
-      const leftWallEnd = toIso(cx - gateR, cy + pulse, 0);
-      const rightWallStart = toIso(cx + gateR, cy + pulse, 0);
-      const rightWallEnd = toIso(W * 1.5, cy + pulse, 0);
+      const leftWallStart = toIso(-W * 1.4, cy + pulse, 0, cx, cy, tiltY, zoom);
+      const leftWallEnd = toIso(cx - gateR, cy + pulse, 0, cx, cy, tiltY, zoom);
+      const rightWallStart = toIso(cx + gateR, cy + pulse, 0, cx, cy, tiltY, zoom);
+      const rightWallEnd = toIso(W * 1.4, cy + pulse, 0, cx, cy, tiltY, zoom);
 
-      const leftWallTopS = toIso(-W * 0.5, cy + pulse, BLADE_HEIGHT * 0.85);
-      const leftWallTopE = toIso(cx - gateR, cy + pulse, BLADE_HEIGHT * 0.85);
-      const rightWallTopS = toIso(cx + gateR, cy + pulse, BLADE_HEIGHT * 0.85);
-      const rightWallTopE = toIso(W * 1.5, cy + pulse, BLADE_HEIGHT * 0.85);
+      const leftWallTopS = toIso(-W * 1.4, cy + pulse, BLADE_HEIGHT * 0.85, cx, cy, tiltY, zoom);
+      const leftWallTopE = toIso(cx - gateR, cy + pulse, BLADE_HEIGHT * 0.85, cx, cy, tiltY, zoom);
+      const rightWallTopS = toIso(cx + gateR, cy + pulse, BLADE_HEIGHT * 0.85, cx, cy, tiltY, zoom);
+      const rightWallTopE = toIso(W * 1.4, cy + pulse, BLADE_HEIGHT * 0.85, cx, cy, tiltY, zoom);
 
       ctx.strokeStyle = fg;
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 3.2 * Math.max(0.72, zoom);
       ctx.beginPath();
       ctx.moveTo(leftWallStart.x, leftWallStart.y);
       ctx.lineTo(leftWallEnd.x, leftWallEnd.y);
@@ -2240,42 +2297,38 @@
       ctx.lineTo(rightWallTopE.x, rightWallTopE.y);
       ctx.stroke();
 
+      const rx = gateR * zoom;
+      const ry = gateR * zoom * tiltY;
+
       if (state.gulpTimer > 0) {
         ctx.save();
         ctx.setLineDash([5, 5]);
         ctx.lineWidth = 2;
+        const gPad = (12 + Math.sin(performance.now() * 0.01) * 4) * zoom;
         ctx.beginPath();
-        ctx.ellipse(
-          cx,
-          cy,
-          gateR + 12 + Math.sin(performance.now() * 0.01) * 4,
-          (gateR + 12 + Math.sin(performance.now() * 0.01) * 4) * TILT_Y,
-          0,
-          0,
-          Math.PI * 2
-        );
+        ctx.ellipse(cx, cy, rx + gPad, (rx + gPad) * tiltY, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
       ctx.strokeStyle = fg;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.4 * Math.max(0.72, zoom);
       ctx.beginPath();
-      ctx.ellipse(cx, cy, gateR, gateR * TILT_Y, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.lineWidth = 2.4;
+      const topOffsetY = BLADE_HEIGHT * zoom;
       ctx.beginPath();
-      ctx.ellipse(cx, cy - BLADE_HEIGHT, gateR, gateR * TILT_Y, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy - topOffsetY, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
       const curveAmt = bladeTierCurve[state.bladeTier] || 0;
-      drawMorphingBlades(ctx, cx, cy, gateR, state.angle, state.activeBladeCount, curveAmt, fg, bg);
+      drawMorphingBlades(ctx, cx, cy, gateR, state.angle, state.activeBladeCount, curveAmt, fg, bg, tiltY, zoom);
 
-      for (const v of vehicles) drawVehicle(v, fg, bg);
+      for (const v of vehicles) drawVehicle(v, fg, bg, tiltY, zoom);
 
       const sortedPeople = [...people].sort((a, b) => a.y - b.y);
-      for (const p of sortedPeople) drawStickPerson(p, fg, bg);
+      for (const p of sortedPeople) drawFigure(p, fg, bg, tiltY, zoom);
 
       for (const b of balloons) drawBalloon(b, fg, bg);
 
