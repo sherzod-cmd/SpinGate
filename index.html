@@ -1,0 +1,2939 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E7C86">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="So'zlar">
+<style>body{margin:0}</style>
+<title>So'z Yodlash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+/* Layout: single column app. Section chips on top scope every tab (cards, test, list, games, add). */
+:root {
+  --bg: #F2F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #E6ECF0;
+  --fg: #12202B;
+  --muted: #5B6B77;
+  --line: #D3DCE2;
+  --accent: #0E7C86;
+  --accent-fg: #FFFFFF;
+  --good: #15803D;
+  --good-bg: #DDF3E4;
+  --bad: #B42318;
+  --bad-bg: #FBE3E0;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1920; --surface: #16262F; --surface-2: #1F323D; --fg: #E8F0F4; --muted: #93A6B2;
+    --line: #2B414D; --accent: #3FC1CC; --accent-fg: #06262A; --good: #55D083; --good-bg: #123624;
+    --bad: #FF8A7D; --bad-bg: #3F1A17; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1920; --surface: #16262F; --surface-2: #1F323D; --fg: #E8F0F4; --muted: #93A6B2;
+  --line: #2B414D; --accent: #3FC1CC; --accent-fg: #06262A; --good: #55D083; --good-bg: #123624;
+  --bad: #FF8A7D; --bad-bg: #3F1A17; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 16px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { font-family: var(--font-display); font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.pill { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.pill.good { background: var(--good-bg); color: var(--good); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
+.tab { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.8125rem; font-weight: 600; padding: 10px 2px; border-radius: 9px; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+button:focus-visible, .card:focus-visible, .opt:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: 0.875rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.chip.dashed { border-style: dashed; color: var(--accent); }
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 12px; cursor: pointer; min-height: 48px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.good { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+.btn.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.btn:disabled { opacity: .45; cursor: default; }
+.grow { flex: 1 1 140px; }
+.muted { color: var(--muted); font-size: 0.875rem; }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; color: var(--muted); }
+.speak { border: 1px solid var(--line); background: var(--surface); color: var(--accent); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: inline-grid; place-items: center; flex: none; }
+.speak svg { width: 22px; height: 22px; fill: currentColor; }
+.progress { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.progress > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+
+/* Flashcard */
+.scene { perspective: 1200px; }
+.card { position: relative; height: 280px; cursor: pointer; transform-style: preserve-3d; transition: transform .45s; border-radius: 20px; }
+.card.flipped { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; background: var(--surface); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; }
+.face.back { transform: rotateY(180deg); background: var(--surface-2); }
+.face .lab { font-size: 0.75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.face .big { font-family: var(--font-display); font-size: clamp(1.9rem, 8vw, 2.6rem); font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; line-height: 1.15; }
+.face .uz { font-size: clamp(1.3rem, 5.5vw, 1.8rem); font-weight: 600; overflow-wrap: anywhere; text-wrap: balance; }
+.face .hint { font-size: 0.8125rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } .progress > i { transition: none; } }
+
+/* Test */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.q { font-family: var(--font-display); font-size: clamp(1.6rem, 7vw, 2.2rem); font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
+.opts { display: grid; gap: 8px; }
+.opt { text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; padding: 14px; border-radius: 12px; cursor: pointer; min-height: 52px; }
+.opt.right { background: var(--good-bg); border-color: var(--good); color: var(--good); font-weight: 600; }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.opt:disabled { cursor: default; }
+.score { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* List */
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.item .txt { flex: 1; min-width: 0; }
+.item .en { font-weight: 700; overflow-wrap: anywhere; }
+.item .uz { color: var(--muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.good { background: var(--good); } .dot.bad { background: var(--bad); }
+.small-btn { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: 0.8125rem; padding: 8px 10px; border-radius: 9px; cursor: pointer; flex: none; }
+input[type="search"], input[type="text"], input[type="number"], textarea { font: inherit; width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+input[type="text"] { flex: 1; min-width: 0; }
+textarea { resize: vertical; min-height: 160px; }
+select { font: inherit; font-size: 0.875rem; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); max-width: 100%; }
+.panel select { font-size: 1rem; padding: 12px; border-radius: 12px; width: 100%; }
+.search-input-wrap { flex: 1 1 200px; min-width: 0; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 0.875rem; z-index: 20; }
+
+/* Multiplayer Games */
+.room-badge { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; letter-spacing: .12em; padding: 8px 14px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--accent); color: var(--accent); text-align: center; }
+.timer-box { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); }
+.timer-box.urgent { background: var(--bad-bg); color: var(--bad); }
+.hand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
+.gcard { border: 2px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 14px; padding: 14px 10px; text-align: center; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 92px; transition: transform .15s, border-color .15s; }
+.gcard:hover { transform: translateY(-2px); }
+.gcard.selected { border-color: var(--accent); background: var(--surface-2); box-shadow: 0 0 0 2px var(--accent); }
+.gcard .glang { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.gcard .gword { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.rank-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
+.rank-row.winner { background: var(--good-bg); border: 1px solid var(--good); }
+.p-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); font-size: 0.8125rem; font-weight: 600; }
+.p-tag.active { background: var(--accent); color: var(--accent-fg); }
+.shell-box { border: 2px solid var(--accent); background: var(--surface-2); border-radius: 16px; padding: 18px; text-align: center; display: flex; flex-direction: column; gap: 8px; }
+.shell-pair { font-family: var(--font-display); font-size: clamp(1.35rem, 6vw, 1.9rem); font-weight: 700; overflow-wrap: anywhere; }
+.lanes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.lane-btn { border: 2px solid var(--line); background: var(--surface-2); color: var(--fg); border-radius: 14px; padding: 14px 8px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 118px; transition: transform .12s, border-color .12s; }
+.lane-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+.lane-btn .lname { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.lane-btn .lval { font-weight: 700; font-size: 0.95rem; overflow-wrap: anywhere; }
+.subway-stage-wrap { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid var(--line); background: #0B1620; touch-action: pan-y; }
+.subway-canvas { display: block; width: 100%; height: 220px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <h1>So'z Yodlash</h1>
+    <div class="stats">
+      <span class="pill" id="st-total"></span>
+      <span class="pill good" id="st-known"></span>
+      <span class="pill bad" id="st-unknown"></span>
+    </div>
+  </div>
+
+  <div class="row" id="secbar" role="group" aria-label="Bo'limlar"></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="cards" aria-selected="true">Kartochka</button>
+    <button class="tab" role="tab" data-tab="test" aria-selected="false">Test</button>
+    <button class="tab" role="tab" data-tab="list" aria-selected="false">Ro'yxat</button>
+    <button class="tab" role="tab" data-tab="games" aria-selected="false">O'yinlar</button>
+    <button class="tab" role="tab" data-tab="add" aria-selected="false">Qo'shish</button>
+  </div>
+
+  <label class="toggle"><input type="checkbox" id="autospeak" checked> So'z o'zi o'qib berilsin</label>
+
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+var DEFAULTS = [
+["accustomed","ko'nikkan, odatlangan"],["adapt","moslashmoq"],["adaptability","moslashuvchanlik"],["adaptation","moslashish, moslashuv"],
+["analysis","tahlil"],["anatomy","anatomiya, tana tuzilishi"],["behaviour","xulq-atvor"],["blackbird","qora to'rg'ay"],
+["bold","dadil, jasur"],["cliff","qoya, tik jar"],["cognitive","bilish jarayoniga oid, kognitiv"],["communicate","muloqot qilmoq, axborot almashmoq"],
+["condition","holat, sharoit"],["container","idish, konteyner"],["crow","qarg'a"],["demand","talab, ehtiyoj"],
+["depth","chuqurlik"],["dimension","o'lcham"],["endocrine","ichki sekretsiya bezlariga oid"],["environment","muhit, atrof-muhit"],
+["evolutionary","evolyutsion, taraqqiyotga oid"],["experiment","tajriba"],["face up to","dadil duch kelmoq, qarshi turmoq"],["feature","xususiyat, belgi"],
+["findings","tadqiqot natijalari, xulosalar"],["frighten","qo'rqitmoq"],["germinate","unib chiqmoq"],["gradual","asta-sekin sodir bo'ladigan"],
+["hormone","gormon"],["illustration","rasm, tasvir, misol"],["immigrant","ko'chib kelgan (odam yoki hayvon)"],["implication","oqibat, nazarda tutilgan ma'no"],
+["investigate","tekshirmoq, o'rganmoq"],["label","yorliq yopishtirmoq; yorliq"],["ledge","devordagi tokcha, chiqiq qism"],["locate","joyini topmoq, aniqlamoq"],
+["mammal","sutemizuvchi"],["massive","ulkan, katta"],["perch","qo'nmoq, o'tirmoq (qush haqida)"],["permanent","doimiy, o'zgarmas"],
+["pigeon","kaptar"],["prevalent","keng tarqalgan"],["procedure","tartib, ish jarayoni"],["proportion","ulush, nisbat"],
+["react","munosabat bildirmoq, javob bermoq"],["record","yozib bormoq, qayd etmoq"],["rural","qishloq joyga oid"],["sensible","oqilona, mantiqli"],
+["soil","tuproq"],["specimen","namuna"],["species","(biologik) tur"],["squirrel","olmaxon"],
+["stress","stress, asabiy zo'riqish"],["suitable","mos, yaroqli"],["surface","yuza, sirt"],["tail","dum"],
+["threat","xavf, tahdid"],["unique","noyob, o'ziga xos"],["upheaval","keskin o'zgarish, to'ntarilish"],["urban","shaharga oid"],
+["urbanised","shaharlashgan"],["weigh","og'irligini o'lchamoq; og'irlikka ega bo'lmoq"],["weight","og'irlik"]
+];
+
+var ICON = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z'/></svg>";
+var KEY = "suz-yodlash-v3";
+var S = {
+  known: [],
+  unknown: [],
+  autospeak: true,
+  cur: "all",
+  subwayBest: 0,
+  sections: [
+    { id: "listening", name: "Listening" },
+    { id: "reading", name: "Reading" },
+    { id: "lt2s3", name: "Listening test 2 section 3" },
+    { id: "lt2s4", name: "listening test 2 section 4" },
+    { id: "rt2p1", name: "Reading test 2 passage 1" },
+    { id: "rt2p2", name: "Reading test 2 passage 2" },
+    { id: "lt3s1", name: "Listening test 3 section 1" },
+    { id: "lt3s2", name: "Listening test 3 section 2" }
+  ]
+};
+var WORDS = [];
+var savedWords = null, oldCustom = [];
+
+function okWord(w) { return w && typeof w.en === "string" && typeof w.uz === "string" && w.en.trim() !== "" && w.uz.trim() !== ""; }
+function secById(id) { return S.sections.filter(function (s) { return s.id === id; })[0]; }
+function secName(id) { var s = secById(id); return s ? s.name : "bo'limsiz"; }
+
+try {
+  var raw = localStorage.getItem(KEY) || localStorage.getItem("suz-yodlash-v2");
+  if (raw) {
+    var p = JSON.parse(raw);
+    if (Array.isArray(p.known)) S.known = p.known;
+    if (Array.isArray(p.unknown)) S.unknown = p.unknown;
+    if (typeof p.autospeak === "boolean") S.autospeak = p.autospeak;
+    if (typeof p.cur === "string") S.cur = p.cur;
+    if (typeof p.subwayBest === "number") S.subwayBest = p.subwayBest;
+    if (Array.isArray(p.sections)) {
+      var parsedSecs = p.sections.filter(function (s) { return s && typeof s.id === "string" && typeof s.name === "string" && s.name.trim() !== ""; });
+      S.sections.forEach(function (defSec) {
+        if (!parsedSecs.some(function (x) { return x.id === defSec.id; })) parsedSecs.push(defSec);
+      });
+      S.sections = parsedSecs;
+    }
+    if (Array.isArray(p.words)) savedWords = p.words;
+    if (Array.isArray(p.custom)) oldCustom = p.custom;
+  }
+} catch (e) {}
+
+if (savedWords) {
+  var seen = {};
+  savedWords.filter(okWord).forEach(function (w) {
+    var k = w.en.toLowerCase(); if (seen[k]) return; seen[k] = 1;
+    WORDS.push({ en: w.en, uz: w.uz, sec: typeof w.sec === "string" ? w.sec : "", addedAt: typeof w.addedAt === "number" ? w.addedAt : 0 });
+  });
+} else {
+  WORDS = DEFAULTS.map(function (w) { return { en: w[0], uz: w[1], sec: "reading", addedAt: 0 }; });
+  oldCustom.filter(okWord).forEach(function (w) {
+    var k = w.en.toLowerCase();
+    if (!WORDS.some(function (x) { return x.en.toLowerCase() === k; })) WORDS.push({ en: w.en, uz: w.uz, sec: "", addedAt: 0 });
+  });
+}
+
+var LT2S3_WORDS = [
+  ["consult", "maslahatlashmoq; murojaat qilmoq, ko'rib chiqmoq"],
+  ["presentation", "taqdimot, chiqish; namoyish etish"],
+  ["nanotechnology", "nanotexnologiya (o'ta kichik zarrachalar texnologiyasi)"],
+  ["struggling", "qiynalayotgan, kurashayotgan; qiynalib harakat qilayotgan"],
+  ["chose", "tanladi, sayladi (choose o'tgan zamoni)"],
+  ["allocated", "ajratilgan, taqsimlangan; belgilab qo'yilgan"],
+  ["assume", "faraz qilmoq, taxmin qilmoq; zimmasiga olmoq"],
+  ["either", "yoki, ikkalasidan biri; (inkorda) ham emas"],
+  ["approaching", "yaqinlashayotgan, kelayotgan; yondashayotgan"],
+  ["chronological", "xronologik, vaqt ketma-ketligiga oid"],
+  ["numerous", "ko'p sonli, juda ko'p"],
+  ["applied", "qo'llanilgan, amaliy; ishlatilgan"],
+  ["water-repellent", "suv o'tkazmaydigan, suvni qaytaradigan"],
+  ["additives", "qo'shimchalar (modda yoki aralashmaga qo'shiladigan narsalar)"],
+  ["exactly", "aynan, xuddi shunday; aniq, to'g'ri"],
+  ["medicine", "tibbiyot; dori, dori-darmon"],
+  ["exploration", "tadqiqot, o'rganish; kashfiyot qilish, izlanish"],
+  ["essential", "zarur, muhim, asosiy; ajralmas, o'ta kerakli"],
+  ["tailoring", "moslashtirish, ehtiyojga qarab sozlash; tikuvchilik"],
+  ["mention", "tilga olmoq, aytib o'tmoq; eslatma, qayd"],
+  ["attention", "diqqat, e'tibor; g'amxo'rlik, qiziqish"],
+  ["initially", "dastlab, avval boshda; boshlang'ich paytda"],
+  ["ignore", "e'tiborsiz qoldirmoq, mensimaslik; ko'rmaslikka olmoq"],
+  ["ties", "aloqalar, bog'liqliklar; durang natijalar; galstuklar"],
+  ["modify", "o'zgartirmoq, biroz o'zgartirish kiritmoq; moslashtirmoq"],
+  ["correctly", "to'g'ri, xatosiz; muvofiq ravishda"],
+  ["pretty", "anchagina, ancha, bir muncha; chiroyli, yoqimtoy"],
+  ["rubbish", "bema'nilik, safsata; axlat, chiqindi; rad etmoq"],
+  ["structure", "tuzilma, struktura; qurilish, tuzish"],
+  ["abruptly", "keskin, to'satdan; qo'pol yoki shoshilinch tarzda"],
+  ["rounding", "yaxlitlash; aylanib o'tish, burilish"],
+  ["eye contact", "ko'z bilan aloqa, nigoh to'qnashuvi"],
+  ["looking down", "pastga qarash, yerga qarash; kamsitib qarash"],
+  ["occasionally", "vaqti-vaqti bilan, onda-sonda; ba'zan"],
+  ["glancing", "ko'z qiri bilan qarash, nazar tashlash; yengil tegib o'tish"],
+  ["a little odd", "biroz g'alati, sal noodatiy; ozgina ajablanarli"],
+  ["handouts", "tarqatma materiallar, qo'llanmalar; xayriya/yordam"],
+  ["prepared", "tayyorlangan, hozirlangan; oldindan o'ylangan"],
+  ["summary", "xulosa, qisqacha mazmun; umumlashtiruvchi ma'lumot"]
+];
+
+var LT2S4_WORDS = [
+  ["episodic", "epizodik, shaxsiy voqealarga oid; vaqti-vaqti bilan sodir bo'ladigan"],
+  ["properly", "to'g'ri, munosib ravishda; yaxshilab, kerakli tarzda"],
+  ["concept", "tushuncha, g'oya; konsepsiya, umumiy tasavvur"],
+  ["ability", "qobiliyat, layoqat; imkoniyat, mahorat"],
+  ["semantic memory", "semantik xotira (umumiy bilim va faktlarni saqlovchi xotira)"],
+  ["factual", "faktlarga asoslangan, haqiqiy, aniq"],
+  ["common", "umumiy, keng tarqalgan; oddiy, odatiy"],
+  ["knowledge", "bilim, ma'lumot; xabardorlik, tushuncha"],
+  ["upon", "ustida, -ga; -dan so'ng, -gach (on so'zining rasmiy shakli)"],
+  ["previous", "oldingi, avvalgi; o'tgan"],
+  ["recalling", "eslash, xotiraga keltirish; chaqirib olish"],
+  ["processing", "qayta ishlash, tahlil qilish; ma'lumotni o'zlashtirish"],
+  ["encoding", "kodlash, axborotni xotiraga joylash formatiga o'tkazish"],
+  ["consolidation", "mustahkamlash, birlashtirish; xotiraning barqarorlashuvi"],
+  ["retrieval", "qayta tiklash, xotiradan chiqarib olish; topib olish"],
+  ["initial", "dastlabki, boshlang'ich; ism-sharifning bosh harfi"],
+  ["receiving", "qabul qilish, olish; kutib olish"],
+  ["registering", "qayd etish, ro'yxatga olish; ongda muhrlash, sezish"],
+  ["depends", "bog'liq bo'lmoq, tayanmoq; ishonmoq"],
+  ["distracted", "chalg'igan, diqqati bo'lingan; parishonxotir"],
+  ["influenced", "ta'sirlangan, ta'sir ostida qolgan"],
+  ["connection", "aloqa, bog'liqlik; ulanish, munosabat"],
+  ["recollecting", "eslash, xotirlash, yodga tushirish"],
+  ["process", "jarayon; qayta ishlamoq, tahlil qilmoq"],
+  ["strengthened", "kuchaytirilgan, mustahkamlangan"],
+  ["stabilised", "barqarorlashtirilgan, muvozanatga keltirilgan"],
+  ["facilitate", "osonlashtirmoq, yengillashtirmoq; yordam bermoq"],
+  ["identify", "aniqlamoq, tanib olmoq; shaxsini yoki mohiyatini belgilamoq"],
+  ["frequency", "takroriylik, tez-tez sodir bo'lish; chastota"],
+  ["retrieve", "qayta tiklamoq, eslab topmoq; qaytarib olmoq"],
+  ["conscious", "ongli, hushyor; ataylab qilingan, xabardor"],
+  ["olfactory", "hid bilishga oid, hid sezish bilan bog'liq"],
+  ["mentally", "aqlan, fikran, xayolan; ruhiy jihatdan"],
+  ["wide range", "keng ko'lam, xilma-xillik, katta diapazon"],
+  ["neurological diseases", "nevrologik kasalliklar (asab tizimi kasalliklari)"],
+  ["impairment", "buzilish, zaiflashish; nuqson, cheklanish"],
+  ["profound", "chuqur, jiddiy, kuchli; teran ma'noli"],
+  ["symptoms", "alomatlar, belgilar (kasallik belgilari)"],
+  ["reasonably", "ancha, o'rtacha darajada; oqilona, mantiqan"],
+  ["impaired", "zaiflashgan, buzilgan, shikastlangan"],
+  ["intimate", "yaqin, samimiy; chuqur, ichki (masalan, intimate knowledge — chuqur bilim)"],
+  ["autism", "autizm (rivojlanish va muloqotdagi nevrologik holat)"],
+  ["absence", "yo'qlik, mavjud emaslik; qatnashmaslik"],
+  ["treatments", "davolash usullari, muolajalar; munosabat, ishlov berish"]
+];
+
+var RT2P1_WORDS = [
+  ["Cinnamon", "Dolchin"],
+  ["Sweet", "Shirin"],
+  ["Fragrant", "Xushbo'y"],
+  ["Spice", "Ziravor"],
+  ["Produced from", "...dan ishlab chiqarilgan/tayyorlangan"],
+  ["Inner bark", "Ichki po'stloq (qobiq)"],
+  ["Genus", "Tur (biologiyada)"],
+  ["Native to", "Vatani... bo'lgan"],
+  ["Indian sub-continent", "Hindiston yarim oroli"],
+  ["Biblical times", "Injil (Bibliya) davrlari"],
+  ["Mentioned", "Eslatib o'tilgan / tilga olingan"],
+  ["Ingredient", "Ingredient / tarkibiy qism"],
+  ["Mixed with", "...bilan aralashtirilgan"],
+  ["Oils", "Moylar"],
+  ["Anointing", "Moy surtish (muqaddaslash marosimi)"],
+  ["Token", "Belgi / nishona"],
+  ["Indicating", "Ko'rsatuvchi / bildiruvchi"],
+  ["Friendship", "Do'stlik"],
+  ["Ancient Rome", "Qadimgi Rim"],
+  ["Mourners", "Motam tutuvchilar"],
+  ["Attending funerals", "Dafn marosimida qatnashayotganlar"],
+  ["Burnt", "Yoqishgan (kuydirishgan)"],
+  ["Pleasant scent", "Yoqimli hid"],
+  ["Primary use", "Asosiy qo'llanilishi"],
+  ["Additive", "Qo'shimcha (taomga qo'shiladigan)"],
+  ["Middle Ages", "O'rta asrlar"],
+  ["Afford", "Qurbi yetmoq"],
+  ["Flavour", "Ta'm berish"],
+  ["Particularly", "Ayniqsa"],
+  ["Impress", "Taassurot qoldirmoq"],
+  ["Purchase", "Sotib olmoq"],
+  ["Expensive", "Qimmat"],
+  ["Condiment", "Ziravor / sous"],
+  ["Exotic", "Ekzotik"],
+  ["Banquet", "Ziyofat"],
+  ["Host", "Mezbon"],
+  ["Guests", "Mehmonlar"],
+  ["Piled upon it", "Ustiga uyib qo'yilgan"],
+  ["Wealth", "Boylik"],
+  ["At his or her disposal", "Ixtiyorida"],
+  ["Health benefits", "Sog'liq uchun foydasi"],
+  ["Cure", "Davolamoq"],
+  ["Ailments", "Kasalliklar / dardlar"],
+  ["Indigestion", "Ovqat hazm bo'lmasligi"],
+  ["Toward the end", "Oxiriga kelib"],
+  ["Middle classes", "O'rta tabaqa"],
+  ["Desire", "Xohlamoq / istamoq"],
+  ["Lifestyle", "Turmush tarzi"],
+  ["Elite", "Elita (yuqori tabaqa)"],
+  ["Consumption", "Iste'mol qilish"],
+  ["Led to a growth in demand", "Talabning oshishiga olib keldi"],
+  ["Transported", "Tashilgan"],
+  ["Merchants", "Savdogarlar"],
+  ["Closely guarded", "Qattiq qo'riqlashgan (sir tutishgan)"],
+  ["Secret", "Sir"],
+  ["Source", "Manba"],
+  ["Potential rivals", "Potensial raqobatchilar"],
+  ["Grown", "O'stirilgan"],
+  ["Camels", "Tuyalar"],
+  ["Overland route", "Quruqlik yo'li"],
+  ["Mediterranean", "O'rta yer dengizi"],
+  ["Sailed", "Suzib kelishgan (kemada)"],
+  ["Supply", "Ta'minot / zaxira"],
+  ["Travelled", "Sayohat qilgan (tarqalgan)"],
+  ["Markets", "Bozorlar"],
+  ["Allowed for", "Imkon bergan"],
+  ["Quantities", "Miqdorlar"],
+  ["Virtual monopoly", "Amalda monopoliya (yakkahokimlik)"],
+  ["Exorbitantly high", "Haddan tashqari baland"],
+  ["Coupled with", "...bilan birgalikda"],
+  ["Increasing demand", "Ortib borayotgan talab"],
+  ["Spurred", "Rag'batlantirdi / turtki bo'ldi"],
+  ["Search", "Qidiruv / izlanish"],
+  ["Eager", "Ishtiyoqli / xohishli"],
+  ["Take part in", "Ishtirok etmoq"],
+  ["Seeking", "Izlab / intilib"],
+  ["Profits", "Foyda"],
+  ["Promised by", "Va'da qilingan (kutilayotgan)"],
+  ["Arrived on the island", "Orolga yetib kelishdi"],
+  ["Organized", "Tashkil qilgan / yo'lga qo'ygan"],
+  ["Cultivation", "Yetishtirish / ekish"],
+  ["Ethnic group", "Etnik guruh"],
+  ["Peel the bark off", "Po'stloqni (qobiqni) shilmoq"],
+  ["Rainy season", "Yomg'irli mavsum"],
+  ["Young shoots", "Yosh kurtaklar / nihollar"],
+  ["Pliable", "Egiluvchan / yumshoq"],
+  ["Peeling process", "Po'stloqni shilish jarayoni"],
+  ["Curled the bark into", "Po'stloqni ... shakliga keltirdi"],
+  ["Stick shape", "Tayoqcha shakli"],
+  ["Finished product", "Tayyor mahsulot"],
+  ["Tribute", "Xiroj / soliq"],
+  ["Production", "Ishlab chiqarish"],
+  ["Significantly", "Sezilarli darajada"],
+  ["Enslaved", "Qul qilib olgan"],
+  ["Native population", "Mahalliy aholi"],
+  ["Harvesting", "Yig'ib olish / hosil yig'ish"],
+  ["Fort", "Qal'a"],
+  ["Enabled them", "Ularga imkon berdi"],
+  ["Protect", "Himoya qilmoq"],
+  ["Develop a monopoly", "Monopoliya o'rnatmoq"],
+  ["Generate", "Yaratmoq / keltirmoq"],
+  ["Tenfold profit", "O'n baravar foyda"],
+  ["Journey", "Sayohat / yo'l"],
+  ["Coast", "Sohil"],
+  ["Set their sights on", "Maqsad qilib qo'yishdi"],
+  ["Displacing", "Siqib chiqarish / o'rnini egallash"],
+  ["Allied themselves with", "...bilan ittifoq tuzdilar"],
+  ["Inland kingdom", "Ichki (quruqlikdagi) qirollik"],
+  ["In return for", "Evaziga"],
+  ["Payments", "To'lovlar"],
+  ["Broke the monopoly", "Monopoliyani buzdi"],
+  ["Overran", "Bosib oldi"],
+  ["Occupied", "Ishg'ol qildi / band qildi"],
+  ["Factories", "Zavodlar (bu yerda: savdo maskanlari)"],
+  ["Permanently expelled", "Butunlay quvib chiqardi"],
+  ["Lucrative", "Foydali / daromadli"],
+  ["Hold on the market", "Bozordagi mavqeini / nazoratini"],
+  ["Harshly", "Qattiqqo'llik bilan"],
+  ["Boost production", "Ishlab chiqarishni ko'paytirish"],
+  ["Satisfy", "Qondirish"],
+  ["Ever-increasing appetite", "Tobora ortib borayotgan talab"],
+  ["Alter", "O'zgartirmoq"],
+  ["Harvesting practices", "Hosil yig'ish uslublari"],
+  ["Nearly exhausted", "Deyarli tugab qolgan"],
+  ["Systematic stripping", "Muntazam ravishda shilish"],
+  ["Cultivating", "Yetishtirmoq"],
+  ["Supplement", "To'ldirmoq"],
+  ["Diminishing", "Kamayib borayotgan"],
+  ["Wild trees", "Yovvoyi daraxtlar"],
+  ["Lower grade quality", "Past navli / past sifatli"],
+  ["Acceptable", "Maqbul"],
+  ["Tastes", "Did / ta'b"],
+  ["Region", "Mintaqa"],
+  ["Becoming impossible", "Imkonsiz bo'lib bormoqda"],
+  ["Economic potential", "Iqtisodiy salohiyat"],
+  ["Superseded", "O'rnini bosdi"],
+  ["Rise of trade", "Savdoning yuksalishi"]
+];
+
+var RT2P2_WORDS = [
+  ["either", "yoki"],
+  ["discovered", "kashf qildi"],
+  ["received", "oldi"],
+  ["shine(s)", "yorqin ko'rinadi"],
+  ["attention", "e'tibor"],
+  ["influence", "ta'sir"],
+  ["aware", "xabardor"],
+  ["reputation", "obro'"],
+  ["optimistic", "optimistik"],
+  ["revise", "qayta ko'rib chiqmoq"],
+  ["circumstances", "sharoit"],
+  ["interactions", "o'zaro muloqot"],
+  ["volunteers", "ko‘ngillilar"],
+  ["invest", "sarmoya kiritmoq"],
+  ["spray", "sprey / purkamoq"],
+  ["competitive", "raqobatli"],
+  ["dealing", "muomala"],
+  ["context", "kontekst"],
+  ["attracted", "jalb qildi"],
+  ["ignoring", "e'tiborsiz qoldirish"],
+  ["participants", "ishtirokchilar"],
+  ["newborn", "yangi tug'ilgan"],
+  ["lambs", "qo'zichoqlar"],
+  ["hormone", "gormon"],
+  ["mate", "juftlashmoq"],
+  ["triggers", "qo'zg'atadi"],
+  ["motherly", "onalik"],
+  ["reinforce", "mustahkamlamoq"],
+  ["bonds / bonding", "rishtalar / bog'lanish"],
+  ["attachment", "bog'liqlik"],
+  ["cooperative / cooperation", "hamkorlikka tayyor / hamkorlik"],
+  ["trusting", "ishonuvchan"],
+  ["anonymous", "anonim"],
+  ["beforehand", "oldindan"],
+  ["charitable", "hayriya, muhtojlarga yordam beruvchi, saxovatli, xayriyaga oid, xayrixoh"],
+  ["emerge", "paydo bo'lmoq"],
+  ["outcomes", "natijalar"],
+  ["rejection", "rad etilish"],
+  ["molecule", "molekula"],
+  ["primitive", "ibtidoiy"],
+  ["willingness", "tayyorlik"],
+  ["associations", "assotsiatsiyalar"],
+  ["sniff(ed)", "hidlash"],
+  ["empathetic", "hamdard"],
+  ["groundbreaking", "yangilik yaratuvchi"],
+  ["lonesome", "yolg'iz"],
+  ["nasal", "burun"],
+  ["inhaled", "nafas bilan oldi"],
+  ["disposition", "tabiat, moyillik"],
+  ["biases", "tarafkashlik"],
+  ["goodwill", "ezgu niyat, hamkorlik, iliq munosabat, ittifoqlik, lutf, mehribonlik, samimiylik, xayrixohlik"],
+  ["subtleties", "nozik jihatlar"],
+  ["pinpointing", "aniq belgilash"],
+  ["cataloguing", "ro'yxatga olish"],
+  ["spotlight", "diqqat markazi"],
+  ["flicker", "lip etish, lipillamoq"],
+  ["perplexing", "sarosimaga soluvchi"],
+  ["co-opted", "moslashtirilgan"],
+  ["manifest", "namoyon bo'lmoq"],
+  ["pituitary gland", "gipofiz bezi"],
+  ["prairie voles", "dasht sichqonlari"],
+  ["octopuses", "sakkizoyoqlar"],
+  ["amygdala", "bodomsimon bez"]
+];
+
+var LT3S1_WORDS = [
+  ["Advice", "Maslahat / tavsiya"],
+  ["Mention", "Eslatib o'tmoq / tilga olmoq"],
+  ["Suburb", "Shahar / Shahar atrofi"],
+  ["Reasonable", "Ma'qul / hamyonbop"],
+  ["Typically", "Odatda / ko'pincha"],
+  ["Definitely", "Albatta / shubhasiz"],
+  ["Aspects", "Jihatlar / tomonlar"],
+  ["Positive", "Ijobiy / amin"],
+  ["Experience", "Tajriba / boshdan kechirmoq"],
+  ["Dentist", "Tish shifokori / stomatolog"],
+  ["Estate agents", "Ko'chmas mulk agentlari / rieltorlar"],
+  ["Appreciate", "Qadrlamoq / minnatdor bo'lmoq"],
+  ["Catching", "Tutish / yuqumli / jozibador"]
+];
+
+var LT3S2_WORDS = [
+  ["Decision", "Qaror, tanlov"],
+  ["put off", "keyinga qoldirmoq, kechiktirmoq"],
+  ["incredibly", "nihoyatda, juda ham, aql bovar qilmas darajada"],
+  ["accessible", "qulay, oson kirish mumkin bo'lgan, tushunarli"],
+  ["quality", "sifat, fazilat"],
+  ["solitary", "yolg'iz, xilvat, yakka"],
+  ["fixable", "tuzatish mumkin bo'lgan, to'g'rilasa bo'ladigan"],
+  ["obviously", "ko'rinib turibdiki, aniq, ravshan"],
+  ["encourage", "rag'batlantirmoq, ruhlantirmoq, qo'llab-quvvatlamoq"],
+  ["qualification", "malaka, diplom, sertifikat, mutaxassislik"],
+  ["permanent", "doimiy, o'zgarmas"],
+  ["suddenly", "to'satdan, kutilmaganda, birdan"],
+  ["realize/realise", "anglamoq, tushunmoq, anglab yetmoq; amalga oshirmoq"],
+  ["determination", "qat'iyat, qat'iyatlilik, maqsadga intilish"],
+  ["commitment", "majburiyat, sadoqat, biror ishga sidqidildan berilish"],
+  ["set manageable", "boshqariladigan / amalga oshirish mumkin bo'lgan (maqsad/vazifa) qo'ymoq"],
+  ["treat", "munosabatda bo'lmoq; davolamoq; ziyofat qilmoq / siylamoq"],
+  ["setbacks", "muvaffaqiyatsizliklar, to'siqlar, orqaga ketishlar"]
+];
+
+var SEED_STAMP = 1765200000000;
+function upsertSectionWords(list, secId, isRecent) {
+  list.forEach(function (w, i) {
+    var k = w[0].toLowerCase();
+    var ex = null;
+    for (var j = 0; j < WORDS.length; j++) {
+      if (WORDS[j].en.toLowerCase() === k) { ex = WORDS[j]; break; }
+    }
+    var ts = isRecent ? (SEED_STAMP + i * 1000) : 0;
+    if (ex) {
+      ex.en = w[0];
+      ex.uz = w[1];
+      if (!ex.sec || ex.sec === "reading") ex.sec = secId;
+      if (isRecent && (!ex.addedAt || ex.addedAt < ts)) ex.addedAt = ts;
+    } else {
+      WORDS.push({ en: w[0], uz: w[1], sec: secId, addedAt: ts });
+    }
+  });
+}
+
+upsertSectionWords(LT2S3_WORDS, "lt2s3", false);
+upsertSectionWords(LT2S4_WORDS, "lt2s4", false);
+upsertSectionWords(RT2P1_WORDS, "rt2p1", false);
+upsertSectionWords(RT2P2_WORDS, "rt2p2", false);
+upsertSectionWords(LT3S1_WORDS, "lt3s1", false);
+upsertSectionWords(LT3S2_WORDS, "lt3s2", true);
+
+WORDS.forEach(function (w) {
+  if (w.sec && !secById(w.sec)) w.sec = "";
+  if (typeof w.addedAt !== "number") w.addedAt = 0;
+});
+if (S.cur !== "all" && !secById(S.cur)) S.cur = "all";
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      known: S.known, unknown: S.unknown, autospeak: S.autospeak,
+      cur: S.cur, subwayBest: S.subwayBest, sections: S.sections, words: WORDS
+    }));
+  } catch (e) {}
+}
+function inSec(w) { return S.cur === "all" || w.sec === S.cur; }
+function scoped() { return WORDS.filter(inSec); }
+function wordsBySection(secId) { return secId === "all" ? WORDS.slice() : WORDS.filter(function (w) { return w.sec === secId; }); }
+function isRecentlyAdded(w) { return typeof w.addedAt === "number" && w.addedAt >= SEED_STAMP; }
+function isKnown(w) { return S.known.indexOf(w) > -1; }
+function isUnknown(w) { return S.unknown.indexOf(w) > -1; }
+function markKnown(w) { S.unknown = S.unknown.filter(function (x) { return x !== w; }); if (!isKnown(w)) S.known.push(w); save(); stats(); }
+function markUnknown(w) { S.known = S.known.filter(function (x) { return x !== w; }); if (!isUnknown(w)) S.unknown.push(w); save(); stats(); }
+function find(w) { return WORDS.filter(function (x) { return x.en === w; })[0]; }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function $(s) { return document.querySelector(s); }
+function el(h) { var d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; }
+function opt(value, text) { var o = document.createElement("option"); o.value = value; o.textContent = text; return o; }
+
+var tt;
+function toast(m) { var t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 2400); }
+
+var voice = null;
+function pickVoice() { try { var v = speechSynthesis.getVoices(); voice = v.filter(function (x) { return /^en[-_]US/i.test(x.lang); })[0] || v.filter(function (x) { return /^en/i.test(x.lang); })[0] || null; } catch (e) {} }
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+function speak(text) {
+  try {
+    if (!("speechSynthesis" in window)) { toast("Bu brauzer ovozni qo'llamaydi"); return; }
+    speechSynthesis.cancel();
+    var spoken = text.split("/")[0].trim();
+    var u = new SpeechSynthesisUtterance(spoken || text);
+    u.lang = "en-US"; u.rate = 0.85; if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  } catch (e) { toast("Ovozni o'ynatib bo'lmadi"); }
+}
+
+function stats() {
+  var ws = scoped();
+  $("#st-total").textContent = "Jami " + ws.length;
+  $("#st-known").textContent = "Bilaman " + ws.filter(function (w) { return isKnown(w.en); }).length;
+  $("#st-unknown").textContent = "Bilmayman " + ws.filter(function (w) { return isUnknown(w.en); }).length;
+}
+
+var tab = "cards";
+var cardsSrc = "all", deck = [], idx = 0, flipped = false;
+var testDir = "en2uz", testSrc = "all", test = null;
+var listFilter = "all", query = "", searchField = "all";
+var addMsg = "", addDraft = "", secMsg = "", newSecDraft = "", newSecOpen = false;
+var addSec = S.cur !== "all" ? S.cur : (secById("lt3s2") ? "lt3s2" : (secById("reading") ? "reading" : (S.sections[0] ? S.sections[0].id : "")));
+
+function resetStudy() { deck = []; idx = 0; cardsSrc = "all"; flipped = false; test = null; }
+function sourceWords(src) {
+  var ws = scoped();
+  if (src === "unknown") return ws.filter(function (w) { return isUnknown(w.en); });
+  return ws;
+}
+
+function setTab(t) {
+  tab = t;
+  stopSubwayAnim();
+  document.querySelectorAll(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"); });
+  render();
+}
+document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { setTab(b.dataset.tab); }); });
+$("#autospeak").checked = S.autospeak;
+$("#autospeak").addEventListener("change", function (e) { S.autospeak = e.target.checked; save(); });
+
+function setSection(id) {
+  S.cur = id; if (id !== "all") addSec = id;
+  save(); resetStudy(); stats(); renderSecBar(); render();
+}
+function renderSecBar() {
+  var bar = $("#secbar"); bar.innerHTML = "";
+  var items = [["all", "Hammasi (" + WORDS.length + ")"]].concat(S.sections.map(function (s) {
+    return [s.id, s.name + " (" + WORDS.filter(function (w) { return w.sec === s.id; }).length + ")"];
+  }));
+  items.forEach(function (it) {
+    var b = el("<button class='chip' aria-pressed='" + (it[0] === S.cur) + "'></button>"); b.textContent = it[1];
+    b.addEventListener("click", function () { setSection(it[0]); });
+    bar.appendChild(b);
+  });
+  var plus = el("<button class='chip dashed' aria-expanded='" + newSecOpen + "'>+ Bo'lim</button>");
+  plus.addEventListener("click", function () { newSecOpen = !newSecOpen; renderSecBar(); var i = $("#secnew"); if (i) i.focus(); });
+  bar.appendChild(plus);
+  if (newSecOpen) {
+    var f = el("<form class='row' style='flex:1 1 100%;flex-wrap:nowrap'></form>");
+    var inp = el("<input type='text' id='secnew' maxlength='30' placeholder=\"Bo'lim nomini yozing\" aria-label=\"Yangi bo'lim nomi\" autocomplete='off'>");
+    inp.value = newSecDraft;
+    inp.addEventListener("input", function () { newSecDraft = inp.value; });
+    var ok = el("<button class='btn primary' type='submit'>Ochish</button>");
+    var no = el("<button class='btn' type='button'>Bekor</button>");
+    no.addEventListener("click", function () { newSecOpen = false; renderSecBar(); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var n = cleanName(inp.value);
+      if (!n) { toast("Bo'lim nomini yozing"); inp.focus(); return; }
+      if (nameTaken(n, "")) { toast("«" + n + "» nomi band. Boshqa nom tanlang"); inp.focus(); return; }
+      var id = "s" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+      S.sections.push({ id: id, name: n }); newSecDraft = ""; newSecOpen = false;
+      secMsg = "«" + n + "» bo'limi ochildi. Endi so'zlarni shu bo'limga qo'shing.";
+      setSection(id); setTab("add"); toast("«" + n + "» bo'limi ochildi");
+    });
+    f.appendChild(inp); f.appendChild(ok); f.appendChild(no); bar.appendChild(f);
+  }
+}
+
+function render() {
+  var v = $("#view"); v.innerHTML = "";
+  if (tab === "cards") renderCards(v);
+  else if (tab === "test") renderTest(v);
+  else if (tab === "games") renderGames(v);
+  else if (tab === "add") renderAdd(v);
+  else renderList(v);
+}
+
+function chips(options, current, onPick) {
+  var r = el("<div class='row'></div>");
+  options.forEach(function (o) {
+    var b = el("<button class='chip' aria-pressed='" + (o[0] === current) + "'></button>"); b.textContent = o[1];
+    b.addEventListener("click", function () { onPick(o[0]); }); r.appendChild(b);
+  });
+  return r;
+}
+function scopeLabel() { return S.cur === "all" ? "Hammasi" : secName(S.cur); }
+
+/* ---------- Cards ---------- */
+function startDeck(src, shuf) {
+  cardsSrc = src; var ws = sourceWords(src); deck = shuf ? shuffle(ws) : ws; idx = 0; flipped = false;
+}
+function renderCards(v) {
+  if (!deck.length && idx === 0 && cardsSrc === "all") startDeck("all", false);
+  v.appendChild(chips([["all", scopeLabel() + " (" + sourceWords("all").length + ")"], ["unknown", "Bilmaganlar (" + sourceWords("unknown").length + ")"]], cardsSrc, function (s) { startDeck(s, false); render(); autoSay(); }));
+  v.appendChild(el("<div style='height:12px'></div>"));
+  if (!deck.length) {
+    var msg = cardsSrc === "unknown"
+      ? "Kartochkalarda \"Bilmayman\" tugmasini bossangiz, so'zlar bu ro'yxatga tushadi."
+      : "Bu bo'limda hali so'z yo'q. \"Qo'shish\" bo'limidan so'z qo'shing.";
+    var e1 = el("<div class='panel'><div class='q'>Bu yerda so'z yo'q</div><p class='muted' style='margin:0'></p></div>");
+    e1.querySelector("p").textContent = msg; v.appendChild(e1);
+    return;
+  }
+  if (idx >= deck.length) {
+    var unk = sourceWords("unknown").length;
+    var d = el("<div class='panel'><div class='score'>Tugadi</div><p class='muted' style='margin:0'>Bilmaganlar ro'yxatida " + unk + " ta so'z bor.</p><div class='row'></div></div>");
+    var r = d.querySelector(".row");
+    var a = el("<button class='btn primary grow'>Bilmaganlarni qayta so'ra</button>"); a.disabled = !unk;
+    a.addEventListener("click", function () { startDeck("unknown", true); render(); autoSay(); });
+    var b = el("<button class='btn grow'>Boshidan boshlash</button>");
+    b.addEventListener("click", function () { startDeck("all", true); render(); autoSay(); });
+    r.appendChild(a); r.appendChild(b); v.appendChild(d); return;
+  }
+  var w = deck[idx];
+  var pr = el("<div class='progress'><i></i></div>"); pr.firstChild.style.width = (idx / deck.length * 100) + "%"; v.appendChild(pr);
+  v.appendChild(el("<p class='muted' style='margin:8px 0'>" + (idx + 1) + " / " + deck.length + "</p>"));
+  var scene = el("<div class='scene'><div class='card" + (flipped ? " flipped" : "") + "' tabindex='0' role='button' aria-label='Kartochkani aylantirish'>" +
+    "<div class='face front'><span class='lab'>Inglizcha</span><div class='big'></div><button class='speak' aria-label='Talaffuzni eshitish'>" + ICON + "</button><span class='hint'>Tarjimani ko'rish uchun bosing</span></div>" +
+    "<div class='face back'><span class='lab'>O'zbekcha</span><div class='uz'></div><div class='muted'></div></div></div></div>");
+  scene.querySelector(".big").textContent = w.en;
+  scene.querySelector(".uz").textContent = w.uz;
+  scene.querySelector(".back .muted").textContent = w.en;
+  var card = scene.querySelector(".card");
+  function flip() { flipped = !flipped; card.classList.toggle("flipped", flipped); }
+  card.addEventListener("click", flip);
+  card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  scene.querySelector(".speak").addEventListener("click", function (e) { e.stopPropagation(); speak(w.en); });
+  v.appendChild(scene);
+  var act = el("<div class='row' style='margin-top:12px'></div>");
+  var bad = el("<button class='btn bad grow'>Bilmayman</button>"), good = el("<button class='btn good grow'>Bilaman</button>");
+  bad.addEventListener("click", function () { markUnknown(w.en); next(1); });
+  good.addEventListener("click", function () { markKnown(w.en); next(1); });
+  act.appendChild(bad); act.appendChild(good); v.appendChild(act);
+  var nav = el("<div class='row' style='margin-top:8px'></div>");
+  var pv = el("<button class='btn grow'>&larr; Oldingi</button>"), nx = el("<button class='btn grow'>Keyingi &rarr;</button>");
+  pv.disabled = idx === 0;
+  pv.addEventListener("click", function () { next(-1); }); nx.addEventListener("click", function () { next(1); });
+  var sh = el("<button class='btn grow'>Aralashtirish</button>");
+  sh.addEventListener("click", function () { startDeck(cardsSrc, true); render(); autoSay(); });
+  nav.appendChild(pv); nav.appendChild(nx); nav.appendChild(sh); v.appendChild(nav);
+}
+function next(d) { idx = Math.max(0, idx + d); flipped = false; render(); autoSay(); }
+function autoSay() { if (tab === "cards" && S.autospeak && deck[idx]) speak(deck[idx].en); }
+
+/* ---------- Test ---------- */
+function buildTest(words) {
+  var sc = scoped(), pool = sc.length >= 4 ? sc : WORDS;
+  var qs = shuffle(words).map(function (w) {
+    var others = shuffle(pool.filter(function (x) { return x.en !== w.en; })).slice(0, 3);
+    return { w: w, opts: shuffle(others.concat([w])) };
+  });
+  test = { qs: qs, i: 0, score: 0, wrong: [], picked: null, dir: testDir, src: testSrc };
+}
+function renderTest(v) {
+  if (!test) {
+    var p = el("<div class='panel'><div><strong>Test sozlamalari</strong> <span class='muted'>(" + scopeLabel() + ")</span></div></div>");
+    var cnt = sourceWords(testSrc).length;
+    p.appendChild(el("<div class='muted'>Yo'nalish</div>"));
+    p.appendChild(chips([["en2uz", "Inglizcha → O'zbekcha"], ["uz2en", "O'zbekcha → Inglizcha"]], testDir, function (d) { testDir = d; render(); }));
+    p.appendChild(el("<div class='muted'>Qaysi so'zlardan</div>"));
+    p.appendChild(chips([["all", scopeLabel() + " (" + sourceWords("all").length + ")"], ["unknown", "Bilmaganlar (" + sourceWords("unknown").length + ")"]], testSrc, function (s) { testSrc = s; render(); }));
+    p.appendChild(el("<p class='muted' style='margin:0'>Xato javob so'zni bilmaganlar ro'yxatiga qo'shadi. Bilmaganlar testida to'g'ri javob so'zni ro'yxatdan chiqaradi.</p>"));
+    var go = el("<button class='btn primary'>Boshlash</button>"); go.disabled = cnt < 1;
+    go.addEventListener("click", function () { buildTest(sourceWords(testSrc)); render(); autoTestSay(); });
+    p.appendChild(go);
+    if (cnt < 1) p.appendChild(el("<p class='muted' style='margin:0'>Bu tanlovda so'z yo'q.</p>"));
+    v.appendChild(p); return;
+  }
+  if (test.i >= test.qs.length) {
+    var tot = test.qs.length;
+    var d = el("<div class='panel'><div class='muted'>Natija</div><div class='score'>" + test.score + " / " + tot + "</div><div class='row'></div></div>");
+    var r = d.querySelector(".row");
+    var rw = el("<button class='btn primary grow'>Xatolarni qayta so'ra (" + test.wrong.length + ")</button>"); rw.disabled = !test.wrong.length;
+    rw.addEventListener("click", function () { buildTest(test.wrong.map(function (x) { return find(x); }).filter(Boolean)); render(); autoTestSay(); });
+    var nw = el("<button class='btn grow'>Yangi test</button>");
+    nw.addEventListener("click", function () { test = null; render(); });
+    r.appendChild(rw); r.appendChild(nw);
+    if (test.wrong.length) {
+      d.appendChild(el("<div class='muted'>Xato qilingan so'zlar</div>"));
+      var l = el("<div class='list'></div>");
+      test.wrong.forEach(function (x) { var w = find(x); if (w) l.appendChild(itemEl(w, false)); });
+      d.appendChild(l);
+    }
+    v.appendChild(d); return;
+  }
+  var q = test.qs[test.i], w = q.w, en2uz = test.dir === "en2uz";
+  var pr = el("<div class='progress'><i></i></div>"); pr.firstChild.style.width = (test.i / test.qs.length * 100) + "%"; v.appendChild(pr);
+  var pn = el("<div class='panel' style='margin-top:12px'></div>");
+  pn.appendChild(el("<div class='muted'>Savol " + (test.i + 1) + " / " + test.qs.length + " &middot; To'g'ri: " + test.score + "</div>"));
+  var head = el("<div class='row' style='justify-content:space-between;flex-wrap:nowrap'><div class='q'></div></div>");
+  head.querySelector(".q").textContent = en2uz ? w.en : w.uz;
+  if (en2uz) { var sp = el("<button class='speak' aria-label='Talaffuzni eshitish'>" + ICON + "</button>"); sp.addEventListener("click", function () { speak(w.en); }); head.appendChild(sp); }
+  pn.appendChild(head);
+  var box = el("<div class='opts'></div>");
+  q.opts.forEach(function (o) {
+    var b = el("<button class='opt'></button>"); b.textContent = en2uz ? o.uz : o.en;
+    b.addEventListener("click", function () { answer(o, b, box, pn); });
+    box.appendChild(b);
+  });
+  pn.appendChild(box);
+  v.appendChild(pn);
+}
+function autoTestSay() { if (tab === "test" && test && S.autospeak && test.dir === "en2uz" && test.qs[test.i]) speak(test.qs[test.i].w.en); }
+function answer(o, btn, box, pn) {
+  var q = test.qs[test.i], w = q.w, ok = o.en === w.en;
+  box.querySelectorAll(".opt").forEach(function (b, k) { b.disabled = true; if (q.opts[k].en === w.en) b.classList.add("right"); });
+  if (!ok) { btn.classList.add("wrong"); test.wrong.push(w.en); markUnknown(w.en); }
+  else { test.score++; if (test.src === "unknown") markKnown(w.en); }
+  if (S.autospeak && test.dir === "uz2en") speak(w.en);
+  var fb = el("<div class='muted'></div>");
+  fb.textContent = ok ? "To'g'ri!" : "Xato. To'g'ri javob: " + (test.dir === "en2uz" ? w.uz : w.en);
+  pn.appendChild(fb);
+  var last = test.i + 1 >= test.qs.length;
+  var nx = el("<button class='btn primary'>" + (last ? "Natijani ko'rish" : "Keyingi savol") + "</button>");
+  nx.addEventListener("click", function () { test.i++; render(); autoTestSay(); });
+  pn.appendChild(nx); nx.focus();
+}
+
+/* ---------- List & Search ---------- */
+function removeWord(en) {
+  WORDS = WORDS.filter(function (x) { return x.en !== en; });
+  S.known = S.known.filter(function (x) { return x !== en; });
+  S.unknown = S.unknown.filter(function (x) { return x !== en; });
+  save(); stats(); renderSecBar(); resetStudy(); render();
+}
+function itemEl(w, full) {
+  var it = el("<div class='item'><span class='dot'></span><div class='txt'><div class='en'></div><div class='uz'></div></div></div>");
+  it.querySelector(".en").textContent = w.en; it.querySelector(".uz").textContent = w.uz;
+  it.firstChild.className = "dot" + (isKnown(w.en) ? " good" : isUnknown(w.en) ? " bad" : "");
+  var sp = el("<button class='speak' aria-label='Talaffuzni eshitish'>" + ICON + "</button>"); sp.addEventListener("click", function () { speak(w.en); });
+  it.appendChild(sp);
+  if (!full) return it;
+  var tools = el("<div class='tools'></div>");
+  var sel = el("<select aria-label=\"Bo'lim\"></select>");
+  sel.appendChild(opt("", "Bo'limsiz"));
+  S.sections.forEach(function (s) { sel.appendChild(opt(s.id, s.name)); });
+  sel.value = w.sec;
+  sel.addEventListener("change", function () { w.sec = sel.value; save(); stats(); renderSecBar(); resetStudy(); render(); });
+  var del = el("<button class='small-btn'>O'chirish</button>");
+  var armed = false, tm;
+  del.addEventListener("click", function () {
+    if (!armed) { armed = true; del.textContent = "Aniq? Yana bosing"; tm = setTimeout(function () { armed = false; del.textContent = "O'chirish"; }, 3000); return; }
+    clearTimeout(tm); removeWord(w.en);
+  });
+  tools.appendChild(sel); tools.appendChild(del);
+  it.querySelector(".txt").appendChild(tools);
+  if (isUnknown(w.en)) {
+    var k = el("<button class='small-btn'>Bildim</button>"); k.addEventListener("click", function () { markKnown(w.en); render(); });
+    it.appendChild(k);
+  } else {
+    var u = el("<button class='small-btn'>Bilmayman</button>"); u.addEventListener("click", function () { markUnknown(w.en); render(); });
+    it.appendChild(u);
+  }
+  return it;
+}
+function renderList(v) {
+  var knownCount = scoped().filter(function (w) { return isKnown(w.en); }).length;
+  var addedCount = scoped().filter(isRecentlyAdded).length;
+  v.appendChild(chips([
+    ["all", scopeLabel()],
+    ["added", "Yangi qo'shilganlar (" + addedCount + ")"],
+    ["unknown", "Bilmaganlar (" + sourceWords("unknown").length + ")"],
+    ["known", "Bilganlar (" + knownCount + ")"]
+  ], listFilter, function (f) { listFilter = f; render(); }));
+  if (listFilter === "unknown") {
+    var act = el("<div class='row' style='margin-top:12px'></div>");
+    var a = el("<button class='btn primary grow'>Kartochka bilan takrorlash</button>"), b = el("<button class='btn grow'>Test bilan takrorlash</button>");
+    a.disabled = b.disabled = !sourceWords("unknown").length;
+    a.addEventListener("click", function () { startDeck("unknown", true); setTab("cards"); autoSay(); });
+    b.addEventListener("click", function () { testSrc = "unknown"; test = null; buildTest(sourceWords("unknown")); setTab("test"); autoTestSay(); });
+    act.appendChild(a); act.appendChild(b); v.appendChild(act);
+  }
+
+  var searchBox = el("<div class='panel' style='margin-top:12px;gap:10px'></div>");
+  searchBox.appendChild(el("<label class='muted' for='q'><strong>Qidiruv</strong></label>"));
+  var modeWrap = el("<div></div>");
+  function renderModes() {
+    modeWrap.innerHTML = "";
+    modeWrap.appendChild(chips([
+      ["all", "All"],
+      ["en", "Eng"],
+      ["uz", "Uzb"],
+      ["sec", "Bo‘lim"]
+    ], searchField, function (m) {
+      searchField = m;
+      updatePlaceholder();
+      fill();
+      renderModes();
+    }));
+  }
+  renderModes();
+  searchBox.appendChild(modeWrap);
+
+  var sRow = el("<div class='row' style='flex-wrap:nowrap'></div>");
+  var inpWrap = el("<div class='search-input-wrap'></div>");
+  var s = el("<input type='search' id='q' autocomplete='off'>");
+  s.value = query;
+  inpWrap.appendChild(s);
+
+  function updatePlaceholder() {
+    if (searchField === "en") s.placeholder = "Inglizcha so'z qidirish...";
+    else if (searchField === "uz") s.placeholder = "O'zbekcha ma'no qidirish...";
+    else if (searchField === "sec") s.placeholder = "Bo'lim nomi bo'yicha qidirish...";
+    else s.placeholder = "So'z yoki ma'no qidirish...";
+  }
+  updatePlaceholder();
+
+  var clr = el("<button class='small-btn' type='button'>Tozalash</button>");
+  clr.addEventListener("click", function () { query = ""; s.value = ""; fill(); s.focus(); });
+  sRow.appendChild(inpWrap); sRow.appendChild(clr);
+  searchBox.appendChild(sRow);
+
+  var cntInfo = el("<div class='muted' id='search-count'></div>");
+  searchBox.appendChild(cntInfo);
+  v.appendChild(searchBox);
+
+  var list = el("<div class='list' style='margin-top:12px'></div>"); v.appendChild(list);
+  function fill() {
+    list.innerHTML = "";
+    var t = query.trim().toLowerCase();
+    var ws = scoped().filter(function (w) {
+      if (listFilter === "added" && !isRecentlyAdded(w)) return false;
+      if (listFilter === "unknown" && !isUnknown(w.en)) return false;
+      if (listFilter === "known" && !isKnown(w.en)) return false;
+      if (!t) return true;
+      var sName = secName(w.sec).toLowerCase();
+      if (searchField === "en") return w.en.toLowerCase().indexOf(t) > -1;
+      if (searchField === "uz") return w.uz.toLowerCase().indexOf(t) > -1;
+      if (searchField === "sec") return sName.indexOf(t) > -1 || w.sec.toLowerCase().indexOf(t) > -1;
+      return w.en.toLowerCase().indexOf(t) > -1 ||
+             w.uz.toLowerCase().indexOf(t) > -1 ||
+             sName.indexOf(t) > -1 ||
+             w.sec.toLowerCase().indexOf(t) > -1;
+    });
+    cntInfo.textContent = "Topildi: " + ws.length + " ta so'z";
+    if (!ws.length) list.appendChild(el("<p class='muted'>So'z topilmadi.</p>"));
+    ws.forEach(function (w) { list.appendChild(itemEl(w, true)); });
+  }
+  s.addEventListener("input", function () { query = s.value; fill(); });
+  fill();
+  var rs = el("<button class='small-btn' style='margin-top:16px'>Natijalarni tozalash (hamma bo'lim)</button>");
+  var armed = false;
+  rs.addEventListener("click", function () {
+    if (!armed) { armed = true; rs.textContent = "Aniq tozalansinmi? Yana bosing"; return; }
+    S.known = []; S.unknown = []; save(); stats(); resetStudy(); render();
+  });
+  v.appendChild(rs);
+}
+
+/* ---------- Multiplayer & Solo Games ---------- */
+var G = {
+  screen: "lobby", // lobby | waiting | playing | finished
+  gameType: "race", // race | cards | buckshot | mafia | subway
+  connMode: "local", // online | local
+  role: "host", // host | guest
+  myName: "",
+  myId: "p_" + Math.random().toString(36).slice(2, 8),
+  roomCode: "",
+  joinCode: "",
+  secId: "all",
+  minutes: 5,
+  cardsPerPlayer: 5,
+  cardLang: "random", // en | uz | random
+  startLives: 3,
+  localNames: ["1-o'yinchi"],
+  players: [],
+  peer: null,
+  hostConn: null,
+  guestConns: {},
+  connStatus: "",
+  // Game 1 (Race)
+  endTime: 0,
+  timerInt: null,
+  racePool: [],
+  raceCur: null,
+  raceOptions: [],
+  raceFeedback: "",
+  // Game 2 (Card Attack)
+  turnOrder: [],
+  turnIdx: 0,
+  selectedCardIdx: -1,
+  targetPlayerId: "",
+  pendingAttack: null,
+  answerDraft: "",
+  lastEventMsg: "",
+  localPassReady: false,
+  // Game 3 (Buckshot Word Roulette)
+  bsRound: 1,
+  bsChamber: [],
+  bsTrueCount: 0,
+  bsFalseCount: 0,
+  bsDoubleActive: false,
+  bsPeekedTruth: null,
+  bsTargetId: "",
+  // Game 4 (Mafia)
+  mafiaRound: 1,
+  mafiaPhase: "discuss", // discuss | vote | reveal
+  mafiaWord: null,
+  mafiaClueDraft: "",
+  mafiaClues: [],
+  mafiaVotes: {},
+  mafiaWinner: "",
+  // Game 5 (Subway Surfers 3-Lane + Canvas Animation)
+  subRound: 1,
+  subMaxRounds: 12,
+  subPrompt: null,
+  subFeedback: ""
+};
+
+/* Subway Canvas Animation State */
+var SUB_ANIM = {
+  raf: null,
+  lastTs: 0,
+  trackScroll: 0,
+  runnerLane: 1,
+  runnerVisualX: 0.5, // 0..1 normalized
+  jumpTimer: 0,
+  shakeTimer: 0,
+  runPhase: 0,
+  particles: []
+};
+
+function stopSubwayAnim() {
+  if (SUB_ANIM.raf) {
+    cancelAnimationFrame(SUB_ANIM.raf);
+    SUB_ANIM.raf = null;
+  }
+}
+
+function triggerSubwayAnim(laneIdx, isGood, labelText) {
+  SUB_ANIM.runnerLane = laneIdx;
+  if (isGood) {
+    SUB_ANIM.jumpTimer = 0.42;
+  } else {
+    SUB_ANIM.shakeTimer = 0.35;
+  }
+  var laneNorms = [1 / 6, 3 / 6, 5 / 6];
+  var px = laneNorms[laneIdx] || 0.5;
+  for (var i = 0; i < 14; i++) {
+    var ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+    var spd = 45 + Math.random() * 90;
+    SUB_ANIM.particles.push({
+      nx: px,
+      ny: 0.72,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd - 35,
+      life: 0.55 + Math.random() * 0.25,
+      maxLife: 0.8,
+      color: isGood ? "#3FC1CC" : "#FF6B5B",
+      txt: i === 0 ? labelText : ""
+    });
+  }
+}
+
+function startSubwayAnimLoop(canvas) {
+  stopSubwayAnim();
+  if (!canvas) return;
+  SUB_ANIM.lastTs = performance.now();
+
+  function step(now) {
+    if (!document.body.contains(canvas)) {
+      stopSubwayAnim();
+      return;
+    }
+    var dt = Math.min(0.05, (now - SUB_ANIM.lastTs) / 1000);
+    SUB_ANIM.lastTs = now;
+
+    var dpr = window.devicePixelRatio || 1;
+    var cssW = canvas.clientWidth || 560;
+    var cssH = canvas.clientHeight || 220;
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+
+    var ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    var laneNorms = [1 / 6, 3 / 6, 5 / 6];
+    var targetNorm = laneNorms[SUB_ANIM.runnerLane] || 0.5;
+    SUB_ANIM.runnerVisualX += (targetNorm - SUB_ANIM.runnerVisualX) * Math.min(1, dt * 16);
+
+    var speed = 190 + Math.min(180, (G.subRound - 1) * 14);
+    SUB_ANIM.trackScroll = (SUB_ANIM.trackScroll + speed * dt) % 36;
+    SUB_ANIM.runPhase += dt * (11 + G.subRound * 0.4);
+    if (SUB_ANIM.jumpTimer > 0) SUB_ANIM.jumpTimer = Math.max(0, SUB_ANIM.jumpTimer - dt);
+    if (SUB_ANIM.shakeTimer > 0) SUB_ANIM.shakeTimer = Math.max(0, SUB_ANIM.shakeTimer - dt);
+
+    if (SUB_ANIM.shakeTimer > 0) {
+      var mag = SUB_ANIM.shakeTimer * 18;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // Background & 3 lanes
+    ctx.fillStyle = "#0D1A24";
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    var laneW = cssW / 3;
+    for (var l = 0; l < 3; l++) {
+      var lx = l * laneW;
+      ctx.fillStyle = l === SUB_ANIM.runnerLane ? "rgba(63, 193, 204, 0.11)" : (l % 2 === 0 ? "#122330" : "#152836");
+      ctx.fillRect(lx + 3, 0, laneW - 6, cssH);
+
+      // Rail lines
+      ctx.strokeStyle = "#294354";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lx + laneW * 0.28, 0); ctx.lineTo(lx + laneW * 0.28, cssH);
+      ctx.moveTo(lx + laneW * 0.72, 0); ctx.lineTo(lx + laneW * 0.72, cssH);
+      ctx.stroke();
+
+      // Moving railway sleepers
+      ctx.strokeStyle = "rgba(148, 175, 192, 0.22)";
+      ctx.lineWidth = 3;
+      for (var sy = -36 + SUB_ANIM.trackScroll; sy < cssH + 36; sy += 36) {
+        ctx.beginPath();
+        ctx.moveTo(lx + laneW * 0.2, sy);
+        ctx.lineTo(lx + laneW * 0.8, sy);
+        ctx.stroke();
+      }
+    }
+
+    // Animated obstacles / target badges scrolling down
+    var waveY = ((now * 0.09) % (cssH * 0.52)) + 16;
+    if (G.subPrompt && G.subPrompt.lanes) {
+      for (var oi = 0; oi < 3; oi++) {
+        var ox = oi * laneW + laneW * 0.5;
+        var isRight = G.subPrompt.lanes[oi].isCorrect;
+        ctx.save();
+        ctx.translate(ox, waveY);
+        if (isRight) {
+          var pulse = 1 + Math.sin(now * 0.008) * 0.08;
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = "rgba(85, 208, 131, 0.22)";
+          ctx.strokeStyle = "#55D083";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-24, -14, 48, 28, 8);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#E8F0F4";
+          ctx.font = "700 11px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("YO'L", 0, 1);
+        } else {
+          ctx.fillStyle = "rgba(255, 107, 91, 0.25)";
+          ctx.strokeStyle = "#FF6B5B";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-26, -12, 52, 24, 6);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#FF9B8F";
+          ctx.font = "700 10px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("TO'SIQ", 0, 1);
+        }
+        ctx.restore();
+      }
+    }
+
+    // Runner character with run cycle + jump scale
+    var rx = SUB_ANIM.runnerVisualX * cssW;
+    var ry = cssH * 0.76;
+    var jumpLift = SUB_ANIM.jumpTimer > 0 ? Math.sin((1 - SUB_ANIM.jumpTimer / 0.42) * Math.PI) * 26 : 0;
+    var jumpScale = SUB_ANIM.jumpTimer > 0 ? 1 + Math.sin((1 - SUB_ANIM.jumpTimer / 0.42) * Math.PI) * 0.2 : 1;
+    var legSwing = Math.sin(SUB_ANIM.runPhase) * 9;
+    var bob = Math.abs(Math.cos(SUB_ANIM.runPhase)) * 3;
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(rx, ry + 14, 16 / jumpScale, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(rx, ry - jumpLift - bob);
+    ctx.scale(jumpScale, jumpScale);
+
+    // Legs
+    ctx.strokeStyle = "#38BDF8";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-4, 2); ctx.lineTo(-4 - legSwing * 0.5, 13);
+    ctx.moveTo(4, 2); ctx.lineTo(4 + legSwing * 0.5, 13);
+    ctx.stroke();
+
+    // Torso
+    ctx.fillStyle = "#3FC1CC";
+    ctx.beginPath();
+    ctx.roundRect(-9, -11, 18, 15, 5);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#FDE68A";
+    ctx.beginPath();
+    ctx.arc(0, -18, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cap / headband
+    ctx.fillStyle = "#F97316";
+    ctx.beginPath();
+    ctx.arc(0, -20, 8, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Particles & floating score text
+    for (var pi = SUB_ANIM.particles.length - 1; pi >= 0; pi--) {
+      var pt = SUB_ANIM.particles[pi];
+      pt.life -= dt;
+      if (pt.life <= 0) {
+        SUB_ANIM.particles.splice(pi, 1);
+        continue;
+      }
+      pt.nx += (pt.vx * dt) / cssW;
+      pt.ny += (pt.vy * dt) / cssH;
+      var alpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.nx * cssW, pt.ny * cssH, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (pt.txt) {
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pt.txt, pt.nx * cssW, pt.ny * cssH - 10);
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+    SUB_ANIM.raf = requestAnimationFrame(step);
+  }
+
+  SUB_ANIM.raf = requestAnimationFrame(step);
+}
+
+function normText(s) {
+  return (s || "").toLowerCase().replace(/[‘’`´']/g, "'").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim();
+}
+function checkCardAnswer(card, input) {
+  var ans = normText(input);
+  if (!ans) return false;
+  var targetRaw = card.showLang === "en" ? card.uz : card.en;
+  var fullTarget = normText(targetRaw);
+  if (ans === fullTarget) return true;
+  var parts = targetRaw.split(/[,;/]+/).map(normText).filter(Boolean);
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i] === ans) return true;
+    if (ans.length >= 3 && parts[i].indexOf(ans) > -1) return true;
+  }
+  return false;
+}
+
+function cleanupPeer() {
+  stopSubwayAnim();
+  if (G.timerInt) { clearInterval(G.timerInt); G.timerInt = null; }
+  try { if (G.hostConn) G.hostConn.close(); } catch (e) {}
+  Object.keys(G.guestConns).forEach(function (k) { try { G.guestConns[k].close(); } catch (e) {} });
+  G.guestConns = {};
+  G.hostConn = null;
+  try { if (G.peer) G.peer.destroy(); } catch (e) {}
+  G.peer = null;
+  G.connStatus = "";
+}
+
+function broadcastState() {
+  if (G.connMode !== "online" || G.role !== "host") return;
+  var payload = {
+    type: "state",
+    screen: G.screen,
+    gameType: G.gameType,
+    secId: G.secId,
+    minutes: G.minutes,
+    cardsPerPlayer: G.cardsPerPlayer,
+    cardLang: G.cardLang,
+    startLives: G.startLives,
+    players: G.players,
+    endTime: G.endTime,
+    turnOrder: G.turnOrder,
+    turnIdx: G.turnIdx,
+    pendingAttack: G.pendingAttack,
+    lastEventMsg: G.lastEventMsg,
+    bsRound: G.bsRound,
+    bsChamber: G.bsChamber,
+    bsTrueCount: G.bsTrueCount,
+    bsFalseCount: G.bsFalseCount,
+    bsDoubleActive: G.bsDoubleActive,
+    mafiaRound: G.mafiaRound,
+    mafiaPhase: G.mafiaPhase,
+    mafiaWord: G.mafiaWord,
+    mafiaClues: G.mafiaClues,
+    mafiaVotes: G.mafiaVotes,
+    mafiaWinner: G.mafiaWinner,
+    subRound: G.subRound,
+    subMaxRounds: G.subMaxRounds,
+    subPrompt: G.subPrompt
+  };
+  Object.keys(G.guestConns).forEach(function (pid) {
+    var c = G.guestConns[pid];
+    if (c && c.open) { try { c.send(payload); } catch (e) {} }
+  });
+}
+
+function applyRemoteState(msg) {
+  G.screen = msg.screen;
+  G.gameType = msg.gameType;
+  G.secId = msg.secId;
+  G.minutes = msg.minutes;
+  G.cardsPerPlayer = msg.cardsPerPlayer;
+  G.cardLang = msg.cardLang;
+  G.startLives = msg.startLives || 3;
+  G.players = msg.players || [];
+  G.endTime = msg.endTime || 0;
+  G.turnOrder = msg.turnOrder || [];
+  G.turnIdx = msg.turnIdx || 0;
+  G.pendingAttack = msg.pendingAttack || null;
+  G.lastEventMsg = msg.lastEventMsg || "";
+  G.bsRound = msg.bsRound || 1;
+  G.bsChamber = msg.bsChamber || [];
+  G.bsTrueCount = msg.bsTrueCount || 0;
+  G.bsFalseCount = msg.bsFalseCount || 0;
+  G.bsDoubleActive = !!msg.bsDoubleActive;
+  G.mafiaRound = msg.mafiaRound || 1;
+  G.mafiaPhase = msg.mafiaPhase || "discuss";
+  G.mafiaWord = msg.mafiaWord || null;
+  G.mafiaClues = msg.mafiaClues || [];
+  G.mafiaVotes = msg.mafiaVotes || {};
+  G.mafiaWinner = msg.mafiaWinner || "";
+  G.subRound = msg.subRound || 1;
+  G.subMaxRounds = msg.subMaxRounds || 12;
+  G.subPrompt = msg.subPrompt || null;
+
+  if (G.screen === "playing" && G.gameType === "race" && !G.raceCur) {
+    nextRaceQuestion();
+    startRaceTimer();
+  }
+  if (G.screen === "finished" && G.timerInt) {
+    clearInterval(G.timerInt); G.timerInt = null;
+  }
+  if (tab === "games") render();
+}
+
+function handleHostMessage(fromPeerId, msg) {
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "join") {
+    var exists = G.players.some(function (p) { return p.id === msg.id; });
+    if (!exists) {
+      G.players.push({
+        id: msg.id, name: msg.name || "O'yinchi", score: 0, wrong: 0, answered: 0,
+        hand: [], penalty: 0, hp: G.startLives, maxHp: G.startLives,
+        items: { lens: 1, doubleDmg: 1, skip: 1, heal: 1 }, skipNext: false,
+        role: "citizen", alive: true, combo: 0
+      });
+    }
+    broadcastState();
+    if (tab === "games") render();
+  } else if (msg.type === "race_score") {
+    var pl = G.players.filter(function (p) { return p.id === msg.id; })[0];
+    if (pl) {
+      pl.score = msg.score; pl.wrong = msg.wrong; pl.answered = msg.answered;
+      broadcastState();
+      if (tab === "games") render();
+    }
+  } else if (msg.type === "card_send") {
+    processCardSend(msg.fromId, msg.cardIdx, msg.toId);
+  } else if (msg.type === "card_defend") {
+    processCardDefend(msg.defenderId, msg.answer);
+  } else if (msg.type === "bs_shoot") {
+    processBuckshotShoot(msg.shooterId, msg.targetId);
+  } else if (msg.type === "bs_item") {
+    processBuckshotItem(msg.playerId, msg.itemKey);
+  } else if (msg.type === "mafia_clue") {
+    processMafiaClue(msg.playerId, msg.clue);
+  } else if (msg.type === "mafia_vote") {
+    processMafiaVote(msg.voterId, msg.targetId);
+  } else if (msg.type === "sub_lane") {
+    processSubwayLane(msg.playerId, msg.laneIdx);
+  }
+}
+
+function openOnlineRoom() {
+  var name = cleanName(G.myName) || "Xona egasi";
+  G.myName = name;
+  cleanupPeer();
+  if (typeof Peer === "undefined") {
+    toast("PeerJS yuklanmadi. '1 qurilmada / Yakka' rejimidan foydalaning.");
+    return;
+  }
+  var code = Math.floor(1000 + Math.random() * 9000).toString();
+  G.roomCode = code;
+  G.role = "host";
+  G.players = [{
+    id: G.myId, name: name, score: 0, wrong: 0, answered: 0,
+    hand: [], penalty: 0, hp: G.startLives, maxHp: G.startLives,
+    items: { lens: 1, doubleDmg: 1, skip: 1, heal: 1 }, skipNext: false,
+    role: "citizen", alive: true, combo: 0
+  }];
+  G.connStatus = "Xona ochilmoqda...";
+  G.screen = "waiting";
+  render();
+
+  var peer = new Peer("suzyodlash-" + code);
+  G.peer = peer;
+  peer.on("open", function () {
+    G.connStatus = "Xona tayyor! Do'stlaringiz kodni kiritsin.";
+    if (tab === "games") render();
+  });
+  peer.on("connection", function (conn) {
+    conn.on("open", function () {
+      G.guestConns[conn.peer] = conn;
+      broadcastState();
+    });
+    conn.on("data", function (data) {
+      handleHostMessage(conn.peer, data);
+    });
+    conn.on("close", function () {
+      delete G.guestConns[conn.peer];
+    });
+  });
+  peer.on("error", function (err) {
+    G.connStatus = "Ulanish xatosi: " + (err.type || err.message);
+    if (tab === "games") render();
+  });
+}
+
+function joinOnlineRoom() {
+  var name = cleanName(G.myName) || "Mehmon";
+  var code = (G.joinCode || "").replace(/\D/g, "");
+  if (code.length !== 4) { toast("4 xonali xona kodini kiriting"); return; }
+  G.myName = name;
+  cleanupPeer();
+  if (typeof Peer === "undefined") {
+    toast("PeerJS yuklanmadi. Internetni tekshiring.");
+    return;
+  }
+  G.role = "guest";
+  G.roomCode = code;
+  G.connStatus = "Xonaga ulanmoqda...";
+  G.screen = "waiting";
+  render();
+
+  var peer = new Peer();
+  G.peer = peer;
+  peer.on("open", function () {
+    var conn = peer.connect("suzyodlash-" + code, { reliable: true });
+    G.hostConn = conn;
+    conn.on("open", function () {
+      G.connStatus = "Xonaga ulandingiz! Xona egasi o'yinni boshlashini kuting.";
+      conn.send({ type: "join", id: G.myId, name: name });
+      if (tab === "games") render();
+    });
+    conn.on("data", function (data) {
+      if (data && data.type === "state") applyRemoteState(data);
+    });
+    conn.on("close", function () {
+      G.connStatus = "Xona egasi bilan aloqa uzildi.";
+      if (tab === "games") render();
+    });
+  });
+  peer.on("error", function () {
+    G.connStatus = "Bunday xona topilmadi yoki ulanib bo'lmadi.";
+    if (tab === "games") render();
+  });
+}
+
+function loadBuckshotRound(pool, roundNum) {
+  var half = (roundNum % 2 === 1) ? 2 : 3;
+  var needed = half * 2;
+  var pickedWords = shuffle(pool).slice(0, Math.max(needed, Math.min(pool.length, needed + 2)));
+  var shells = [];
+
+  for (var i = 0; i < half; i++) {
+    var wTrue = pickedWords[i % pickedWords.length];
+    var mainMeaning = wTrue.uz.split(/[,;/]+/)[0].trim();
+    shells.push({ en: wTrue.en, shownUz: mainMeaning, isTrue: true });
+
+    var wFalseBase = pickedWords[(i + half) % pickedWords.length];
+    var wrongPool = pool.filter(function (x) { return x.en.toLowerCase() !== wFalseBase.en.toLowerCase(); });
+    var distractor = wrongPool.length ? shuffle(wrongPool)[0] : wTrue;
+    var fakeMeaning = distractor.uz.split(/[,;/]+/)[0].trim();
+    shells.push({ en: wFalseBase.en, shownUz: fakeMeaning, isTrue: false });
+  }
+
+  G.bsChamber = shuffle(shells);
+  G.bsTrueCount = half;
+  G.bsFalseCount = half;
+  G.bsDoubleActive = false;
+  G.bsPeekedTruth = null;
+}
+
+function setupMafiaRound(pool, roundNum) {
+  G.mafiaRound = roundNum;
+  G.mafiaPhase = "discuss";
+  G.mafiaWord = shuffle(pool)[0];
+  G.mafiaClues = [];
+  G.mafiaVotes = {};
+  G.mafiaClueDraft = "";
+  G.mafiaWinner = "";
+
+  var indices = shuffle(G.players.map(function (_, idx) { return idx; }));
+  G.players.forEach(function (p) { p.role = "citizen"; p.alive = true; });
+  G.players[indices[0]].role = "mafia";
+  if (G.players.length >= 4) {
+    G.players[indices[1]].role = "detective";
+  }
+  G.turnOrder = shuffle(G.players.map(function (p) { return p.id; }));
+  G.turnIdx = 0;
+  G.localPassReady = false;
+  G.lastEventMsg = roundNum + "-raund boshlandi! Har bir o'yinchi so'z bo'yicha ishora/tarjima yozsin.";
+}
+
+function buildSubwayPrompt(pool) {
+  var w = shuffle(pool)[0];
+  var others = shuffle(pool.filter(function (x) { return x.en.toLowerCase() !== w.en.toLowerCase(); })).slice(0, 2);
+  var choices = shuffle([
+    { text: w.uz.split(/[,;/]+/)[0].trim(), isCorrect: true },
+    { text: others[0] ? others[0].uz.split(/[,;/]+/)[0].trim() : "boshqa ma'no", isCorrect: false },
+    { text: others[1] ? others[1].uz.split(/[,;/]+/)[0].trim() : "xato variant", isCorrect: false }
+  ]);
+  var laneNames = ["Chap yo'lak", "O'rta yo'lak", "O'ng yo'lak"];
+  G.subPrompt = {
+    word: w.en,
+    fullUz: w.uz,
+    lanes: choices.map(function (c, i) {
+      return { lane: laneNames[i], text: c.text, isCorrect: c.isCorrect };
+    })
+  };
+}
+
+function startMultiGame() {
+  var pool = wordsBySection(G.secId);
+  if (pool.length < 4) {
+    toast("Bu bo'limda kamida 4 ta so'z bo'lishi kerak");
+    return;
+  }
+  var minPlayers = (G.gameType === "mafia") ? 3 : 1;
+  if (G.connMode === "local") {
+    var validNames = G.localNames.map(cleanName).filter(Boolean);
+    if (validNames.length < minPlayers) {
+      toast("Bu o'yin uchun kamida " + minPlayers + " ta o'yinchi kerak");
+      return;
+    }
+    G.players = validNames.map(function (nm, idx) {
+      return {
+        id: "lp_" + idx, name: nm, score: 0, wrong: 0, answered: 0,
+        hand: [], penalty: 0, hp: G.startLives, maxHp: G.startLives,
+        items: { lens: 1, doubleDmg: 1, skip: 1, heal: 1 }, skipNext: false,
+        role: "citizen", alive: true, combo: 0
+      };
+    });
+  } else {
+    var onlineMin = (G.gameType === "mafia") ? 3 : 2;
+    if (G.players.length < onlineMin) {
+      toast("Onlayn xonada kamida " + onlineMin + " ta o'yinchi bo'lishi kerak");
+      return;
+    }
+    G.players.forEach(function (p) {
+      p.score = 0; p.wrong = 0; p.answered = 0; p.hand = []; p.penalty = 0;
+      p.hp = G.startLives; p.maxHp = G.startLives;
+      p.items = { lens: 1, doubleDmg: 1, skip: 1, heal: 1 }; p.skipNext = false;
+      p.role = "citizen"; p.alive = true; p.combo = 0;
+    });
+  }
+
+  G.lastEventMsg = "";
+  G.pendingAttack = null;
+  G.selectedCardIdx = -1;
+  G.answerDraft = "";
+  G.localPassReady = (G.connMode === "local" && G.players.length === 1);
+
+  if (G.gameType === "race") {
+    var mins = Math.max(1, Math.min(30, parseInt(G.minutes, 10) || 5));
+    G.minutes = mins;
+    if (G.connMode === "local") {
+      G.turnIdx = 0;
+      G.screen = "playing";
+      if (G.players.length === 1) {
+        G.endTime = Date.now() + mins * 60000;
+        nextRaceQuestion();
+        startRaceTimer();
+      }
+      render();
+    } else {
+      G.endTime = Date.now() + mins * 60000;
+      G.screen = "playing";
+      nextRaceQuestion();
+      startRaceTimer();
+      broadcastState();
+      render();
+    }
+  } else if (G.gameType === "cards") {
+    var perPlayer = Math.max(1, Math.min(20, parseInt(G.cardsPerPlayer, 10) || 5));
+    G.cardsPerPlayer = perPlayer;
+    var deckPool = shuffle(pool);
+    var cursor = 0;
+    G.players.forEach(function (p) {
+      p.hand = [];
+      for (var c = 0; c < perPlayer; c++) {
+        if (cursor >= deckPool.length) { deckPool = shuffle(pool); cursor = 0; }
+        var w = deckPool[cursor++];
+        var lang = G.cardLang === "random" ? (Math.random() < 0.5 ? "en" : "uz") : G.cardLang;
+        p.hand.push({ en: w.en, uz: w.uz, showLang: lang });
+      }
+    });
+    G.turnOrder = shuffle(G.players.map(function (p) { return p.id; }));
+    G.turnIdx = 0;
+    var firstP = G.players.filter(function (p) { return p.id === G.turnOrder[0]; })[0];
+    G.lastEventMsg = "Random tartib aniqlandi! Birinchi bo'lib " + (firstP ? firstP.name : "") + " karta tashlaydi.";
+    G.screen = "playing";
+    broadcastState();
+    render();
+  } else if (G.gameType === "buckshot") {
+    G.turnOrder = shuffle(G.players.map(function (p) { return p.id; }));
+    G.turnIdx = 0;
+    G.bsRound = 1;
+    loadBuckshotRound(pool, 1);
+    var alive = G.players.filter(function (p) { return p.hp > 0; });
+    G.bsTargetId = (alive.filter(function (p) { return p.id !== G.turnOrder[0]; })[0] || alive[0]).id;
+    G.lastEventMsg = "1-raund! Miltiqqa " + G.bsTrueCount + " ta TO'G'RI va " + G.bsFalseCount + " ta XATO so'z-patron solindi.";
+    G.screen = "playing";
+    broadcastState();
+    render();
+  } else if (G.gameType === "mafia") {
+    setupMafiaRound(pool, 1);
+    G.screen = "playing";
+    broadcastState();
+    render();
+  } else if (G.gameType === "subway") {
+    G.subRound = 1;
+    G.subFeedback = "";
+    G.turnIdx = 0;
+    SUB_ANIM.runnerLane = 1;
+    SUB_ANIM.runnerVisualX = 0.5;
+    SUB_ANIM.particles = [];
+    buildSubwayPrompt(pool);
+    G.screen = "playing";
+    broadcastState();
+    render();
+  }
+}
+
+function nextRaceQuestion() {
+  var pool = wordsBySection(G.secId);
+  if (!pool.length) pool = WORDS;
+  if (!G.racePool.length) G.racePool = shuffle(pool);
+  var w = G.racePool.pop();
+  var allPool = pool.length >= 4 ? pool : WORDS;
+  var others = shuffle(allPool.filter(function (x) { return x.en !== w.en; })).slice(0, 3);
+  G.raceCur = { w: w, dir: Math.random() < 0.5 ? "en2uz" : "uz2en" };
+  G.raceOptions = shuffle(others.concat([w]));
+}
+
+function startRaceTimer() {
+  if (G.timerInt) clearInterval(G.timerInt);
+  G.timerInt = setInterval(function () {
+    var left = G.endTime - Date.now();
+    var tb = $("#race-timer");
+    if (tb) {
+      var sec = Math.max(0, Math.ceil(left / 1000));
+      var mm = Math.floor(sec / 60);
+      var ss = sec % 60;
+      tb.textContent = mm + ":" + (ss < 10 ? "0" : "") + ss;
+      if (sec <= 15) tb.classList.add("urgent");
+    }
+    if (left <= 0) {
+      clearInterval(G.timerInt);
+      G.timerInt = null;
+      if (G.connMode === "local") {
+        if (G.turnIdx + 1 < G.players.length) {
+          G.turnIdx++;
+          G.localPassReady = false;
+          G.raceCur = null;
+          render();
+        } else {
+          G.screen = "finished";
+          render();
+        }
+      } else {
+        G.screen = "finished";
+        if (G.role === "host") broadcastState();
+        render();
+      }
+    }
+  }, 250);
+}
+
+function submitRaceAnswer(chosen) {
+  if (!G.raceCur) return;
+  var meId = G.connMode === "local" ? G.players[G.turnIdx].id : G.myId;
+  var me = G.players.filter(function (p) { return p.id === meId; })[0];
+  if (!me) return;
+  var ok = chosen.en === G.raceCur.w.en;
+  me.answered++;
+  if (ok) {
+    me.score++;
+    G.raceFeedback = "To'g'ri!";
+  } else {
+    me.wrong++;
+    G.raceFeedback = "Xato! To'g'ri javob: " + (G.raceCur.dir === "en2uz" ? G.raceCur.w.uz : G.raceCur.w.en);
+  }
+  if (G.connMode === "online") {
+    if (G.role === "host") broadcastState();
+    else if (G.hostConn && G.hostConn.open) {
+      G.hostConn.send({ type: "race_score", id: me.id, score: me.score, wrong: me.wrong, answered: me.answered });
+    }
+  }
+  nextRaceQuestion();
+  render();
+}
+
+function processCardSend(fromId, cardIdx, toId) {
+  var sender = G.players.filter(function (p) { return p.id === fromId; })[0];
+  var target = G.players.filter(function (p) { return p.id === toId; })[0];
+  if (!sender || !target || !sender.hand[cardIdx]) return;
+  var card = sender.hand.splice(cardIdx, 1)[0];
+  G.pendingAttack = {
+    fromId: sender.id,
+    fromName: sender.name,
+    toId: target.id,
+    toName: target.name,
+    card: card
+  };
+  G.selectedCardIdx = -1;
+  G.targetPlayerId = "";
+  G.answerDraft = "";
+  G.localPassReady = (G.connMode === "local" && G.players.length === 1);
+  G.lastEventMsg = sender.name + " → " + target.name + " ga karta jo'natdi!";
+  broadcastState();
+  if (tab === "games") render();
+}
+
+function processCardDefend(defenderId, ansText) {
+  if (!G.pendingAttack || G.pendingAttack.toId !== defenderId) return;
+  var defender = G.players.filter(function (p) { return p.id === defenderId; })[0];
+  var card = G.pendingAttack.card;
+  var ok = checkCardAnswer(card, ansText);
+  if (ok) {
+    defender.score++;
+    G.lastEventMsg = defender.name + " to'g'ri tarjima qildi (" + card.en + " — " + card.uz + ")!";
+  } else {
+    defender.penalty++;
+    defender.wrong++;
+    G.lastEventMsg = defender.name + " topa olmadi! To'g'ri javob: " + card.en + " — " + card.uz;
+  }
+  G.pendingAttack = null;
+  G.answerDraft = "";
+  G.localPassReady = (G.connMode === "local" && G.players.length === 1);
+
+  var totalLeft = G.players.reduce(function (acc, p) { return acc + p.hand.length; }, 0);
+  if (totalLeft === 0) {
+    G.screen = "finished";
+    broadcastState();
+    if (tab === "games") render();
+    return;
+  }
+  for (var step = 1; step <= G.turnOrder.length; step++) {
+    var nextI = (G.turnIdx + step) % G.turnOrder.length;
+    var np = G.players.filter(function (p) { return p.id === G.turnOrder[nextI]; })[0];
+    if (np && np.hand.length > 0) {
+      G.turnIdx = nextI;
+      break;
+    }
+  }
+  broadcastState();
+  if (tab === "games") render();
+}
+
+function advanceBuckshotTurn(keepTurn) {
+  var alive = G.players.filter(function (p) { return p.hp > 0; });
+  if (alive.length <= 0 || (G.players.length > 1 && alive.length <= 1)) {
+    G.screen = "finished";
+    return;
+  }
+  if (!G.bsChamber.length) {
+    G.bsRound++;
+    loadBuckshotRound(wordsBySection(G.secId), G.bsRound);
+    G.lastEventMsg += " | Yangi " + G.bsRound + "-raund boshlandi (" + G.bsTrueCount + " to'g'ri, " + G.bsFalseCount + " xato so'z-patron).";
+  }
+  if (!keepTurn) {
+    for (var step = 1; step <= G.turnOrder.length; step++) {
+      var ni = (G.turnIdx + step) % G.turnOrder.length;
+      var cand = G.players.filter(function (p) { return p.id === G.turnOrder[ni]; })[0];
+      if (cand && cand.hp > 0) {
+        if (cand.skipNext) {
+          cand.skipNext = false;
+          G.lastEventMsg += " (" + cand.name + " navbati kishan sabab o'tkazildi!)";
+          continue;
+        }
+        G.turnIdx = ni;
+        break;
+      }
+    }
+  }
+  var curShooterId = G.turnOrder[G.turnIdx];
+  var otherAlive = alive.filter(function (p) { return p.id !== curShooterId; });
+  if (!otherAlive.some(function (p) { return p.id === G.bsTargetId; })) {
+    G.bsTargetId = (otherAlive[0] || alive[0]).id;
+  }
+}
+
+function processBuckshotItem(playerId, itemKey) {
+  var pl = G.players.filter(function (p) { return p.id === playerId; })[0];
+  if (!pl || !pl.items || pl.items[itemKey] <= 0 || !G.bsChamber.length) return;
+  pl.items[itemKey]--;
+  if (itemKey === "lens") {
+    var topShell = G.bsChamber[0];
+    G.bsPeekedTruth = topShell.isTrue ? "TO'G'RI so'z (o'q bor!)" : "XATO so'z (bo'm-bo'sh!)";
+    toast("Lupa: " + G.bsPeekedTruth);
+  } else if (itemKey === "doubleDmg") {
+    G.bsDoubleActive = true;
+    G.lastEventMsg = pl.name + " 2X ZARAR itemini ishlatdi! Keyingi to'g'ri zarba 2 jon oladi.";
+  } else if (itemKey === "skip") {
+    var tgt = G.players.filter(function (p) { return p.id === G.bsTargetId; })[0];
+    if (tgt) {
+      tgt.skipNext = true;
+      G.lastEventMsg = pl.name + " " + tgt.name + " ni kishanladi (keyingi navbati o'tkaziladi).";
+    }
+  } else if (itemKey === "heal") {
+    if (pl.hp < pl.maxHp) pl.hp++;
+    G.lastEventMsg = pl.name + " jonini tikladi (hozir " + pl.hp + "/" + pl.maxHp + " jon).";
+  }
+  G.localPassReady = (G.connMode === "local" && G.players.length === 1);
+  broadcastState();
+  if (tab === "games") render();
+}
+
+function processBuckshotShoot(shooterId, targetId) {
+  if (!G.bsChamber.length) return;
+  var shooter = G.players.filter(function (p) { return p.id === shooterId; })[0];
+  var target = G.players.filter(function (p) { return p.id === targetId; })[0];
+  if (!shooter || !target) return;
+
+  var shell = G.bsChamber.shift();
+  var dmg = G.bsDoubleActive ? 2 : 1;
+  G.bsDoubleActive = false;
+  G.bsPeekedTruth = null;
+  G.localPassReady = (G.connMode === "local" && G.players.length === 1);
+
+  var selfShot = (shooter.id === target.id);
+  var wordLabel = "«" + shell.en + " — " + shell.shownUz + "»";
+
+  if (shell.isTrue) {
+    target.hp = Math.max(0, target.hp - dmg);
+    shooter.score++;
+    G.lastEventMsg = selfShot
+      ? (wordLabel + " TO'G'RI so'z edi! " + shooter.name + " o'ziga otib, " + dmg + " jon yo'qotdi!")
+      : (wordLabel + " TO'G'RI so'z edi! O'q " + target.name + " ga tegdi (-" + dmg + " jon)!");
+    advanceBuckshotTurn(false);
+  } else {
+    if (selfShot) {
+      shooter.score++;
+      G.lastEventMsg = wordLabel + " XATO so'z edi! " + shooter.name + " o'ziga otdi — bo'm-bo'sh (zararsiz)! Navbat yana o'zida.";
+      advanceBuckshotTurn(true);
+    } else {
+      G.lastEventMsg = wordLabel + " XATO so'z edi! O'q bo'sh ketdi (" + target.name + " ga zarar tegmadi).";
+      advanceBuckshotTurn(false);
+    }
+  }
+
+  broadcastState();
+  if (tab === "games") render();
+}
+
+function processMafiaClue(playerId, clueText) {
+  var txt = cleanName(clueText);
+  if (!txt) return;
+  if (G.mafiaClues.some(function (c) { return c.playerId === playerId; })) return;
+  var pl = G.players.filter(function (p) { return p.id === playerId; })[0];
+  if (!pl) return;
+  G.mafiaClues.push({ playerId: pl.id, playerName: pl.name, clue: txt });
+  G.mafiaClueDraft = "";
+  G.localPassReady = false;
+  if (G.mafiaClues.length >= G.players.length) {
+    G.mafiaPhase = "vote";
+    G.lastEventMsg = "Hamma ishora aytdi! Endi kim Mafiya ekanligiga ovoz bering.";
+  }
+  broadcastState();
+  if (tab === "games") render();
+}
+
+function processMafiaVote(voterId, targetId) {
+  G.mafiaVotes[voterId] = targetId;
+  G.localPassReady = false;
+  if (Object.keys(G.mafiaVotes).length >= G.players.length) {
+    var counts = {};
+    Object.keys(G.mafiaVotes).forEach(function (vk) {
+      var tid = G.mafiaVotes[vk];
+      counts[tid] = (counts[tid] || 0) + 1;
+    });
+    var topId = null, topVotes = 0;
+    Object.keys(counts).forEach(function (tid) {
+      if (counts[tid] > topVotes) { topVotes = counts[tid]; topId = tid; }
+    });
+    var accused = G.players.filter(function (p) { return p.id === topId; })[0];
+    var realMafia = G.players.filter(function (p) { return p.role === "mafia"; })[0];
+    if (accused && accused.role === "mafia") {
+      G.players.forEach(function (p) { if (p.role !== "mafia") p.score++; });
+      G.mafiaWinner = "Fuqarolar yutdi! Mafiya (" + accused.name + ") fosh bo'ldi. Maxfiy so'z: «" + G.mafiaWord.en + " — " + G.mafiaWord.uz + "».";
+    } else {
+      if (realMafia) realMafia.score++;
+      G.mafiaWinner = "Mafiya yutdi! (" + (realMafia ? realMafia.name : "Mafiya") + " omon qoldi). Maxfiy so'z: «" + G.mafiaWord.en + " — " + G.mafiaWord.uz + "».";
+    }
+    G.mafiaPhase = "reveal";
+  }
+  broadcastState();
+  if (tab === "games") render();
+}
+
+function processSubwayLane(playerId, laneIdx) {
+  if (!G.subPrompt || !G.subPrompt.lanes[laneIdx]) return;
+  var pl = G.players.filter(function (p) { return p.id === playerId; })[0];
+  if (!pl) return;
+  var chosen = G.subPrompt.lanes[laneIdx];
+  pl.answered++;
+  if (chosen.isCorrect) {
+    pl.combo = (pl.combo || 0) + 1;
+    var pts = 10 + (pl.combo > 1 ? (pl.combo - 1) * 5 : 0);
+    pl.score += pts;
+    if (pl.score > S.subwayBest) {
+      S.subwayBest = pl.score;
+      save();
+    }
+    G.subFeedback = pl.name + ": " + chosen.lane + " — TO'G'RI! (+" + pts + " ball, kombo x" + pl.combo + ")";
+    triggerSubwayAnim(laneIdx, true, "+" + pts);
+  } else {
+    pl.combo = 0;
+    pl.wrong++;
+    pl.hp = Math.max(0, pl.hp - 1);
+    G.subFeedback = pl.name + ": " + chosen.lane + " — XATO! To'siqqa urildingiz (-1 jon). To'g'ri tarjima: " + G.subPrompt.fullUz;
+    triggerSubwayAnim(laneIdx, false, "-1 ❤️");
+  }
+
+  if (G.connMode === "local") {
+    if (G.players.length === 1) {
+      if (pl.hp <= 0 || G.subRound >= G.subMaxRounds) {
+        stopSubwayAnim();
+        G.screen = "finished";
+        render();
+        return;
+      }
+      G.subRound++;
+      buildSubwayPrompt(wordsBySection(G.secId));
+    } else if (G.turnIdx + 1 < G.players.length) {
+      G.turnIdx++;
+      G.localPassReady = false;
+    } else {
+      G.turnIdx = 0;
+      G.subRound++;
+      G.localPassReady = false;
+      if (G.subRound > G.subMaxRounds) {
+        stopSubwayAnim();
+        G.screen = "finished";
+        render();
+        return;
+      }
+      buildSubwayPrompt(wordsBySection(G.secId));
+    }
+  } else {
+    G.subRound++;
+    if (G.subRound > G.subMaxRounds) {
+      stopSubwayAnim();
+      G.screen = "finished";
+      broadcastState();
+      render();
+      return;
+    }
+    buildSubwayPrompt(wordsBySection(G.secId));
+    broadcastState();
+  }
+  render();
+}
+
+function renderGames(v) {
+  stopSubwayAnim();
+
+  if (G.screen === "lobby") {
+    var p = el("<div class='panel'><strong>Multiplayer &amp; Yakka O'yinlar</strong><p class='muted' style='margin:0'>1 kishi yakka rekord uchun yoki 2+ o'yinchi bilan so'z boyligi bo'yicha bellashing.</p></div>");
+
+    p.appendChild(el("<div class='muted'>1. O'yin turini tanlang</div>"));
+    p.appendChild(chips([
+      ["race", "1. Vaqt poygasi"],
+      ["cards", "2. Karta hujumi"],
+      ["buckshot", "3. Buckshot Roulette"],
+      ["mafia", "4. Mafia"],
+      ["subway", "5. Subway Surfers"]
+    ], G.gameType, function (gt) {
+      G.gameType = gt;
+      if (gt === "mafia" && G.connMode === "local" && G.localNames.length < 3) {
+        G.localNames = ["1-o'yinchi", "2-o'yinchi", "3-o'yinchi"];
+      }
+      render();
+    }));
+
+    if (G.gameType === "race") {
+      p.appendChild(el("<p class='muted' style='margin:0'>Belgilangan daqiqa ichida kim eng ko'p to'g'ri so'z topsa va yuqori foiz (%) ko'rsatsa, o'sha yutadi.</p>"));
+    } else if (G.gameType === "cards") {
+      p.appendChild(el("<p class='muted' style='margin:0'>Har bir o'yinchiga kartalar bo'lib beriladi. Bir-biringizga karta tashlaysiz, qabul qilgan kishi tarjimasini yozishi shart!</p>"));
+    } else if (G.gameType === "buckshot") {
+      p.appendChild(el("<p class='muted' style='margin:0'>Miltiqqa to'g'ri va xato tarjmali so'z-patronlar solinadi. Xato so'zda o'zingizga otsangiz zarar qilmaydi; to'g'ri so'zda raqibga otsangiz jonini oladi!</p>"));
+    } else if (G.gameType === "mafia") {
+      p.appendChild(el("<p class='muted' style='margin:0'>Kamida 3 o'yinchi. Fuqarolar haqiqiy so'zni biladi, Mafiya esa bildirmasdan ishora yozadi. Ovoz berish orqali Mafiyani toping!</p>"));
+    } else {
+      p.appendChild(el("<p class='muted' style='margin:0'>1 kishi yoki ko'p kishi: animatsiyali 3 yo'lakli yugurish o'yini! To'g'ri tarjima yo'lagini tanlab ball va kombo yig'ing (Rekord: " + S.subwayBest + " ball).</p>"));
+    }
+
+    p.appendChild(el("<div class='muted'>2. Rejimni tanlang</div>"));
+    p.appendChild(chips([
+      ["local", "1 qurilmada (1 kishi yoki navbatma-navbat)"],
+      ["online", "Xona kodi orqali (2+ qurilma)"]
+    ], G.connMode, function (cm) { G.connMode = cm; render(); }));
+
+    p.appendChild(el("<label class='muted' for='g-sec'>3. Qaysi bo'lim so'zlari bilan o'ynaysiz?</label>"));
+    var secSel = el("<select id='g-sec'></select>");
+    secSel.appendChild(opt("all", "Hammasi (" + WORDS.length + " ta so'z)"));
+    S.sections.forEach(function (s) {
+      var cnt = WORDS.filter(function (w) { return w.sec === s.id; }).length;
+      secSel.appendChild(opt(s.id, s.name + " (" + cnt + " ta so'z)"));
+    });
+    secSel.value = G.secId;
+    secSel.addEventListener("change", function () { G.secId = secSel.value; });
+    p.appendChild(secSel);
+
+    if (G.gameType === "race") {
+      p.appendChild(el("<label class='muted' for='g-min'>4. Vaqt (necha daqiqa?)</label>"));
+      var minRow = el("<div class='row'></div>");
+      [1, 3, 5, 10].forEach(function (m) {
+        var b = el("<button type='button' class='chip' aria-pressed='" + (G.minutes === m) + "'>" + m + " daqiqa</button>");
+        b.addEventListener("click", function () { G.minutes = m; render(); });
+        minRow.appendChild(b);
+      });
+      p.appendChild(minRow);
+      var minInp = el("<input type='number' id='g-min' min='1' max='30' placeholder='Yoki daqiqani yozing (masalan: 5)'>");
+      minInp.value = G.minutes;
+      minInp.addEventListener("input", function () { G.minutes = parseInt(minInp.value, 10) || 5; });
+      p.appendChild(minInp);
+    } else if (G.gameType === "cards") {
+      p.appendChild(el("<label class='muted' for='g-cards'>4. Har bir o'yinchiga nechta kartadan tushsin?</label>"));
+      var cInp = el("<input type='number' id='g-cards' min='1' max='20' placeholder='Masalan: 5'>");
+      cInp.value = G.cardsPerPlayer;
+      cInp.addEventListener("input", function () { G.cardsPerPlayer = parseInt(cInp.value, 10) || 5; });
+      p.appendChild(cInp);
+
+      p.appendChild(el("<div class='muted'>5. Kartalarda qaysi til yozilsin?</div>"));
+      p.appendChild(chips([
+        ["en", "Inglizcha"],
+        ["uz", "O'zbekcha"],
+        ["random", "Random (Ikkalasi ham)"]
+      ], G.cardLang, function (cl) { G.cardLang = cl; render(); }));
+    } else if (G.gameType === "buckshot" || G.gameType === "subway") {
+      p.appendChild(el("<div class='muted'>4. Boshlang'ich jonlar soni</div>"));
+      p.appendChild(chips([
+        [2, "2 jon"],
+        [3, "3 jon"],
+        [4, "4 jon"]
+      ], G.startLives, function (lv) { G.startLives = lv; render(); }));
+    }
+
+    if (G.connMode === "local") {
+      p.appendChild(el("<div class='muted'>O'yinchilar ro'yxati (1 kishi ham o'ynay oladi)</div>"));
+      G.localNames.forEach(function (nm, idx) {
+        var r = el("<div class='row' style='flex-wrap:nowrap'></div>");
+        var inp = el("<input type='text' placeholder=\"" + (idx + 1) + "-o'yinchi ismi\">");
+        inp.value = nm;
+        inp.addEventListener("input", function () { G.localNames[idx] = inp.value; });
+        r.appendChild(inp);
+        if (G.localNames.length > 1) {
+          var rm = el("<button type='button' class='small-btn'>X</button>");
+          rm.addEventListener("click", function () { G.localNames.splice(idx, 1); render(); });
+          r.appendChild(rm);
+        }
+        p.appendChild(r);
+      });
+      var addP = el("<button type='button' class='small-btn'>+ Yana o'yinchi qo'shish</button>");
+      addP.addEventListener("click", function () { G.localNames.push((G.localNames.length + 1) + "-o'yinchi"); render(); });
+      p.appendChild(addP);
+
+      var stBtn = el("<button type='button' class='btn primary'>O'yinni boshlash</button>");
+      stBtn.addEventListener("click", startMultiGame);
+      p.appendChild(stBtn);
+    } else {
+      p.appendChild(el("<label class='muted' for='g-myname'>Ismingiz</label>"));
+      var nameInp = el("<input type='text' id='g-myname' placeholder='Ismingizni yozing'>");
+      nameInp.value = G.myName;
+      nameInp.addEventListener("input", function () { G.myName = nameInp.value; });
+      p.appendChild(nameInp);
+
+      var hostBtn = el("<button type='button' class='btn primary'>Yangi xona ochish</button>");
+      hostBtn.addEventListener("click", openOnlineRoom);
+      p.appendChild(hostBtn);
+
+      p.appendChild(el("<div class='muted' style='margin-top:6px'>Yoki mavjud xonaga qo'shilish:</div>"));
+      var jRow = el("<div class='row' style='flex-wrap:nowrap'></div>");
+      var jInp = el("<input type='text' maxlength='4' placeholder='4 xonali xona kodi'>");
+      jInp.value = G.joinCode;
+      jInp.addEventListener("input", function () { G.joinCode = jInp.value; });
+      var jBtn = el("<button type='button' class='btn'>Xonaga kirish</button>");
+      jBtn.addEventListener("click", joinOnlineRoom);
+      jRow.appendChild(jInp); jRow.appendChild(jBtn);
+      p.appendChild(jRow);
+    }
+    v.appendChild(p);
+    return;
+  }
+
+  if (G.screen === "waiting") {
+    var wp = el("<div class='panel'></div>");
+    wp.appendChild(el("<div class='muted'>Xona kodi (do'stlaringizga bering):</div>"));
+    wp.appendChild(el("<div class='room-badge'>" + G.roomCode + "</div>"));
+    var st = el("<div class='muted'></div>"); st.textContent = G.connStatus;
+    wp.appendChild(st);
+
+    var secText = G.secId === "all" ? "Hammasi" : secName(G.secId);
+    var info = G.gameType === "race"
+      ? ("Vaqt poygasi · " + secText + " · " + G.minutes + " daqiqa")
+      : G.gameType === "cards"
+      ? ("Karta hujumi · " + secText + " · " + G.cardsPerPlayer + " tadan karta")
+      : G.gameType === "buckshot"
+      ? ("Buckshot Roulette · " + secText + " · " + G.startLives + " jon")
+      : G.gameType === "mafia"
+      ? ("Mafia · " + secText + " · Kamida 3 o'yinchi")
+      : ("Subway Surfers · " + secText + " · " + G.startLives + " jon");
+    wp.appendChild(el("<div class='pill'>" + info + "</div>"));
+
+    wp.appendChild(el("<div><strong>Xonadagi o'yinchilar (" + G.players.length + "):</strong></div>"));
+    var plist = el("<div class='list'></div>");
+    G.players.forEach(function (pl, i) {
+      var row = el("<div class='item'><span class='dot good'></span><div class='txt'><div class='en'></div></div></div>");
+      row.querySelector(".en").textContent = (i + 1) + ". " + pl.name + (pl.id === G.myId ? " (Siz)" : "");
+      plist.appendChild(row);
+    });
+    wp.appendChild(plist);
+
+    if (G.role === "host") {
+      var goG = el("<button type='button' class='btn primary'>O'yinni boshlash</button>");
+      goG.addEventListener("click", startMultiGame);
+      wp.appendChild(goG);
+    }
+    var leave = el("<button type='button' class='btn'>Chiqish</button>");
+    leave.addEventListener("click", function () { cleanupPeer(); G.screen = "lobby"; render(); });
+    wp.appendChild(leave);
+    v.appendChild(wp);
+    return;
+  }
+
+  if (G.screen === "playing" && G.gameType === "race") {
+    if (G.connMode === "local" && !G.localPassReady) {
+      var curP = G.players[G.turnIdx];
+      var passP = el("<div class='panel' style='text-align:center'></div>");
+      passP.appendChild(el("<div class='muted'>Navbatdagi o'yinchi (" + (G.turnIdx + 1) + " / " + G.players.length + ")</div>"));
+      passP.appendChild(el("<div class='q'>" + curP.name + "</div>"));
+      passP.appendChild(el("<p class='muted'>Qurilmani <strong>" + curP.name + "</strong> ga bering. Tayyor bo'lganda boshlang (" + G.minutes + " daqiqa).</p>"));
+      var rdy = el("<button type='button' class='btn primary'>Tayyorman, boshlash!</button>");
+      rdy.addEventListener("click", function () {
+        G.localPassReady = true;
+        G.endTime = Date.now() + G.minutes * 60000;
+        nextRaceQuestion();
+        startRaceTimer();
+        render();
+      });
+      passP.appendChild(rdy);
+      v.appendChild(passP);
+      return;
+    }
+
+    var activeId = G.connMode === "local" ? G.players[G.turnIdx].id : G.myId;
+    var me = G.players.filter(function (p) { return p.id === activeId; })[0] || G.players[0];
+    var topBar = el("<div class='row' style='justify-content:space-between'></div>");
+    topBar.appendChild(el("<span class='p-tag active'>" + me.name + "</span>"));
+    var leftSec = Math.max(0, Math.ceil((G.endTime - Date.now()) / 1000));
+    var mm = Math.floor(leftSec / 60), ss = leftSec % 60;
+    topBar.appendChild(el("<span class='timer-box' id='race-timer'>" + mm + ":" + (ss < 10 ? "0" : "") + ss + "</span>"));
+    v.appendChild(topBar);
+
+    var liveStats = el("<div class='row'></div>");
+    G.players.forEach(function (pl) {
+      var acc = pl.answered ? Math.round((pl.score / pl.answered) * 100) : 0;
+      liveStats.appendChild(el("<span class='pill'>" + pl.name + ": " + pl.score + " to'g'ri / " + pl.wrong + " xato (" + acc + "%)</span>"));
+    });
+    v.appendChild(liveStats);
+
+    if (!G.raceCur) nextRaceQuestion();
+    var qPanel = el("<div class='panel'></div>");
+    var isEn = G.raceCur.dir === "en2uz";
+    qPanel.appendChild(el("<div class='muted'>" + (isEn ? "Inglizcha → O'zbekcha" : "O'zbekcha → Inglizcha") + "</div>"));
+    var qHead = el("<div class='row' style='justify-content:space-between;flex-wrap:nowrap'><div class='q'></div></div>");
+    qHead.querySelector(".q").textContent = isEn ? G.raceCur.w.en : G.raceCur.w.uz;
+    if (isEn) {
+      var sp = el("<button type='button' class='speak' aria-label='Talaffuz'>" + ICON + "</button>");
+      sp.addEventListener("click", function () { speak(G.raceCur.w.en); });
+      qHead.appendChild(sp);
+    }
+    qPanel.appendChild(qHead);
+
+    var optBox = el("<div class='opts'></div>");
+    G.raceOptions.forEach(function (o) {
+      var b = el("<button type='button' class='opt'></button>");
+      b.textContent = isEn ? o.uz : o.en;
+      b.addEventListener("click", function () { submitRaceAnswer(o); });
+      optBox.appendChild(b);
+    });
+    qPanel.appendChild(optBox);
+    if (G.raceFeedback) {
+      var fb = el("<div class='muted'></div>"); fb.textContent = G.raceFeedback;
+      qPanel.appendChild(fb);
+    }
+    v.appendChild(qPanel);
+
+    var stopBtn = el("<button type='button' class='small-btn'>O'yinni yakunlash</button>");
+    stopBtn.addEventListener("click", function () {
+      if (G.timerInt) { clearInterval(G.timerInt); G.timerInt = null; }
+      G.screen = "finished";
+      if (G.connMode === "online" && G.role === "host") broadcastState();
+      render();
+    });
+    v.appendChild(stopBtn);
+    return;
+  }
+
+  if (G.screen === "playing" && G.gameType === "cards") {
+    var activeTurnId = G.pendingAttack ? G.pendingAttack.toId : G.turnOrder[G.turnIdx];
+    var viewerId = G.connMode === "local" ? activeTurnId : G.myId;
+    var viewer = G.players.filter(function (p) { return p.id === viewerId; })[0] || G.players[0];
+
+    if (G.connMode === "local" && G.players.length > 1 && !G.localPassReady) {
+      var passC = el("<div class='panel' style='text-align:center'></div>");
+      passC.appendChild(el("<div class='muted'>" + (G.pendingAttack ? "Himoyalanish navbati!" : "Karta tashlash navbati!") + "</div>"));
+      passC.appendChild(el("<div class='q'>" + viewer.name + "</div>"));
+      if (G.lastEventMsg) {
+        var lm = el("<p class='muted' style='margin:0'></p>"); lm.textContent = G.lastEventMsg;
+        passC.appendChild(lm);
+      }
+      passC.appendChild(el("<p class='muted'>Qurilmani <strong>" + viewer.name + "</strong> ga uzating (boshqalar kartalarni ko'rmasligi uchun).</p>"));
+      var showB = el("<button type='button' class='btn primary'>Men " + viewer.name + "man, ochish</button>");
+      showB.addEventListener("click", function () { G.localPassReady = true; render(); });
+      passC.appendChild(showB);
+      v.appendChild(passC);
+      return;
+    }
+
+    var sb = el("<div class='row'></div>");
+    G.players.forEach(function (pl) {
+      var isAct = pl.id === activeTurnId;
+      sb.appendChild(el("<span class='p-tag" + (isAct ? " active" : "") + "'>" + pl.name + " (" + pl.hand.length + " karta · " + pl.penalty + " xato)</span>"));
+    });
+    v.appendChild(sb);
+
+    if (G.lastEventMsg) {
+      var ev = el("<div class='pill' style='border-radius:12px;padding:8px 12px'></div>");
+      ev.textContent = G.lastEventMsg;
+      v.appendChild(ev);
+    }
+
+    if (G.pendingAttack) {
+      var atk = G.pendingAttack;
+      var atkPanel = el("<div class='panel'></div>");
+      if (atk.toId === viewerId) {
+        atkPanel.appendChild(el("<div><strong>Kartani tarjima qiling!</strong> <span class='muted'>(" + atk.fromName + " yubordi)</span></div>"));
+        var cBox = el("<div class='gcard selected' style='cursor:default'><span class='glang'>" + (atk.card.showLang === "en" ? "Inglizcha so'z — O'zbekchasini yozing" : "O'zbekcha ma'no — Inglizchasini yozing") + "</span><div class='gword' style='font-size:1.5rem'></div></div>");
+        cBox.querySelector(".gword").textContent = atk.card.showLang === "en" ? atk.card.en : atk.card.uz;
+        atkPanel.appendChild(cBox);
+
+        var ansInp = el("<input type='text' placeholder='Tarjimasini yozing...' autocomplete='off'>");
+        ansInp.value = G.answerDraft;
+        ansInp.addEventListener("input", function () { G.answerDraft = ansInp.value; });
+        atkPanel.appendChild(ansInp);
+
+        var sendAns = el("<button type='button' class='btn primary'>Tarjimani jo'natish</button>");
+        sendAns.addEventListener("click", function () {
+          if (!G.answerDraft.trim()) { toast("Tarjimasini yozing!"); ansInp.focus(); return; }
+          if (G.connMode === "local" || G.role === "host") {
+            processCardDefend(viewerId, G.answerDraft);
+          } else if (G.hostConn && G.hostConn.open) {
+            G.hostConn.send({ type: "card_defend", defenderId: viewerId, answer: G.answerDraft });
+          }
+        });
+        atkPanel.appendChild(sendAns);
+      } else {
+        atkPanel.appendChild(el("<div class='q' style='font-size:1.3rem'>" + atk.fromName + " → " + atk.toName + "</div>"));
+        atkPanel.appendChild(el("<p class='muted' style='margin:0'>" + atk.toName + " hozir «" + (atk.card.showLang === "en" ? atk.card.en : atk.card.uz) + "» so'zining tarjimasini yozmoqda...</p>"));
+      }
+      v.appendChild(atkPanel);
+      return;
+    }
+
+    var senderPlayer = G.players.filter(function (p) { return p.id === activeTurnId; })[0];
+    var mainP = el("<div class='panel'></div>");
+    if (activeTurnId === viewerId) {
+      mainP.appendChild(el("<div><strong>Sizning navbatingiz!</strong> <span class='muted'>Kartani tanlang va kimga jo'natishni bosing:</span></div>"));
+      var grid = el("<div class='hand-grid'></div>");
+      viewer.hand.forEach(function (c, cIdx) {
+        var gc = el("<div class='gcard" + (G.selectedCardIdx === cIdx ? " selected" : "") + "' role='button' tabindex='0'></div>");
+        gc.innerHTML = "<span class='glang'>" + (c.showLang === "en" ? "Inglizcha" : "O'zbekcha") + "</span><div class='gword'></div>";
+        gc.querySelector(".gword").textContent = c.showLang === "en" ? c.en : c.uz;
+        gc.addEventListener("click", function () {
+          G.selectedCardIdx = (G.selectedCardIdx === cIdx) ? -1 : cIdx;
+          render();
+        });
+        grid.appendChild(gc);
+      });
+      mainP.appendChild(grid);
+
+      if (G.selectedCardIdx > -1 && viewer.hand[G.selectedCardIdx]) {
+        mainP.appendChild(el("<div class='muted'><strong>Kimga jo'natasiz?</strong></div>"));
+        var targetsRow = el("<div class='row'></div>");
+        var candidates = G.players.length > 1
+          ? G.players.filter(function (p) { return p.id !== viewerId; })
+          : G.players;
+        candidates.forEach(function (tp) {
+          var tb = el("<button type='button' class='btn primary grow'>Jo'natish → " + tp.name + "</button>");
+          tb.addEventListener("click", function () {
+            if (G.connMode === "local" || G.role === "host") {
+              processCardSend(viewerId, G.selectedCardIdx, tp.id);
+            } else if (G.hostConn && G.hostConn.open) {
+              G.hostConn.send({ type: "card_send", fromId: viewerId, cardIdx: G.selectedCardIdx, toId: tp.id });
+            }
+          });
+          targetsRow.appendChild(tb);
+        });
+        mainP.appendChild(targetsRow);
+      }
+    } else {
+      mainP.appendChild(el("<div class='q' style='font-size:1.3rem'>Navbat: " + (senderPlayer ? senderPlayer.name : "") + "</div>"));
+      mainP.appendChild(el("<p class='muted' style='margin:0'>U hozir karta tanlab, biror o'yinchiga jo'natmoqda...</p>"));
+      if (viewer.hand.length) {
+        mainP.appendChild(el("<div class='muted'>Sizning qo'lingizdagi kartalar (" + viewer.hand.length + " ta):</div>"));
+        var myGrid = el("<div class='hand-grid'></div>");
+        viewer.hand.forEach(function (c) {
+          var gc = el("<div class='gcard' style='cursor:default'></div>");
+          gc.innerHTML = "<span class='glang'>" + (c.showLang === "en" ? "Inglizcha" : "O'zbekcha") + "</span><div class='gword'></div>";
+          gc.querySelector(".gword").textContent = c.showLang === "en" ? c.en : c.uz;
+          myGrid.appendChild(gc);
+        });
+        mainP.appendChild(myGrid);
+      }
+    }
+    v.appendChild(mainP);
+    return;
+  }
+
+  if (G.screen === "playing" && G.gameType === "buckshot") {
+    var bsShooterId = G.turnOrder[G.turnIdx];
+    var bsViewerId = G.connMode === "local" ? bsShooterId : G.myId;
+    var bsShooter = G.players.filter(function (p) { return p.id === bsShooterId; })[0] || G.players[0];
+    var bsViewer = G.players.filter(function (p) { return p.id === bsViewerId; })[0] || bsShooter;
+
+    if (G.connMode === "local" && G.players.length > 1 && !G.localPassReady) {
+      var passB = el("<div class='panel' style='text-align:center'></div>");
+      passB.appendChild(el("<div class='muted'>" + G.bsRound + "-raund · Navbat</div>"));
+      passB.appendChild(el("<div class='q'>" + bsShooter.name + "</div>"));
+      if (G.lastEventMsg) {
+        var bEv = el("<p class='muted' style='margin:0'></p>"); bEv.textContent = G.lastEventMsg;
+        passB.appendChild(bEv);
+      }
+      passB.appendChild(el("<p class='muted'>Qurilmani <strong>" + bsShooter.name + "</strong> ga bering.</p>"));
+      var goB = el("<button type='button' class='btn primary'>Men " + bsShooter.name + "man, davom etish</button>");
+      goB.addEventListener("click", function () { G.localPassReady = true; render(); });
+      passB.appendChild(goB);
+      v.appendChild(passB);
+      return;
+    }
+
+    var hpRow = el("<div class='row'></div>");
+    G.players.forEach(function (pl) {
+      var hearts = "";
+      for (var h = 0; h < pl.maxHp; h++) hearts += (h < pl.hp ? "❤️" : "🖤");
+      var isTurn = pl.id === bsShooterId;
+      hpRow.appendChild(el("<span class='p-tag" + (isTurn ? " active" : "") + "'>" + pl.name + " " + hearts + "</span>"));
+    });
+    v.appendChild(hpRow);
+
+    if (G.lastEventMsg) {
+      var evB = el("<div class='pill' style='border-radius:12px;padding:8px 12px'></div>");
+      evB.textContent = G.lastEventMsg;
+      v.appendChild(evB);
+    }
+
+    var bsPanel = el("<div class='panel'></div>");
+    bsPanel.appendChild(el("<div class='muted'>" + G.bsRound + "-raund · Miltiqda " + G.bsChamber.length + " ta so'z-patron qoldi (Jami raundda: " + G.bsTrueCount + " to'g'ri, " + G.bsFalseCount + " xato)</div>"));
+
+    var curShell = G.bsChamber[0];
+    if (curShell) {
+      var shBox = el("<div class='shell-box'></div>");
+      shBox.appendChild(el("<span class='muted'>JORIY SO'Z-PATRON" + (G.bsDoubleActive ? " · 🔥 2X ZARAR!" : "") + "</span>"));
+      shBox.appendChild(el("<div class='shell-pair'>" + curShell.en + " — " + curShell.shownUz + "</div>"));
+      shBox.appendChild(el("<span class='muted'>Xato so'zda o'zingizga otsangiz zarar qilmaydi; to'g'ri so'zda raqibga otsangiz jonini oladi!</span>"));
+      if (G.bsPeekedTruth && bsShooterId === bsViewerId) {
+        shBox.appendChild(el("<div class='pill good'>Lupa ko'rsatdi: " + G.bsPeekedTruth + "</div>"));
+      }
+      bsPanel.appendChild(shBox);
+    }
+
+    if (bsShooterId === bsViewerId) {
+      if (bsShooter.items) {
+        var itRow = el("<div class='row'></div>");
+        var itemDefs = [
+          ["lens", "🔍 Lupa (" + bsShooter.items.lens + ")"],
+          ["doubleDmg", "⚡ 2x Zarar (" + bsShooter.items.doubleDmg + ")"],
+          ["skip", "⛓️ Kishan (" + bsShooter.items.skip + ")"],
+          ["heal", "💚 Jon +1 (" + bsShooter.items.heal + ")"]
+        ];
+        itemDefs.forEach(function (idDef) {
+          var ib = el("<button type='button' class='small-btn'>" + idDef[1] + "</button>");
+          ib.disabled = (bsShooter.items[idDef[0]] <= 0) || (idDef[0] === "doubleDmg" && G.bsDoubleActive) || (idDef[0] === "heal" && bsShooter.hp >= bsShooter.maxHp);
+          ib.addEventListener("click", function () {
+            if (G.connMode === "local" || G.role === "host") {
+              processBuckshotItem(bsShooter.id, idDef[0]);
+            } else if (G.hostConn && G.hostConn.open) {
+              G.hostConn.send({ type: "bs_item", playerId: bsShooter.id, itemKey: idDef[0] });
+            }
+          });
+          itRow.appendChild(ib);
+        });
+        bsPanel.appendChild(itRow);
+      }
+
+      var rivals = G.players.filter(function (p) { return p.hp > 0 && p.id !== bsShooter.id; });
+      if (rivals.length > 1) {
+        bsPanel.appendChild(el("<div class='muted'>Kimga otmoqchisiz?</div>"));
+        bsPanel.appendChild(chips(rivals.map(function (r) { return [r.id, r.name]; }), G.bsTargetId, function (tid) {
+          G.bsTargetId = tid;
+          render();
+        }));
+      }
+
+      var chosenRival = rivals.filter(function (r) { return r.id === G.bsTargetId; })[0] || rivals[0];
+      var actRow = el("<div class='row'></div>");
+      var selfBtn = el("<button type='button' class='btn grow'>O'zimga otish</button>");
+      selfBtn.addEventListener("click", function () {
+        if (G.connMode === "local" || G.role === "host") {
+          processBuckshotShoot(bsShooter.id, bsShooter.id);
+        } else if (G.hostConn && G.hostConn.open) {
+          G.hostConn.send({ type: "bs_shoot", shooterId: bsShooter.id, targetId: bsShooter.id });
+        }
+      });
+
+      var oppBtn = el("<button type='button' class='btn bad grow'>Boshqaga otish (" + (chosenRival ? chosenRival.name : "Raqib") + ")</button>");
+      oppBtn.disabled = !chosenRival;
+      oppBtn.addEventListener("click", function () {
+        if (!chosenRival) return;
+        if (G.connMode === "local" || G.role === "host") {
+          processBuckshotShoot(bsShooter.id, chosenRival.id);
+        } else if (G.hostConn && G.hostConn.open) {
+          G.hostConn.send({ type: "bs_shoot", shooterId: bsShooter.id, targetId: chosenRival.id });
+        }
+      });
+
+      actRow.appendChild(selfBtn); actRow.appendChild(oppBtn);
+      bsPanel.appendChild(actRow);
+    } else {
+      bsPanel.appendChild(el("<p class='muted' style='margin:0'>Hozir <strong>" + bsShooter.name + "</strong> qaror qabul qilmoqda...</p>"));
+    }
+
+    v.appendChild(bsPanel);
+    return;
+  }
+
+  if (G.screen === "playing" && G.gameType === "mafia") {
+    var mPanel = el("<div class='panel'></div>");
+    mPanel.appendChild(el("<div class='muted'>Mafia · " + G.mafiaRound + "-raund</div>"));
+
+    if (G.mafiaPhase === "discuss") {
+      var speakerId = G.turnOrder[G.mafiaClues.length % G.turnOrder.length];
+      var mViewerId = G.connMode === "local" ? speakerId : G.myId;
+      var mViewer = G.players.filter(function (p) { return p.id === mViewerId; })[0] || G.players[0];
+
+      if (G.connMode === "local" && !G.localPassReady) {
+        mPanel.appendChild(el("<div class='q' style='text-align:center'>" + mViewer.name + "</div>"));
+        mPanel.appendChild(el("<p class='muted' style='text-align:center'>Rolingiz va maxfiy so'zni ko'rish uchun qurilmani <strong>" + mViewer.name + "</strong> ga bering.</p>"));
+        var mShow = el("<button type='button' class='btn primary'>Men " + mViewer.name + "man, rolimni ko'rish</button>");
+        mShow.addEventListener("click", function () { G.localPassReady = true; render(); });
+        mPanel.appendChild(mShow);
+        v.appendChild(mPanel);
+        return;
+      }
+
+      var roleBadge = el("<div class='shell-box'></div>");
+      if (mViewer.role === "mafia") {
+        roleBadge.appendChild(el("<span class='pill bad'>SIZ MAFIYASIZ!</span>"));
+        roleBadge.appendChild(el("<div class='gword'>Haqiqiy so'z sizga yashirin — boshqalarga sezdirmay ishora yozing!</div>"));
+      } else if (mViewer.role === "detective") {
+        roleBadge.appendChild(el("<span class='pill good'>SIZ DETEKTIVSIZ!</span>"));
+        roleBadge.appendChild(el("<div class='shell-pair'>" + G.mafiaWord.en + "</div>"));
+        roleBadge.appendChild(el("<span class='muted'>Tarjimasi: " + G.mafiaWord.uz + "</span>"));
+      } else {
+        roleBadge.appendChild(el("<span class='pill'>TINCH FUQARO</span>"));
+        roleBadge.appendChild(el("<div class='shell-pair'>" + G.mafiaWord.en + "</div>"));
+        roleBadge.appendChild(el("<span class='muted'>Tarjimasi: " + G.mafiaWord.uz + "</span>"));
+      }
+      mPanel.appendChild(roleBadge);
+
+      if (G.mafiaClues.length) {
+        var cList = el("<div class='list'></div>");
+        G.mafiaClues.forEach(function (cl) {
+          var item = el("<div class='item'><div class='txt'><div class='en'></div><div class='uz'></div></div></div>");
+          item.querySelector(".en").textContent = cl.playerName;
+          item.querySelector(".uz").textContent = "Ishora: " + cl.clue;
+          cList.appendChild(item);
+        });
+        mPanel.appendChild(cList);
+      }
+
+      var alreadySpoke = G.mafiaClues.some(function (c) { return c.playerId === mViewerId; });
+      if (!alreadySpoke) {
+        var cInp = el("<input type='text' placeholder=\"So'zga mos ishora, sinonim yoki gap yozing...\" autocomplete='off'>");
+        cInp.value = G.mafiaClueDraft;
+        cInp.addEventListener("input", function () { G.mafiaClueDraft = cInp.value; });
+        mPanel.appendChild(cInp);
+
+        var cSub = el("<button type='button' class='btn primary'>Ishorani yuborish (" + G.mafiaClues.length + "/" + G.players.length + ")</button>");
+        cSub.addEventListener("click", function () {
+          if (!cleanName(G.mafiaClueDraft)) { toast("Iltimos, ishora yozing"); return; }
+          if (G.connMode === "local" || G.role === "host") {
+            processMafiaClue(mViewerId, G.mafiaClueDraft);
+          } else if (G.hostConn && G.hostConn.open) {
+            G.hostConn.send({ type: "mafia_clue", playerId: mViewerId, clue: G.mafiaClueDraft });
+          }
+        });
+        mPanel.appendChild(cSub);
+      } else {
+        mPanel.appendChild(el("<p class='muted' style='margin:0'>Siz ishora yozdingiz. Boshqalar kutilmoqda (" + G.mafiaClues.length + "/" + G.players.length + ").</p>"));
+      }
+      v.appendChild(mPanel);
+      return;
+    }
+
+    if (G.mafiaPhase === "vote") {
+      var votersLeft = G.players.filter(function (p) { return !G.mafiaVotes[p.id]; });
+      var curVoter = G.connMode === "local" ? votersLeft[0] : G.players.filter(function (p) { return p.id === G.myId; })[0];
+
+      if (G.connMode === "local" && curVoter && !G.localPassReady) {
+        mPanel.appendChild(el("<div class='muted'>Ovoz berish navbati</div>"));
+        mPanel.appendChild(el("<div class='q'>" + curVoter.name + "</div>"));
+        var vGo = el("<button type='button' class='btn primary'>Men " + curVoter.name + "man, ovoz berish</button>");
+        vGo.addEventListener("click", function () { G.localPassReady = true; render(); });
+        mPanel.appendChild(vGo);
+        v.appendChild(mPanel);
+        return;
+      }
+
+      mPanel.appendChild(el("<div><strong>Kim Mafiya deb o'ylaysiz?</strong> <span class='muted'>(" + Object.keys(G.mafiaVotes).length + "/" + G.players.length + " ovoz berdi)</span></div>"));
+      if (G.mafiaClues.length) {
+        var clBox = el("<div class='list'></div>");
+        G.mafiaClues.forEach(function (cl) {
+          var row = el("<div class='item'><div class='txt'><div class='en'></div><div class='uz'></div></div></div>");
+          row.querySelector(".en").textContent = cl.playerName;
+          row.querySelector(".uz").textContent = cl.clue;
+          clBox.appendChild(row);
+        });
+        mPanel.appendChild(clBox);
+      }
+
+      if (curVoter && !G.mafiaVotes[curVoter.id]) {
+        G.players.filter(function (p) { return p.id !== curVoter.id; }).forEach(function (cand) {
+          var vb = el("<button type='button' class='opt'>Ovoz berish → " + cand.name + "</button>");
+          vb.addEventListener("click", function () {
+            if (G.connMode === "local" || G.role === "host") {
+              processMafiaVote(curVoter.id, cand.id);
+            } else if (G.hostConn && G.hostConn.open) {
+              G.hostConn.send({ type: "mafia_vote", voterId: curVoter.id, targetId: cand.id });
+            }
+          });
+          mPanel.appendChild(vb);
+        });
+      } else {
+        mPanel.appendChild(el("<p class='muted' style='margin:0'>Ovozingiz qabul qilindi. Boshqalar ovoz bermoqda...</p>"));
+      }
+      v.appendChild(mPanel);
+      return;
+    }
+
+    if (G.mafiaPhase === "reveal") {
+      mPanel.appendChild(el("<div class='q' style='font-size:1.4rem'>" + G.mafiaWinner + "</div>"));
+      G.players.forEach(function (pl) {
+        var rTxt = pl.role === "mafia" ? "🕵️ Mafiya" : (pl.role === "detective" ? "🔎 Detektiv" : "👤 Fuqaro");
+        mPanel.appendChild(el("<div class='rank-row'><span><strong>" + pl.name + "</strong> · " + rTxt + "</span><span>" + pl.score + " ball</span></div>"));
+      });
+      var nxMRow = el("<div class='row'></div>");
+      var nxMBtn = el("<button type='button' class='btn primary grow'>Keyingi raund</button>");
+      nxMBtn.addEventListener("click", function () {
+        setupMafiaRound(wordsBySection(G.secId), G.mafiaRound + 1);
+        broadcastState();
+        render();
+      });
+      var finMBtn = el("<button type='button' class='btn grow'>O'yinni yakunlash</button>");
+      finMBtn.addEventListener("click", function () {
+        G.screen = "finished";
+        broadcastState();
+        render();
+      });
+      nxMRow.appendChild(nxMBtn); nxMRow.appendChild(finMBtn);
+      mPanel.appendChild(nxMRow);
+      v.appendChild(mPanel);
+      return;
+    }
+  }
+
+  if (G.screen === "playing" && G.gameType === "subway") {
+    var subCurPlayer = G.connMode === "local" ? G.players[G.turnIdx] : (G.players.filter(function (p) { return p.id === G.myId; })[0] || G.players[0]);
+
+    if (G.connMode === "local" && G.players.length > 1 && !G.localPassReady) {
+      var passS = el("<div class='panel' style='text-align:center'></div>");
+      passS.appendChild(el("<div class='muted'>" + G.subRound + "-bosqich · Subway Surfers</div>"));
+      passS.appendChild(el("<div class='q'>" + subCurPlayer.name + "</div>"));
+      if (G.subFeedback) {
+        var sf = el("<p class='muted' style='margin:0'></p>"); sf.textContent = G.subFeedback;
+        passS.appendChild(sf);
+      }
+      var sGo = el("<button type='button' class='btn primary'>Men " + subCurPlayer.name + "man, yugurish!</button>");
+      sGo.addEventListener("click", function () { G.localPassReady = true; render(); });
+      passS.appendChild(sGo);
+      v.appendChild(passS);
+      return;
+    }
+
+    var sTop = el("<div class='row'></div>");
+    G.players.forEach(function (pl) {
+      var hStr = "";
+      for (var h = 0; h < pl.maxHp; h++) hStr += (h < pl.hp ? "❤️" : "🖤");
+      sTop.appendChild(el("<span class='p-tag" + (pl.id === subCurPlayer.id ? " active" : "") + "'>" + pl.name + ": " + pl.score + " ball " + hStr + "</span>"));
+    });
+    sTop.appendChild(el("<span class='pill good'>Rekord: " + S.subwayBest + "</span>"));
+    v.appendChild(sTop);
+
+    if (!G.subPrompt) buildSubwayPrompt(wordsBySection(G.secId));
+    var sPanel = el("<div class='panel'></div>");
+    sPanel.appendChild(el("<div class='muted'>" + subCurPlayer.name + " · Bosqich " + G.subRound + " / " + G.subMaxRounds + (subCurPlayer.combo > 1 ? " · 🔥 Kombo x" + subCurPlayer.combo : "") + "</div>"));
+    var wHead = el("<div class='row' style='justify-content:space-between;flex-wrap:nowrap'><div class='q'>" + G.subPrompt.word + "</div></div>");
+    var spS = el("<button type='button' class='speak' aria-label='Talaffuz'>" + ICON + "</button>");
+    spS.addEventListener("click", function () { speak(G.subPrompt.word); });
+    wHead.appendChild(spS);
+    sPanel.appendChild(wHead);
+
+    var stageWrap = el("<div class='subway-stage-wrap'><canvas class='subway-canvas'></canvas></div>");
+    var canvasEl = stageWrap.querySelector("canvas");
+    sPanel.appendChild(stageWrap);
+
+    var lanesEl = el("<div class='lanes-grid'></div>");
+    function pickLane(lIdx) {
+      if (!G.subPrompt || !G.subPrompt.lanes[lIdx]) return;
+      if (G.connMode === "local" || G.role === "host") {
+        processSubwayLane(subCurPlayer.id, lIdx);
+      } else if (G.hostConn && G.hostConn.open) {
+        G.hostConn.send({ type: "sub_lane", playerId: subCurPlayer.id, laneIdx: lIdx });
+      }
+    }
+
+    G.subPrompt.lanes.forEach(function (ln, lIdx) {
+      var lb = el("<button type='button' class='lane-btn'><span class='lname'></span><span class='lval'></span></button>");
+      lb.querySelector(".lname").textContent = ln.lane;
+      lb.querySelector(".lval").textContent = ln.text;
+      lb.addEventListener("click", function () { pickLane(lIdx); });
+      lanesEl.appendChild(lb);
+    });
+    sPanel.appendChild(lanesEl);
+
+    sPanel.appendChild(el("<div class='muted'>Boshqaruv: yo'lakni bosing, suring (swipe) yoki klaviaturada 1/2/3 yoxud ←/↓/→ tugmalarini bosing.</div>"));
+
+    if (G.subFeedback) {
+      var sFb = el("<div class='muted'></div>"); sFb.textContent = G.subFeedback;
+      sPanel.appendChild(sFb);
+    }
+    v.appendChild(sPanel);
+
+    startSubwayAnimLoop(canvasEl);
+
+    var touchStartX = null;
+    stageWrap.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    stageWrap.addEventListener("touchend", function (e) {
+      if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 28) {
+        var nextLane = dx < 0 ? Math.max(0, SUB_ANIM.runnerLane - 1) : Math.min(2, SUB_ANIM.runnerLane + 1);
+        SUB_ANIM.runnerLane = nextLane;
+        pickLane(nextLane);
+      }
+    }, { passive: true });
+    return;
+  }
+
+  if (G.screen === "finished") {
+    var fp = el("<div class='panel'><div class='score'>O'yin tugadi!</div></div>");
+    if (G.gameType === "subway") {
+      fp.appendChild(el("<div class='pill good'>Eng yuqori rekord: " + S.subwayBest + " ball</div>"));
+    }
+    var sorted = G.players.slice().sort(function (a, b) {
+      if (G.gameType === "race") {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.wrong - b.wrong;
+      } else if (G.gameType === "cards") {
+        if (a.penalty !== b.penalty) return a.penalty - b.penalty;
+        return b.score - a.score;
+      } else if (G.gameType === "buckshot") {
+        if (b.hp !== a.hp) return b.hp - a.hp;
+        return b.score - a.score;
+      } else {
+        return b.score - a.score;
+      }
+    });
+
+    sorted.forEach(function (pl, idx) {
+      var row = el("<div class='rank-row" + (idx === 0 ? " winner" : "") + "'></div>");
+      var left = el("<div><strong>" + (idx + 1) + ". " + pl.name + (idx === 0 ? " 🏆" : "") + "</strong></div>");
+      var right = el("<div class='muted' style='text-align:right'></div>");
+      if (G.gameType === "race") {
+        var acc = pl.answered ? Math.round((pl.score / pl.answered) * 100) : 0;
+        right.textContent = pl.score + " to'g'ri · " + pl.wrong + " xato · " + acc + "%";
+      } else if (G.gameType === "cards") {
+        right.textContent = pl.score + " ta topdi · " + pl.penalty + " ta yutqazdi";
+      } else if (G.gameType === "buckshot") {
+        right.textContent = pl.hp + " jon qoldi · " + pl.score + " harakat";
+      } else {
+        right.textContent = pl.score + " ball";
+      }
+      row.appendChild(left); row.appendChild(right);
+      fp.appendChild(row);
+    });
+
+    var againRow = el("<div class='row'></div>");
+    var reBtn = el("<button type='button' class='btn primary grow'>Yana o'ynash</button>");
+    reBtn.addEventListener("click", function () {
+      if (G.connMode === "online") {
+        G.screen = "waiting";
+        if (G.role === "host") broadcastState();
+        render();
+      } else if (G.players.length === 1) {
+        startMultiGame();
+      } else {
+        G.screen = "lobby";
+        render();
+      }
+    });
+    var exitBtn = el("<button type='button' class='btn grow'>Asosiy menyu</button>");
+    exitBtn.addEventListener("click", function () {
+      cleanupPeer();
+      G.screen = "lobby";
+      render();
+    });
+    againRow.appendChild(reBtn); againRow.appendChild(exitBtn);
+    fp.appendChild(againRow);
+    v.appendChild(fp);
+  }
+}
+
+document.addEventListener("keydown", function (e) {
+  if (tab !== "games" || G.screen !== "playing" || G.gameType !== "subway") return;
+  if (G.connMode === "local" && G.players.length > 1 && !G.localPassReady) return;
+  var subCurPlayer = G.connMode === "local" ? G.players[G.turnIdx] : (G.players.filter(function (p) { return p.id === G.myId; })[0] || G.players[0]);
+  if (!subCurPlayer) return;
+  var lane = -1;
+  if (e.key === "1" || e.key === "ArrowLeft" || e.key.toLowerCase() === "a") lane = 0;
+  else if (e.key === "2" || e.key === "ArrowDown" || e.key.toLowerCase() === "s") lane = 1;
+  else if (e.key === "3" || e.key === "ArrowRight" || e.key.toLowerCase() === "d") lane = 2;
+  if (lane > -1) {
+    e.preventDefault();
+    SUB_ANIM.runnerLane = lane;
+    if (G.connMode === "local" || G.role === "host") {
+      processSubwayLane(subCurPlayer.id, lane);
+    } else if (G.hostConn && G.hostConn.open) {
+      G.hostConn.send({ type: "sub_lane", playerId: subCurPlayer.id, laneIdx: lane });
+    }
+  }
+});
+
+/* ---------- Add words and sections ---------- */
+function parseWords(text) {
+  var out = { ok: [], bad: [] };
+  text.split(/\r?\n/).forEach(function (raw) {
+    var line = raw.replace(/^\s*(?:\d+[.)]|[•*])\s+/, "").trim();
+    if (!line) return;
+    var m = line.match(/^(.+?)(?:\s*[—–]\s*|\s+-\s+|\t+|\s+=\s+)(.+)$/);
+    if (!m || !m[1].trim() || !m[2].trim()) { out.bad.push(raw.trim()); return; }
+    out.ok.push({ en: m[1].trim(), uz: m[2].trim() });
+  });
+  return out;
+}
+function cleanName(n) { return n.replace(/\s+/g, " ").trim(); }
+function nameTaken(n, exceptId) {
+  var k = n.toLowerCase(); if (k === "hammasi") return true;
+  return S.sections.some(function (s) { return s.id !== exceptId && s.name.toLowerCase() === k; });
+}
+function renderAdd(v) {
+  if (addSec !== "" && !secById(addSec)) addSec = S.sections.length ? S.sections[0].id : "";
+  var p = el("<div class='panel'><strong>Ko'plab so'z qo'shish</strong><p class='muted' style='margin:0'>Har bir so'zni yangi qatorga yozing: inglizcha so'z, tire (—) va tarjimasi. 50-60 ta so'zni bir yo'la joylashtirsangiz bo'ladi.</p></div>");
+  p.appendChild(el("<label class='muted' for='addsec'>Qaysi bo'limga qo'shilsin</label>"));
+  var sel = el("<select id='addsec'></select>");
+  S.sections.forEach(function (s) { sel.appendChild(opt(s.id, s.name)); });
+  sel.appendChild(opt("", "Bo'limsiz (faqat Hammasi)"));
+  sel.value = addSec;
+  sel.addEventListener("change", function () { addSec = sel.value; });
+  p.appendChild(sel);
+  var ta = el("<textarea id='bulk' rows='10'></textarea>");
+  ta.setAttribute("placeholder", "accustomed — ko'nikkan, odatlangan\nadapt — moslashmoq");
+  ta.value = addDraft;
+  ta.addEventListener("input", function () { addDraft = ta.value; });
+  var go = el("<button class='btn primary'>So'zlarni qo'shish</button>");
+  go.addEventListener("click", function () {
+    var r = parseWords(ta.value);
+    var have = {}; WORDS.forEach(function (w) { have[w.en.toLowerCase()] = w; });
+    var added = 0, dupWords = [], nowTs = Date.now();
+    r.ok.forEach(function (w, idx) {
+      var k = w.en.toLowerCase();
+      if (have[k]) { dupWords.push(w.en + " (" + secName(have[k].sec) + ")"); return; }
+      var nw = { en: w.en, uz: w.uz, sec: addSec, addedAt: nowTs + idx };
+      have[k] = nw; WORDS.push(nw); added++;
+    });
+    save(); stats(); renderSecBar();
+    if (added) resetStudy();
+    addDraft = r.bad.join("\n");
+    var where = addSec ? "«" + secName(addSec) + "» bo'limiga " : "bo'limsiz ";
+    var m = added + " ta so'z " + where + "qo'shildi";
+    if (dupWords.length) m += ". Bu so'zlar allaqachon qo'shilgan, qayta qo'shilmadi (" + dupWords.length + "): " + dupWords.join(", ");
+    if (r.bad.length) m += ". " + r.bad.length + " ta qator tushunilmadi va katakda qoldi. Inglizcha so'z bilan tarjima orasiga tire (—) qo'ying";
+    if (!r.ok.length && !r.bad.length) m = "Katak bo'sh. So'zlarni yozing yoki joylashtiring";
+    addMsg = m + "."; render();
+  });
+  var msg = el("<div class='muted' role='status'></div>"); msg.textContent = addMsg;
+  p.appendChild(ta); p.appendChild(go); p.appendChild(msg);
+  v.appendChild(p);
+
+  var m2 = el("<div class='panel' style='margin-top:16px'><strong>Bo'limlar</strong><p class='muted' style='margin:0'>Xohlagan nomli bo'lim oching. Bo'lim o'chirilsa, so'zlar o'chmaydi: ular faqat «Hammasi» da qoladi.</p></div>");
+  S.sections.forEach(function (s) {
+    var row = el("<div class='row' style='flex-wrap:nowrap'></div>");
+    var inp = el("<input type='text' maxlength='30' aria-label=\"Bo'lim nomi\">"); inp.value = s.name;
+    var sv = el("<button class='small-btn'>Saqlash</button>");
+    sv.addEventListener("click", function () {
+      var n = cleanName(inp.value);
+      if (!n) { secMsg = "Bo'lim nomini yozing."; render(); return; }
+      if (nameTaken(n, s.id)) { secMsg = "«" + n + "» nomi band. Boshqa nom tanlang."; render(); return; }
+      s.name = n; secMsg = "Nom saqlandi."; save(); renderSecBar(); render();
+    });
+    var dl = el("<button class='small-btn'>O'chirish</button>");
+    var armed = false, tm;
+    dl.addEventListener("click", function () {
+      if (!armed) { armed = true; dl.textContent = "Aniq? Yana bosing"; tm = setTimeout(function () { armed = false; dl.textContent = "O'chirish"; }, 3000); return; }
+      clearTimeout(tm);
+      WORDS.forEach(function (w) { if (w.sec === s.id) w.sec = ""; });
+      S.sections = S.sections.filter(function (x) { return x.id !== s.id; });
+      if (S.cur === s.id) S.cur = "all";
+      secMsg = "«" + s.name + "» bo'limi o'chirildi, so'zlari «Hammasi» da qoldi.";
+      save(); resetStudy(); stats(); renderSecBar(); render();
+    });
+    row.appendChild(inp); row.appendChild(sv); row.appendChild(dl); m2.appendChild(row);
+  });
+  var nrow = el("<div class='row' style='flex-wrap:nowrap'></div>");
+  var ni = el("<input type='text' id='newsec' maxlength='30' placeholder=\"Yangi bo'lim nomi\" aria-label=\"Yangi bo'lim nomi\">"); ni.value = newSecDraft;
+  ni.addEventListener("input", function () { newSecDraft = ni.value; });
+  var nb = el("<button class='btn primary'>Ochish</button>");
+  nb.addEventListener("click", function () {
+    var n = cleanName(ni.value);
+    if (!n) { secMsg = "Bo'lim nomini yozing."; render(); return; }
+    if (nameTaken(n, "")) { secMsg = "«" + n + "» nomi band. Boshqa nom tanlang."; render(); return; }
+    var id = "s" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+    S.sections.push({ id: id, name: n }); addSec = id; newSecDraft = "";
+    secMsg = "«" + n + "» bo'limi ochildi. Endi so'zlar shu bo'limga qo'shiladi.";
+    save(); renderSecBar(); render();
+  });
+  nrow.appendChild(ni); nrow.appendChild(nb); m2.appendChild(nrow);
+  var sm = el("<div class='muted' role='status'></div>"); sm.textContent = secMsg; m2.appendChild(sm);
+  v.appendChild(m2);
+}
+
+stats(); renderSecBar(); render();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
+</script>
+</body>
+</html>
