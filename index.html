@@ -776,7 +776,7 @@
       </div>
 
       <div class="title-footer">
-        <span>v1.2.4 · Fullscreen</span>
+        <span>v1.2.5 · Fullscreen</span>
         <span>Goal: 8.20B</span>
       </div>
     </div>
@@ -1335,6 +1335,7 @@
         pocketDist: 0.55,
         spinTime: 0,
         walkPhase: Math.random() * Math.PI * 2,
+        armPhase: Math.random() * Math.PI * 2,
         slotOffset: (Math.random() - 0.5) * 2,
         isSpecial,
         isGiant,
@@ -1454,7 +1455,6 @@
       targetCtx.textAlign = "center";
       targetCtx.fillText("METRO", (mTopL.x + mTopR.x) * 0.5, (mTopL.y + mTopR.y) * 0.5 - 6 * zoom);
 
-      // Metro zinasi bo'ylab chiqib kelayotgan qop-qora siluetli yo'lovchilar (qo'lsiz, oq ramkasiz)
       const count = isTitle ? 5 : 4;
       for (let i = 0; i < count; i++) {
         const prog = ((nowMs * 0.00035 + i / count) % 1);
@@ -1462,12 +1462,12 @@
         const py = metroY - 4 - prog * (bh + 14);
         const pz = (1 - prog) * 7;
         const pIso = toIso(px, py, pz, originX, originY, tiltY, zoom);
+        const swing = Math.sin(nowMs * 0.01 + i * 1.7) * 2.5;
 
         targetCtx.save();
         targetCtx.translate(pIso.x, pIso.y);
         targetCtx.scale(0.88 * zoom, 0.88 * zoom);
 
-        // Soya
         targetCtx.fillStyle = fg;
         targetCtx.globalAlpha = 0.2;
         targetCtx.beginPath();
@@ -1475,7 +1475,18 @@
         targetCtx.fill();
         targetCtx.globalAlpha = 1;
 
-        // Faqat qop-qora siluet
+        // Qo'llar (qop-qora)
+        targetCtx.strokeStyle = fg;
+        targetCtx.lineWidth = 1.6;
+        targetCtx.lineCap = "round";
+        targetCtx.beginPath();
+        targetCtx.moveTo(-3, -10.5);
+        targetCtx.lineTo(-5.2, -6.5 + swing * 0.5);
+        targetCtx.moveTo(3, -10.5);
+        targetCtx.lineTo(5.2, -6.5 - swing * 0.5);
+        targetCtx.stroke();
+
+        // Tana va bosh (qop-qora, oq ramkasiz)
         targetCtx.fillStyle = fg;
         targetCtx.beginPath();
         targetCtx.roundRect(-3.6, -12, 7.2, 6.8, 2.6);
@@ -1500,6 +1511,7 @@
       }
 
       const stride = Math.sin(p.walkPhase) * (p.state === "queue" ? 3.8 : 2.6);
+      const armSwing = Math.cos(p.walkPhase + (p.armPhase || 0)) * 3.4;
       const hop = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.4 : 0;
 
       // 1. Soya (ground shadow)
@@ -1515,9 +1527,9 @@
       const shoulderY = -12.5 - hop;
       const headY = -17.5 - hop;
 
-      // 2. Oyoqlar (faqat qop-qora siluet, oq ramkasiz)
+      // 2. Oyoqlar (qop-qora, oq ramkasiz)
       ctx.strokeStyle = fg;
-      ctx.lineWidth = 3.0;
+      ctx.lineWidth = 2.8;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(-1.4, hipY);
@@ -1526,13 +1538,22 @@
       ctx.lineTo(1.4 - stride, footY);
       ctx.stroke();
 
-      // 3. Tana (faqat qop-qora siluet, oq ramkasiz)
+      // 3. Qo'llar (qop-qora, oq ramkasiz)
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-3.8, shoulderY + 1.2);
+      ctx.lineTo(-5.6, shoulderY + 5.6 + armSwing * 0.65);
+      ctx.moveTo(3.8, shoulderY + 1.2);
+      ctx.lineTo(5.6, shoulderY + 5.6 - armSwing * 0.65);
+      ctx.stroke();
+
+      // 4. Tana (qop-qora, oq ramkasiz)
       ctx.fillStyle = fg;
       ctx.beginPath();
       ctx.roundRect(-4.2, shoulderY, 8.4, 7.6, 3.8);
       ctx.fill();
 
-      // 4. Bosh (faqat qop-qora siluet, oq ramkasiz)
+      // 5. Bosh (qop-qora, oq ramkasiz)
       ctx.beginPath();
       ctx.arc(0, headY, 4.4, 0, Math.PI * 2);
       ctx.fill();
@@ -1653,10 +1674,11 @@
       return pts;
     }
 
+    // Aylanma eshik to'liq QORA (fg) rangda, oq ramkasiz
     function drawMorphingBlades(targetCtx, originX, originY, radius, angle, bladeCount, curveAmt, fg, bg, tiltY = 0.58, zoom = 1) {
       targetCtx.save();
       targetCtx.fillStyle = fg;
-      targetCtx.globalAlpha = 0.14;
+      targetCtx.globalAlpha = 0.16;
       targetCtx.beginPath();
       targetCtx.ellipse(originX + 5 * zoom, originY + 5 * zoom, radius * zoom * 1.02, radius * zoom * tiltY * 1.02, 0, 0, Math.PI * 2);
       targetCtx.fill();
@@ -1677,7 +1699,8 @@
       bladeData.sort((a, b) => a.depthY - b.depthY);
 
       for (const bd of bladeData) {
-        targetCtx.fillStyle = bg;
+        // Parrak tanasi to'liq qora (fg)
+        targetCtx.fillStyle = fg;
         targetCtx.strokeStyle = fg;
         targetCtx.lineWidth = 2.0 * Math.max(0.7, zoom);
         targetCtx.beginPath();
@@ -1692,6 +1715,7 @@
         targetCtx.fill();
         targetCtx.stroke();
 
+        // Ustki qirra ham qora
         targetCtx.strokeStyle = fg;
         targetCtx.lineWidth = Math.max(2.6, (5.8 - bladeCount * 0.2) * Math.max(0.72, zoom));
         targetCtx.lineCap = "round";
@@ -1704,9 +1728,10 @@
         targetCtx.stroke();
       }
 
+      // Markaziy o'q (hub) ham to'liq qora
       const hubW = 12 * Math.max(0.72, zoom);
       targetCtx.strokeStyle = fg;
-      targetCtx.fillStyle = bg;
+      targetCtx.fillStyle = fg;
       targetCtx.lineWidth = 2.5 * Math.max(0.72, zoom);
       targetCtx.beginPath();
       targetCtx.moveTo(hubBottom.x - hubW, hubBottom.y);
@@ -1715,7 +1740,7 @@
       targetCtx.lineTo(hubTop.x + hubW, hubTop.y);
       targetCtx.stroke();
 
-      targetCtx.fillStyle = bg;
+      targetCtx.fillStyle = fg;
       targetCtx.strokeStyle = fg;
       targetCtx.lineWidth = 3.0 * Math.max(0.72, zoom);
       targetCtx.beginPath();
@@ -1825,8 +1850,9 @@
 
       drawMorphingBlades(tCtx, tcx, tcy, r, tAngle, 4, 0.72, fg, bg, tTilt, 1);
 
-      const drawMiniPerson = (px, py, sc = 1) => {
+      const drawMiniPerson = (px, py, sc = 1, idx = 0) => {
         const iso = toIso(px, py, 0, tcx, tcy, tTilt, 1);
+        const swing = Math.sin(now * 0.008 + idx) * 2.2;
         tCtx.save();
         tCtx.translate(iso.x, iso.y);
         tCtx.scale(sc, sc);
@@ -1839,7 +1865,17 @@
         tCtx.fill();
         tCtx.globalAlpha = 1;
 
-        // Faqat qop-qora siluet (qo'lsiz, oq ramkasiz)
+        // Qo'llar (qop-qora)
+        tCtx.strokeStyle = fg;
+        tCtx.lineWidth = 1.5;
+        tCtx.beginPath();
+        tCtx.moveTo(-3.0, -9.8);
+        tCtx.lineTo(-4.8, -6.2 + swing * 0.5);
+        tCtx.moveTo(3.0, -9.8);
+        tCtx.lineTo(4.8, -6.2 - swing * 0.5);
+        tCtx.stroke();
+
+        // Tana va bosh (qop-qora, oq ramkasiz)
         tCtx.fillStyle = fg;
         tCtx.beginPath();
         tCtx.roundRect(-3.2, -10.5, 6.4, 6.2, 2.5);
@@ -1856,7 +1892,7 @@
         const ang = Math.PI * 0.12 + (i / 85) * Math.PI * 0.76 + Math.sin(now * 0.0008 + i) * 0.04;
         const px = tcx + Math.cos(ang) * rad;
         const py = tcy + Math.sin(ang) * rad;
-        drawMiniPerson(px, py, 0.88);
+        drawMiniPerson(px, py, 0.88, i);
       }
 
       for (let j = 0; j < 38; j++) {
@@ -1864,7 +1900,7 @@
         const spread = (Math.sin(j * 4.1) * 0.5) * (24 + prog * 70);
         const px = tcx + spread;
         const py = tcy - r * 0.4 - prog * (TH * 0.65);
-        drawMiniPerson(px, py, 0.86);
+        drawMiniPerson(px, py, 0.86, j + 100);
       }
     }
 
