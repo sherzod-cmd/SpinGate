@@ -403,7 +403,7 @@
         y: H + 18,
         vx: 0,
         vy: 0,
-        state: "queue", // queue | inside | flying | entered
+        state: "queue",
         pocketAngle: 0,
         pocketDist: 0.56,
         spinTime: 0,
@@ -419,7 +419,7 @@
       popups.push({ x, y, text, life: 1 });
     }
 
-    function drawStickPerson(p, fg, bg, speed) {
+    function drawStickPerson(p, fg) {
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(p.scale, p.scale);
@@ -427,7 +427,6 @@
       if (p.state === "flying") {
         ctx.rotate(p.tumbleAngle);
       } else if (p.state === "inside") {
-        // Eshik ichida biroz egilib aylanadi
         ctx.rotate(Math.sin(p.walkPhase) * 0.25);
       }
 
@@ -444,7 +443,6 @@
       const shoulderY = -14 - bounce;
       const headY = -19.5 - bounce;
 
-      // Oyoqlar
       ctx.beginPath();
       ctx.moveTo(0, hipY);
       ctx.lineTo(Math.sin(swing) * 6, 0);
@@ -452,13 +450,11 @@
       ctx.lineTo(Math.sin(-swing) * 6, 0);
       ctx.stroke();
 
-      // Tana
       ctx.beginPath();
       ctx.moveTo(0, hipY);
       ctx.lineTo(0, shoulderY);
       ctx.stroke();
 
-      // Qo'llar (uchganda yuqoriga ko'tariladi!)
       const armLift = p.state === "flying" ? -0.9 : 0;
       ctx.beginPath();
       ctx.moveTo(0, shoulderY + 1);
@@ -467,12 +463,10 @@
       ctx.lineTo(Math.sin(swing + armLift) * 5.5, shoulderY + 5 + Math.cos(swing + armLift) * 3);
       ctx.stroke();
 
-      // Bosh
       ctx.beginPath();
       ctx.arc(0, headY, 3.6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ba'zi odamlarda kichik shlyapa / qalpoqcha
       if (p.hat) {
         ctx.beginPath();
         ctx.moveTo(-4.5, headY - 3.2);
@@ -614,7 +608,6 @@
         state.wallPulse = Math.max(0, state.wallPulse - dt * 3);
       }
 
-      // Eshik aylanish ovozi (har chorak aylanishda yengil ovoz)
       const speed = Math.abs(state.angVel);
       if (speed > 1.2) {
         Sound.spinTickAccum += Math.abs(state.angle - prevAngle);
@@ -724,7 +717,6 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // Devor chizig'i (odam kirganda yengil tebranadi)
       const wallOffset = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 3;
       ctx.strokeStyle = fg;
       ctx.lineWidth = 4;
@@ -736,7 +728,6 @@
       ctx.lineTo(W, cy + wallOffset);
       ctx.stroke();
 
-      // Eshik korpusi
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(cx, cy, gateR, -Math.PI * 0.82, -Math.PI * 0.18);
@@ -746,7 +737,6 @@
       ctx.arc(cx, cy, gateR, Math.PI * 0.18, Math.PI * 0.82);
       ctx.stroke();
 
-      // Yozuvlar
       ctx.fillStyle = fg;
       ctx.globalAlpha = 0.35;
       ctx.font = "700 12px sans-serif";
@@ -755,7 +745,6 @@
       ctx.fillText("TASHQARI (NAVBAT)", cx, H - 14);
       ctx.globalAlpha = 1;
 
-      // Eshik qanotlari
       const blades = bladeOptions[state.bladeIndex];
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
@@ -767,7 +756,6 @@
         ctx.stroke();
       }
 
-      // Markaziy o'q
       ctx.fillStyle = fg;
       ctx.beginPath();
       ctx.arc(cx, cy, 10, 0, Math.PI * 2);
@@ -777,13 +765,10 @@
       ctx.arc(cx, cy, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      // Animatsiyali odamchalar
-      const speed = Math.abs(state.angVel);
       for (const p of people) {
-        drawStickPerson(p, fg, bg, speed);
+        drawStickPerson(p, fg);
       }
 
-      // Uchuvchi matnlar
       ctx.fillStyle = fg;
       ctx.font = "800 13px sans-serif";
       ctx.textAlign = "center";
@@ -847,6 +832,13 @@
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
+
+    // Service Worker ulash
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
