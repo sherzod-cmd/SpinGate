@@ -1,0 +1,25 @@
+{
+  "name": "SpinGate — Mobil Prototip",
+  "short_name": "SpinGate",
+  "description": "Aylanuvchi eshik, olomon oqimi, combo va Rebirth mexanikasiga ega mobil o'yin prototipi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23111111'/%3E%3Ccircle cx='96' cy='96' r='64' fill='none' stroke='%23f4f4f1' stroke-width='8'/%3E%3Cg stroke='%23f4f4f1' stroke-width='8' stroke-linecap='round'%3E%3Cline x1='96' y1='96' x2='96' y2='36'/%3E%3Cline x1='96' y1='96' x2='148' y2='126'/%3E%3Cline x1='96' y1='96' x2='44' y2='126'/%3E%3C/g%3E%3Ccircle cx='96' cy='96' r='12' fill='%23f4f4f1'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23111111'/%3E%3Ccircle cx='256' cy='256' r='172' fill='none' stroke='%23f4f4f1' stroke-width='20'/%3E%3Cg stroke='%23f4f4f1' stroke-width='20' stroke-linecap='round'%3E%3Cline x1='256' y1='256' x2='256' y2='96'/%3E%3Cline x1='256' y1='256' x2='394' y2='336'/%3E%3Cline x1='256' y1='256' x2='118' y2='336'/%3E%3C/g%3E%3Ccircle cx='256' cy='256' r='30' fill='%23f4f4f1'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
