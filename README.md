@@ -1,2 +1,1 @@
-# suz-yodlash
-Inglizcha so'zlarni yodlash ilovasi
+# SpinGate v0.1.0 - Mobil Prototip
