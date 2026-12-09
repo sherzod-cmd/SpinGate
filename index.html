@@ -63,15 +63,18 @@
       display: flex;
       gap: 10px;
       font-size: 10px;
+      min-width: 0;
     }
     .stat-box strong {
       display: block;
-      font-size: 14px;
+      font-size: 13.5px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .top-actions {
       display: flex;
       gap: 4px;
+      flex-shrink: 0;
     }
     button.mini-btn {
       background: var(--card);
@@ -206,6 +209,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-width: 0;
     }
     .upg-btn:disabled {
       opacity: 0.45;
@@ -229,6 +233,9 @@
     .upg-cost {
       font-weight: 800;
       font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .rebirth-btn {
       grid-column: span 2;
@@ -481,7 +488,7 @@
         osc.type = isSpecial ? "sine" : "triangle";
         osc.frequency.setValueAtTime(baseFreq, now);
         osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.08);
-        gain.gain.setValueAtTime(isSpecial ? 0.11 : 0.07, now);
+        gain.gain.setValueAtTime(isSpecial ? 0.09 : 0.05, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
@@ -497,7 +504,7 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(110 + Math.min(speed * 10, 210), now);
         osc.frequency.exponentialRampToValueAtTime(55, now + 0.032);
-        gain.gain.setValueAtTime(0.028, now);
+        gain.gain.setValueAtTime(0.025, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
@@ -619,25 +626,27 @@
     const bladeCosts = [60, 220, 850, 3200];
 
     function formatNum(n) {
+      if (!Number.isFinite(n)) return "MAX";
       if (n < 1000) return Math.floor(n).toString();
-      const units = ["K", "M", "B", "T"];
+      const units = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
       let u = -1;
       let val = n;
       while (val >= 1000 && u < units.length - 1) {
         val /= 1000;
         u++;
       }
-      return val.toFixed(2) + units[u];
+      if (u < 0) return Math.floor(val).toString();
+      return val.toFixed(val >= 100 ? 1 : 2) + units[u];
     }
 
     function getGateR() {
-      return Math.min(Math.min(W, H) * 0.27, baseR + (state.expandLvl - 1) * 7);
+      return Math.min(Math.min(W, H) * 0.27, baseR + Math.min(state.expandLvl - 1, 20) * 3.5);
     }
 
-    function getFeeCost() { return Math.floor(12 * Math.pow(2.15, state.feeLvl - 1)); }
-    function getGearCost() { return Math.floor(8 * Math.pow(1.65, state.gearLvl - 1)); }
-    function getAutoCost() { return Math.floor(25 * Math.pow(1.75, state.autoLvl)); }
-    function getExpandCost() { return Math.floor(30 * Math.pow(1.85, state.expandLvl - 1)); }
+    function getFeeCost() { return Math.floor(12 * Math.pow(1.65, state.feeLvl - 1)); }
+    function getGearCost() { return Math.floor(8 * Math.pow(1.45, state.gearLvl - 1)); }
+    function getAutoCost() { return Math.floor(25 * Math.pow(1.48, state.autoLvl)); }
+    function getExpandCost() { return Math.floor(30 * Math.pow(1.55, state.expandLvl - 1)); }
 
     function getWalkinCost() { return Math.floor(3 * Math.pow(1.45, state.walkinLvl - 1)); }
     function getSpecialCost() { return Math.floor(35 * Math.pow(1.75, state.specialLvl)); }
@@ -649,7 +658,7 @@
     function getGroupMult() { return Math.pow(2, state.engGroupLvl); }
 
     function getIncomePerPerson(isSpecial = false) {
-      let val = Math.pow(2, state.feeLvl - 1) * 2;
+      let val = Math.pow(1.85, state.feeLvl - 1) * 2;
       if (dragging) val *= (1 + state.engCrankLvl * 0.25);
       val *= (1 + state.contracts.loyaltyCard * 0.45);
       val *= (1 + state.contracts.autoCert * state.autoLvl * 0.15);
@@ -673,31 +682,34 @@
     let trainTimer = 0;
     let planeTimer = 0;
     let balloonTimer = 0;
+    let soundCooldown = 0;
+    let popupCooldown = 0;
 
     function getFlowMultiplier() {
       let m = 1 + state.contracts.wordOfMouth * 0.3;
-      if (state.rushTimer > 0) m *= 4;
-      if (state.navierUnlocked) m *= 2.5;
+      if (state.rushTimer > 0) m *= 3.5;
+      if (state.navierUnlocked) m *= 2.2;
       return m;
     }
 
     function spawnPerson(x, y, initState = "queue") {
-      if (people.length > 260) return;
-      const isSpecial = state.specialLvl > 0 && Math.random() < Math.min(0.35, 0.06 + state.specialLvl * 0.04);
-      const isGiant = isSpecial && Math.random() < 0.25;
+      if (people.length > 150) return;
+      const isSpecial = state.specialLvl > 0 && Math.random() < Math.min(0.3, 0.05 + state.specialLvl * 0.03);
+      const isGiant = isSpecial && Math.random() < 0.2;
       people.push({
         x,
         y,
-        vx: (Math.random() - 0.5) * 35,
-        vy: initState === "falling" ? 45 : 0,
+        vx: (Math.random() - 0.5) * 40,
+        vy: initState === "falling" ? 55 : 0,
         state: initState, // "falling" | "queue" | "inside" | "entered"
         pocketAngle: Math.PI * 0.5,
         pocketDist: 0.55,
         spinTime: 0,
         walkPhase: Math.random() * Math.PI * 2,
+        slotOffset: (Math.random() - 0.5) * 2,
         isSpecial,
         isGiant,
-        scale: isGiant ? 1.48 : (isSpecial ? 1.18 : 0.92 + Math.random() * 0.12)
+        scale: isGiant ? 1.35 : (isSpecial ? 1.12 : 0.92)
       });
     }
 
@@ -723,6 +735,7 @@
     }
 
     function addPopup(x, y, text) {
+      if (popups.length > 16) return;
       popups.push({ x, y, text, life: 1 });
     }
 
@@ -740,7 +753,7 @@
 
       ctx.strokeStyle = fg;
       ctx.fillStyle = fg;
-      ctx.lineWidth = p.isSpecial ? 2.5 : 1.9;
+      ctx.lineWidth = p.isSpecial ? 2.4 : 1.8;
       ctx.lineCap = "round";
 
       const hipY = -7 - bounce;
@@ -760,7 +773,7 @@
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(0, headY, 3.3, 0, Math.PI * 2);
+      ctx.arc(0, headY, 3.2, 0, Math.PI * 2);
       if (p.isSpecial) {
         ctx.fillStyle = bg;
         ctx.fill();
@@ -782,7 +795,7 @@
       ctx.translate(v.x, v.y);
       ctx.strokeStyle = fg;
       ctx.fillStyle = bg;
-      ctx.lineWidth = 2.1;
+      ctx.lineWidth = 2.0;
 
       if (v.type === "bus") {
         const dir = v.vx >= 0 ? 1 : -1;
@@ -1089,7 +1102,6 @@
       openContractModal(shuffled);
     });
 
-    // Boshlang'ich odamlar — eshikning pastki qismida navbatda turadi
     for (let k = 0; k < 10; k++) {
       const rInit = getGateR();
       spawnPerson(
@@ -1106,7 +1118,7 @@
 
       const gateR = getGateR();
 
-      const autoTarget = state.autoLvl * 1.3 * (state.navierUnlocked ? 1.8 : 1);
+      const autoTarget = Math.min(26, state.autoLvl * 1.15 * (state.navierUnlocked ? 1.5 : 1));
       if (autoTarget > 0 && Math.abs(state.angVel) < autoTarget) {
         state.angVel += (autoTarget - state.angVel) * 3.5 * dt;
       }
@@ -1119,6 +1131,8 @@
       if (state.wallPulse > 0) state.wallPulse = Math.max(0, state.wallPulse - dt * 3);
       if (state.rushTimer > 0) state.rushTimer = Math.max(0, state.rushTimer - dt);
       if (state.gulpTimer > 0) state.gulpTimer = Math.max(0, state.gulpTimer - dt);
+      if (soundCooldown > 0) soundCooldown = Math.max(0, soundCooldown - dt);
+      if (popupCooldown > 0) popupCooldown = Math.max(0, popupCooldown - dt);
 
       const speed = Math.abs(state.angVel);
       if (speed > 1.0) {
@@ -1138,10 +1152,10 @@
       const fleetMult = 1 + state.contracts.busPartner * 0.5;
 
       // 1. Piyodalar
-      walkTimer += dt * (0.8 + state.walkinLvl * 0.28) * flowMult;
+      walkTimer += dt * (0.85 + Math.min(state.walkinLvl, 35) * 0.25) * flowMult;
       while (walkTimer >= 1) {
         walkTimer -= 1;
-        const batch = Math.min(12, 1 + Math.floor(state.walkinLvl / 2));
+        const batch = Math.min(8, 1 + Math.floor(Math.min(state.walkinLvl, 20) / 3));
         for (let k = 0; k < batch; k++) {
           spawnPerson(cx + (Math.random() - 0.5) * Math.min(W - 50, gateR * 1.4), H - 24, "queue");
         }
@@ -1149,7 +1163,7 @@
 
       // 2. Avtobuslar
       if (state.busLvl > 0) {
-        busTimer += dt * (0.15 + state.busLvl * 0.03) * flowMult;
+        busTimer += dt * (0.16 + Math.min(state.busLvl, 20) * 0.025) * flowMult;
         if (busTimer >= 1) {
           busTimer = 0;
           const fromLeft = Math.random() < 0.5;
@@ -1157,18 +1171,18 @@
             type: "bus",
             x: fromLeft ? -75 : W + 75,
             y: H - 22,
-            vx: (fromLeft ? 1 : -1) * 150,
+            vx: (fromLeft ? 1 : -1) * 160,
             stopX: cx + (fromLeft ? -gateR * 0.7 : gateR * 0.7),
             stopTimer: 0,
             dropped: false,
-            count: Math.min(20, Math.round((5 + state.busLvl * 3) * fleetMult))
+            count: Math.min(14, Math.round((4 + Math.min(state.busLvl, 15) * 1.5) * fleetMult))
           });
         }
       }
 
       // 3. Poyezdlar
       if (state.trainLvl > 0) {
-        trainTimer += dt * (0.1 + state.trainLvl * 0.025) * flowMult;
+        trainTimer += dt * (0.12 + Math.min(state.trainLvl, 20) * 0.02) * flowMult;
         if (trainTimer >= 1) {
           trainTimer = 0;
           const fromLeft = Math.random() < 0.5;
@@ -1176,17 +1190,17 @@
             type: "train",
             x: fromLeft ? -115 : W + 115,
             y: H - 22,
-            vx: (fromLeft ? 1 : -1) * 205,
+            vx: (fromLeft ? 1 : -1) * 215,
             dropX: cx + (Math.random() - 0.5) * gateR * 0.6,
             dropped: false,
-            count: Math.min(26, Math.round((9 + state.trainLvl * 4) * fleetMult))
+            count: Math.min(16, Math.round((6 + Math.min(state.trainLvl, 15) * 2) * fleetMult))
           });
         }
       }
 
       // 4. Samolyotlar
       if (state.planeLvl > 0) {
-        planeTimer += dt * (0.08 + state.planeLvl * 0.02) * flowMult;
+        planeTimer += dt * (0.09 + Math.min(state.planeLvl, 20) * 0.018) * flowMult;
         if (planeTimer >= 1) {
           planeTimer = 0;
           const fromLeft = Math.random() < 0.5;
@@ -1194,10 +1208,10 @@
             type: "plane",
             x: fromLeft ? -75 : W + 75,
             y: Math.max(52, cy - gateR - 58),
-            vx: (fromLeft ? 1 : -1) * 220,
+            vx: (fromLeft ? 1 : -1) * 225,
             dropX: cx + (Math.random() - 0.5) * gateR * 0.85,
             dropped: false,
-            count: Math.min(30, Math.round((12 + state.planeLvl * 5) * fleetMult))
+            count: Math.min(18, Math.round((8 + Math.min(state.planeLvl, 15) * 2) * fleetMult))
           });
         }
       }
@@ -1226,7 +1240,7 @@
         if (v.type === "bus") {
           if (!v.dropped && Math.abs(v.x - v.stopX) < 12) {
             v.stopTimer += dt;
-            if (v.stopTimer >= 0.4) {
+            if (v.stopTimer >= 0.35) {
               v.dropped = true;
               for (let k = 0; k < v.count; k++) spawnPerson(v.x + (Math.random() - 0.5) * 24, v.y - 14, "queue");
             }
@@ -1246,7 +1260,7 @@
       }
 
       const gulpActive = state.gulpTimer > 0;
-      const walkSpeed = (gulpActive ? 190 : 125) * (state.navierUnlocked ? 1.6 : 1);
+      const walkSpeed = (gulpActive ? 210 : 145) * (state.navierUnlocked ? 1.5 : 1);
 
       for (let i = people.length - 1; i >= 0; i--) {
         const p = people[i];
@@ -1254,7 +1268,7 @@
         if (p.state === "falling") {
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vy += 320 * dt;
+          p.vy += 340 * dt;
           p.walkPhase += dt * 14;
           const floorY = cy + gateR + 12;
           if (p.y >= floorY) {
@@ -1264,9 +1278,8 @@
             p.state = "queue";
           }
         } else if (p.state === "queue") {
-          // Odamlar eshik ostiga (cy + gateR - 2) to'g'ridan-to'g'ri borib yig'iladi
-          const spread = Math.min(gateR * 0.55, 42);
-          const targetX = cx + Math.sin(i * 1.9) * spread;
+          const spread = Math.min(gateR * 0.55, 38);
+          const targetX = cx + Math.sin(i * 1.9 + p.slotOffset) * spread;
           const targetY = cy + gateR - 2 + ((i % 3) * 4);
           const dx = targetX - p.x;
           const dy = targetY - p.y;
@@ -1280,7 +1293,6 @@
             p.walkPhase += dt * 3;
           }
 
-          // Eshik aylansa yoki Gulp bo'lsa, odam eshik ichiga kiradi
           if (Math.abs(p.x - cx) < gateR * 0.9 && p.y <= cy + gateR + 8 && (speed > 0.12 || gulpActive)) {
             p.state = "inside";
             p.pocketAngle = Math.PI * 0.5 + (p.x - cx) / Math.max(20, gateR);
@@ -1288,18 +1300,17 @@
             p.spinTime = 0;
           }
         } else if (p.state === "inside") {
-          const spinRate = gulpActive && speed < 3.5 ? 5.2 : (Math.abs(state.angVel) > 0.12 ? state.angVel : 2.6);
+          const spinRate = gulpActive && speed < 3.5 ? 5.5 : (Math.abs(state.angVel) > 0.12 ? state.angVel : 3.0);
           p.pocketAngle += spinRate * dt;
           p.spinTime += Math.abs(spinRate) * dt;
           p.walkPhase += dt * (9 + Math.abs(spinRate));
           p.x = cx + Math.cos(p.pocketAngle) * (gateR * p.pocketDist);
           p.y = cy + Math.sin(p.pocketAngle) * (gateR * p.pocketDist);
 
-          // Eshik aylanishi davomida yuqori qismga (ICHKARI) o'tib ketadi
           if (p.spinTime >= Math.PI * 0.55 && p.y < cy + gateR * 0.25) {
             p.state = "entered";
-            p.x = cx + (Math.random() - 0.5) * Math.min(gateR * 0.8, 50);
-            p.y = cy - gateR * 0.6;
+            p.x = cx + p.slotOffset * Math.min(gateR * 0.85, 56);
+            p.y = cy - gateR * 0.65;
             state.combo = Math.min(30, state.combo + 1);
             state.comboTimer = 3.0;
             const gMult = getGroupMult();
@@ -1309,14 +1320,22 @@
             state.runPassed += gMult;
             state.wallPulse = 1;
             state.recentPasses.push({ t: performance.now(), cnt: gMult });
-            Sound.playEnter(state.combo, p.isSpecial);
-            addPopup(p.x, p.y - 12, `${p.isSpecial ? "VIP " : ""}+$${formatNum(earned)}`);
+
+            if (soundCooldown <= 0) {
+              soundCooldown = 0.06;
+              Sound.playEnter(state.combo, p.isSpecial);
+            }
+            if (popupCooldown <= 0) {
+              popupCooldown = 0.08;
+              addPopup(p.x, p.y - 12, `${p.isSpecial ? "VIP " : ""}+$${formatNum(earned)}`);
+            }
           }
         } else if (p.state === "entered") {
-          // ICHKARI tomonga yuqoriga harakatlanib chiqib ketadi
-          p.y -= 130 * dt;
-          p.walkPhase += dt * 14;
-          if (p.y < -25) people.splice(i, 1);
+          // Yuqoriga tez chiqib, ekrandan tashqarida darhol tozalanadi
+          p.y -= 195 * dt;
+          p.x += p.slotOffset * 28 * dt;
+          p.walkPhase += dt * 16;
+          if (p.y < -18) people.splice(i, 1);
         }
       }
 
@@ -1326,8 +1345,8 @@
       }
 
       for (let i = popups.length - 1; i >= 0; i--) {
-        popups[i].y -= 36 * dt;
-        popups[i].life -= dt * 1.15;
+        popups[i].y -= 42 * dt;
+        popups[i].life -= dt * 1.45;
         if (popups[i].life <= 0) popups.splice(i, 1);
       }
     }
@@ -1340,11 +1359,10 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 2.0;
+      const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 1.5;
       ctx.strokeStyle = fg;
       ctx.lineWidth = 4;
 
-      // Gorizontal devor chizig'i (eshikning ikki yonida)
       ctx.beginPath();
       ctx.moveTo(0, cy + pulse);
       ctx.lineTo(Math.max(0, cx - gateR), cy + pulse);
@@ -1362,7 +1380,6 @@
         ctx.restore();
       }
 
-      // Aylanuvchi eshik doirasi
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(cx, cy, gateR, 0, Math.PI * 2);
@@ -1376,9 +1393,8 @@
       ctx.fillText("NAVBAT", cx, H - 38);
       ctx.globalAlpha = 1;
 
-      // Parraklar
       const blades = bladeOptions[state.bladeIndex];
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4.5;
       ctx.lineCap = "round";
       for (let b = 0; b < blades; b++) {
         const a = state.angle + (b * Math.PI * 2) / blades;
@@ -1388,14 +1404,13 @@
         ctx.stroke();
       }
 
-      // Markaziy o'q
       ctx.fillStyle = fg;
       ctx.beginPath();
-      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
       ctx.fill();
 
       for (const v of vehicles) drawVehicle(v, fg, bg);
@@ -1403,7 +1418,7 @@
       for (const b of balloons) drawBalloon(b, fg, bg);
 
       ctx.fillStyle = fg;
-      ctx.font = "800 11.5px sans-serif";
+      ctx.font = "800 11px sans-serif";
       ctx.textAlign = "center";
       for (const pop of popups) {
         ctx.globalAlpha = Math.max(0, pop.life);
