@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111111" />
   <link rel="manifest" href="./manifest.json" />
-  <title>SpinGate — Animatsiya va Ovozli Versiya</title>
+  <title>SpinGate v2 — Transport, Devor va Rebirth Perklar</title>
   <style>
     :root {
       --bg: #f5f5f2;
@@ -43,7 +43,7 @@
       overflow: hidden;
     }
     header {
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-bottom: 2px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -53,27 +53,27 @@
     }
     .stats {
       display: flex;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      font-size: 12px;
+      font-size: 11px;
     }
     .stat-box strong {
       display: block;
-      font-size: 16px;
+      font-size: 15px;
       font-variant-numeric: tabular-nums;
     }
     .top-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
     button.mini-btn {
       background: var(--card);
       color: var(--fg);
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 5px 8px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
     }
     button.mini-btn:active {
@@ -92,29 +92,49 @@
     }
     #combo-badge {
       position: absolute;
-      top: 12px;
+      top: 10px;
       left: 50%;
       transform: translateX(-50%);
-      padding: 4px 12px;
+      padding: 3px 11px;
       border: 2px solid var(--border);
       background: var(--card);
       border-radius: 999px;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       opacity: 0;
       transition: opacity 0.2s;
       pointer-events: none;
     }
-    #hint {
+    #active-perks {
       position: absolute;
-      bottom: 10px;
+      top: 38px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 12px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+      pointer-events: none;
+      max-width: 95%;
+    }
+    .perk-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    #hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
       color: var(--muted);
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
@@ -122,18 +142,20 @@
     .shop {
       border-top: 2px solid var(--border);
       background: var(--card);
-      padding: 10px;
+      padding: 8px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 6px;
       z-index: 10;
+      max-height: 46dvh;
+      overflow-y: auto;
     }
     .upg-btn {
       background: var(--bg);
       color: var(--fg);
       border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 9px;
+      padding: 6px 8px;
       text-align: left;
       cursor: pointer;
       display: flex;
@@ -149,18 +171,31 @@
     }
     .upg-title {
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       display: flex;
       justify-content: space-between;
+      gap: 4px;
     }
     .upg-desc {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
-      margin: 2px 0 4px;
+      margin: 2px 0 3px;
     }
     .upg-cost {
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11px;
+    }
+    .section-label {
+      grid-column: span 2;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+    .energy-btn {
+      border-style: dashed;
     }
     .rebirth-btn {
       grid-column: span 2;
@@ -168,10 +203,74 @@
       color: var(--btn-text);
       text-align: center;
       align-items: center;
+      padding: 7px 10px;
     }
     .rebirth-btn .upg-desc {
       color: inherit;
       opacity: 0.85;
+    }
+
+    /* Rebirth Perk Tanlash Modali */
+    #perk-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    #perk-modal.open {
+      display: flex;
+    }
+    .perk-card-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      color: var(--fg);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .perk-card-box h3 {
+      margin: 0;
+      font-size: 16px;
+      text-align: center;
+    }
+    .perk-card-box p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .perk-choice {
+      background: var(--bg);
+      color: var(--fg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .perk-choice:active {
+      background: var(--accent);
+      color: var(--btn-text);
+    }
+    .perk-choice strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .perk-choice span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .perk-choice:active span {
+      color: inherit;
     }
   </style>
 </head>
@@ -180,7 +279,7 @@
     <div class="stats">
       <div class="stat-box">Pul<strong id="ui-money">$0</strong></div>
       <div class="stat-box">O'tganlar<strong id="ui-passed">0</strong></div>
-      <div class="stat-box">Spin Energy<strong id="ui-energy">0</strong></div>
+      <div class="stat-box">Energy<strong id="ui-energy">0</strong></div>
     </div>
     <div class="top-actions">
       <button class="mini-btn" id="btn-sound">Ovoz: ON</button>
@@ -192,38 +291,68 @@
   <div id="game-wrap">
     <canvas id="game"></canvas>
     <div id="combo-badge">COMBO x1</div>
+    <div id="active-perks"></div>
     <div id="hint">Barmoq bilan eshik atrofida aylantiring</div>
   </div>
 
   <div class="shop">
     <button class="upg-btn" id="upg-fee">
       <div class="upg-title"><span>Kirish haqi</span><span id="lvl-fee">Lv 1</span></div>
-      <div class="upg-desc">Har bir odamdan daromad</div>
+      <div class="upg-desc">Har odamdan daromad</div>
       <div class="upg-cost" id="cost-fee">$10</div>
     </button>
 
     <button class="upg-btn" id="upg-auto">
       <div class="upg-title"><span>Auto-Drive</span><span id="lvl-auto">Lv 0</span></div>
-      <div class="upg-desc">Eshik o'zi aylanish tezligi</div>
+      <div class="upg-desc">Eshik o'zi aylanishi</div>
       <div class="upg-cost" id="cost-auto">$25</div>
     </button>
 
     <button class="upg-btn" id="upg-blades">
       <div class="upg-title"><span>Qanotlar</span><span id="lvl-blades">3 ta</span></div>
-      <div class="upg-desc">Ko'proq odamni birga tortish</div>
+      <div class="upg-desc">Eshik parraklari soni</div>
       <div class="upg-cost" id="cost-blades">$60</div>
     </button>
 
     <button class="upg-btn" id="upg-crowd">
-      <div class="upg-title"><span>Olomon oqimi</span><span id="lvl-crowd">Lv 1</span></div>
-      <div class="upg-desc">Tashqaridan kelish tezligi</div>
+      <div class="upg-title"><span>Transport oqimi</span><span id="lvl-crowd">Lv 1</span></div>
+      <div class="upg-desc">Samolyot, poyezd, tunnel</div>
       <div class="upg-cost" id="cost-crowd">$40</div>
     </button>
 
-    <button class="upg-btn rebirth-btn" id="upg-rebirth">
-      <div class="upg-title" style="gap:8px;"><span>REBIRTH (Qayta ochish)</span><span id="rebirth-gain">+0 Energy</span></div>
-      <div class="upg-desc">Kamida 50 odam o'tganda ochiladi (har 1 Energy = +25% daromad)</div>
+    <div class="section-label">Spin Energy kuchaytirish (1 Energy = 1 daraja)</div>
+
+    <button class="upg-btn energy-btn" id="eng-income">
+      <div class="upg-title"><span>Energiya: Daromad</span><span id="elvl-income">Lv 0</span></div>
+      <div class="upg-desc">+35% daromad har darajada</div>
+      <div class="upg-cost">Narx: 1 Energy</div>
     </button>
+
+    <button class="upg-btn energy-btn" id="eng-transport">
+      <div class="upg-title"><span>Energiya: Transport</span><span id="elvl-transport">Lv 0</span></div>
+      <div class="upg-desc">Samolyot/poyezd/tunnel tezroq</div>
+      <div class="upg-cost">Narx: 1 Energy</div>
+    </button>
+
+    <button class="upg-btn energy-btn" id="eng-crowd" style="grid-column: span 2;">
+      <div class="upg-title"><span>Energiya: Olomon soni</span><span id="elvl-crowd">Lv 0</span></div>
+      <div class="upg-desc">Har kelgan transportdan +2 qo'shimcha odam</div>
+      <div class="upg-cost">Narx: 1 Energy</div>
+    </button>
+
+    <button class="upg-btn rebirth-btn" id="upg-rebirth">
+      <div class="upg-title" style="gap:8px;"><span>REBIRTH + PERK TANLASH</span><span id="rebirth-gain">+0 Energy</span></div>
+      <div class="upg-desc">Kamida 50 odam o'tganda ochiladi (Energy beradi va 3 perkdan 1 tasini tanlaysiz)</div>
+    </button>
+  </div>
+
+  <!-- 3 tadan 1 tasini tanlash oynasi -->
+  <div id="perk-modal">
+    <div class="perk-card-box">
+      <h3>Rebirth Perklardan Birini Tanlang</h3>
+      <p>Tanlagan perkingiz butun o‘yin davomida kuchda qoladi.</p>
+      <div id="perk-choices" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
   </div>
 
   <script>
@@ -333,7 +462,8 @@
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    let W = 0, H = 0, cx = 0, cy = 0, gateR = 86;
+    let W = 0, H = 0, cx = 0, cy = 0, gateR = 78;
+    let wallTopY = 0, wallBotY = 0;
 
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -344,8 +474,10 @@
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       cx = W / 2;
-      cy = H * 0.48;
-      gateR = Math.max(70, Math.min(W, H) * 0.22);
+      cy = H * 0.54;
+      gateR = Math.max(62, Math.min(W, H) * 0.19);
+      wallTopY = cy - gateR - 14;
+      wallBotY = cy + gateR + 14;
     }
     window.addEventListener("resize", resize);
     resize();
@@ -363,8 +495,35 @@
       autoLvl: 0,
       bladeIndex: 0,
       crowdLvl: 1,
-      wallPulse: 0
+      engIncomeLvl: 0,
+      engTransportLvl: 0,
+      engCrowdLvl: 0,
+      wallPulse: 0,
+      pausedForPerk: false,
+      perks: {
+        goldenTicket: 0,   // +50% daromad
+        fastTransport: 0,  // +35% transport tezligi
+        megaCrew: 0        // +3 odam har transportda
+      }
     };
+
+    const PERK_POOL = [
+      {
+        id: "goldenTicket",
+        name: "Oltin Chipta (+50% Daromad)",
+        desc: "Eshikdan o'tgan har bir odamdan daromadni 1.5x oshiradi."
+      },
+      {
+        id: "fastTransport",
+        name: "Tezkor Logistika (+35% Transport)",
+        desc: "Samolyot, poyezd va tunnel tezroq keladi va harakatlanadi."
+      },
+      {
+        id: "megaCrew",
+        name: "Katta Ekipaj (+3 Yo'lovchi)",
+        desc: "Har bir samolyot, poyezd yoki tunnel qo'shimcha 3 odam tushiradi."
+      }
+    ];
 
     const bladeOptions = [3, 4, 6, 8];
     const bladeCosts = [60, 220, 750];
@@ -384,36 +543,89 @@
     function getFeeCost() { return Math.floor(10 * Math.pow(1.45, state.feeLvl - 1)); }
     function getAutoCost() { return Math.floor(25 * Math.pow(1.6, state.autoLvl)); }
     function getCrowdCost() { return Math.floor(40 * Math.pow(1.55, state.crowdLvl - 1)); }
+
     function getIncomePerPerson() {
-      return state.feeLvl * 2 * (1 + state.energy * 0.25);
+      const perkMult = 1 + state.perks.goldenTicket * 0.5;
+      const engMult = 1 + state.engIncomeLvl * 0.35;
+      return state.feeLvl * 2 * perkMult * engMult;
     }
+
     function getRebirthGain() {
       if (state.totalPassedRun < 50) return 0;
-      return Math.floor(Math.sqrt(state.totalPassedRun / 25));
+      return Math.max(1, Math.floor(Math.sqrt(state.totalPassedRun / 25)));
     }
 
-    // ================= ODAMCHALAR VA EFFEKTLAR =================
+    // ================= ODAMCHALAR, TRANSPORT VA POPUPLAR =================
     const people = [];
+    const vehicles = [];
     const popups = [];
-    let spawnTimer = 0;
+    let transportTimer = 0;
 
-    function spawnPerson() {
-      if (people.length > 180) return;
-      const spread = gateR * 0.9;
+    function getBatchSize() {
+      return 3 + state.crowdLvl + state.engCrowdLvl * 2 + state.perks.megaCrew * 3;
+    }
+
+    function spawnTransportWave() {
+      const types = ["plane", "train", "tunnel"];
+      const type = types[Math.floor(Math.random() * types.length)];
+      const count = Math.min(18, getBatchSize());
+      const speedBoost = 1 + state.engTransportLvl * 0.25 + state.perks.fastTransport * 0.35;
+
+      if (type === "plane") {
+        const fromLeft = Math.random() < 0.5;
+        vehicles.push({
+          type: "plane",
+          x: fromLeft ? -70 : W + 70,
+          y: Math.max(58, cy - gateR - 72),
+          vx: (fromLeft ? 1 : -1) * 190 * speedBoost,
+          dropped: false,
+          count,
+          dropX: cx + (Math.random() - 0.5) * gateR * 0.9
+        });
+      } else if (type === "train") {
+        const fromLeft = Math.random() < 0.5;
+        vehicles.push({
+          type: "train",
+          x: fromLeft ? -110 : W + 110,
+          y: H - 28,
+          vx: (fromLeft ? 1 : -1) * 165 * speedBoost,
+          dropped: false,
+          count,
+          dropX: cx + (Math.random() - 0.5) * gateR * 0.8
+        });
+      } else {
+        // Tunnel chap yoki o'ng devor yonidan chiqadi
+        const fromLeft = Math.random() < 0.5;
+        const tx = fromLeft ? Math.max(26, cx - gateR - 58) : Math.min(W - 26, cx + gateR + 58);
+        const ty = cy + gateR + 28;
+        vehicles.push({
+          type: "tunnel",
+          x: tx,
+          y: ty,
+          vx: 0,
+          life: 1.6,
+          dropped: true
+        });
+        for (let k = 0; k < count; k++) {
+          spawnPersonAt(tx + (Math.random() - 0.5) * 16, ty + (Math.random() - 0.5) * 12, "queue");
+        }
+      }
+    }
+
+    function spawnPersonAt(x, y, initState = "queue") {
+      if (people.length > 190) return;
       people.push({
-        x: cx + (Math.random() - 0.5) * spread * 2,
-        y: H + 18,
-        vx: 0,
-        vy: 0,
-        state: "queue",
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 45,
+        vy: initState === "falling" ? 40 : 0,
+        state: initState, // "falling" | "queue" | "inside" | "entered"
         pocketAngle: 0,
-        pocketDist: 0.56,
+        pocketDist: 0.55,
         spinTime: 0,
         walkPhase: Math.random() * Math.PI * 2,
-        tumbleAngle: 0,
-        tumbleVel: 0,
         hat: Math.random() < 0.25,
-        scale: 0.92 + Math.random() * 0.18
+        scale: 0.92 + Math.random() * 0.16
       });
     }
 
@@ -426,19 +638,17 @@
       ctx.translate(p.x, p.y);
       ctx.scale(p.scale, p.scale);
 
-      if (p.state === "flying") {
-        ctx.rotate(p.tumbleAngle);
-      } else if (p.state === "inside") {
-        ctx.rotate(Math.sin(p.walkPhase) * 0.25);
+      if (p.state === "inside") {
+        ctx.rotate(Math.sin(p.walkPhase) * 0.2);
       }
 
-      const walkAmp = p.state === "queue" ? 0.55 : (p.state === "flying" ? 0.95 : 0.35);
+      const walkAmp = p.state === "queue" ? 0.55 : 0.35;
       const swing = Math.sin(p.walkPhase) * walkAmp;
-      const bounce = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 2.2 : 0;
+      const bounce = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 2.0 : 0;
 
       ctx.strokeStyle = fg;
       ctx.fillStyle = fg;
-      ctx.lineWidth = 2.1;
+      ctx.lineWidth = 2.0;
       ctx.lineCap = "round";
 
       const hipY = -7 - bounce;
@@ -447,9 +657,9 @@
 
       ctx.beginPath();
       ctx.moveTo(0, hipY);
-      ctx.lineTo(Math.sin(swing) * 6, 0);
+      ctx.lineTo(Math.sin(swing) * 5.5, 0);
       ctx.moveTo(0, hipY);
-      ctx.lineTo(Math.sin(-swing) * 6, 0);
+      ctx.lineTo(Math.sin(-swing) * 5.5, 0);
       ctx.stroke();
 
       ctx.beginPath();
@@ -457,30 +667,112 @@
       ctx.lineTo(0, shoulderY);
       ctx.stroke();
 
-      const armLift = p.state === "flying" ? -0.9 : 0;
       ctx.beginPath();
-      ctx.moveTo(0, shoulderY + 1);
-      ctx.lineTo(Math.sin(-swing + armLift) * 5.5, shoulderY + 5 + Math.cos(-swing + armLift) * 3);
-      ctx.moveTo(0, shoulderY + 1);
-      ctx.lineTo(Math.sin(swing + armLift) * 5.5, shoulderY + 5 + Math.cos(swing + armLift) * 3);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(0, headY, 3.6, 0, Math.PI * 2);
+      ctx.arc(0, headY, 3.4, 0, Math.PI * 2);
       ctx.fill();
 
       if (p.hat) {
         ctx.beginPath();
-        ctx.moveTo(-4.5, headY - 3.2);
-        ctx.lineTo(4.5, headY - 3.2);
-        ctx.moveTo(-2.5, headY - 3.2);
-        ctx.lineTo(-1.5, headY - 6.5);
-        ctx.lineTo(1.5, headY - 6.5);
-        ctx.lineTo(2.5, headY - 3.2);
+        ctx.moveTo(-4.2, headY - 3.0);
+        ctx.lineTo(4.2, headY - 3.0);
+        ctx.moveTo(-2.2, headY - 3.0);
+        ctx.lineTo(-1.4, headY - 6.0);
+        ctx.lineTo(1.4, headY - 6.0);
+        ctx.lineTo(2.2, headY - 3.0);
         ctx.stroke();
       }
 
       ctx.restore();
+    }
+
+    function drawVehicle(v, fg, bg) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      ctx.strokeStyle = fg;
+      ctx.fillStyle = bg;
+      ctx.lineWidth = 2.2;
+
+      if (v.type === "plane") {
+        const dir = v.vx >= 0 ? 1 : -1;
+        ctx.scale(dir, 1);
+        // Samolyot fyuzelyaji va qanoti
+        ctx.beginPath();
+        ctx.moveTo(-26, -3);
+        ctx.lineTo(18, -3);
+        ctx.quadraticCurveTo(28, -2, 28, 2);
+        ctx.lineTo(-24, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-6, -2);
+        ctx.lineTo(-14, -13);
+        ctx.lineTo(-2, -13);
+        ctx.lineTo(4, -2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-20, -2);
+        ctx.lineTo(-28, -10);
+        ctx.lineTo(-22, -10);
+        ctx.lineTo(-16, -2);
+        ctx.stroke();
+      } else if (v.type === "train") {
+        const dir = v.vx >= 0 ? 1 : -1;
+        ctx.scale(dir, 1);
+        // Poyezd lokomotivi va vagoni
+        ctx.fillRect(-34, -10, 26, 12);
+        ctx.strokeRect(-34, -10, 26, 12);
+        ctx.fillRect(-4, -12, 32, 14);
+        ctx.strokeRect(-4, -12, 32, 14);
+        ctx.fillStyle = fg;
+        [-26, -14, 4, 18].forEach((wx) => {
+          ctx.beginPath();
+          ctx.arc(wx, 4, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (v.type === "tunnel") {
+        ctx.globalAlpha = Math.min(1, v.life);
+        ctx.beginPath();
+        ctx.arc(0, 6, 16, Math.PI, 0);
+        ctx.lineTo(16, 14);
+        ctx.lineTo(-16, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.font = "700 9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("TUNNEL", 0, -13);
+      }
+
+      ctx.restore();
+    }
+
+    // ================= PERK MODAL BOSHQARUVI =================
+    function openPerkModal(choices) {
+      state.pausedForPerk = true;
+      const modal = document.getElementById("perk-modal");
+      const box = document.getElementById("perk-choices");
+      box.innerHTML = "";
+
+      choices.forEach((perk) => {
+        const btn = document.createElement("button");
+        btn.className = "perk-choice";
+        btn.innerHTML = `<strong>${perk.name}</strong><span>${perk.desc}</span>`;
+        btn.addEventListener("click", () => {
+          Sound.init();
+          state.perks[perk.id] = (state.perks[perk.id] || 0) + 1;
+          state.pausedForPerk = false;
+          modal.classList.remove("open");
+          Sound.playUpgrade();
+          addPopup(cx, cy - gateR - 26, `${perk.name.split(" (")[0]} tanlandi!`);
+        });
+        box.appendChild(btn);
+      });
+
+      modal.classList.add("open");
     }
 
     // ================= BOSHQARUV =================
@@ -499,6 +791,7 @@
     }
 
     canvas.addEventListener("pointerdown", (e) => {
+      if (state.pausedForPerk) return;
       Sound.init();
       dragging = true;
       lastPointerAngle = getAngleFromCenter(e.clientX, e.clientY);
@@ -506,7 +799,7 @@
     });
 
     window.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
+      if (!dragging || state.pausedForPerk) return;
       const curAngle = getAngleFromCenter(e.clientX, e.clientY);
       const diff = normalizeAngleDiff(curAngle - lastPointerAngle);
       lastPointerAngle = curAngle;
@@ -575,10 +868,40 @@
       }
     });
 
+    // Spin Energy sarflash tugmalari
+    document.getElementById("eng-income").addEventListener("click", () => {
+      Sound.init();
+      if (state.energy >= 1) {
+        state.energy -= 1;
+        state.engIncomeLvl++;
+        Sound.playUpgrade();
+      }
+    });
+
+    document.getElementById("eng-transport").addEventListener("click", () => {
+      Sound.init();
+      if (state.energy >= 1) {
+        state.energy -= 1;
+        state.engTransportLvl++;
+        Sound.playUpgrade();
+      }
+    });
+
+    document.getElementById("eng-crowd").addEventListener("click", () => {
+      Sound.init();
+      if (state.energy >= 1) {
+        state.energy -= 1;
+        state.engCrowdLvl++;
+        Sound.playUpgrade();
+      }
+    });
+
     document.getElementById("upg-rebirth").addEventListener("click", () => {
+      if (state.pausedForPerk) return;
       Sound.init();
       const gain = getRebirthGain();
       if (gain <= 0) return;
+
       state.energy += gain;
       state.money = 0;
       state.totalPassedRun = 0;
@@ -589,14 +912,23 @@
       state.angVel = 0;
       state.combo = 1;
       people.length = 0;
+      vehicles.length = 0;
+
       Sound.playRebirth();
-      addPopup(cx, cy - gateR - 24, `+${gain} Spin Energy!`);
+      // 3 ta perkdan bittasini tanlash oynasini ochish
+      const shuffled = [...PERK_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+      openPerkModal(shuffled);
     });
+
+    // Boshida bitta oqim chiqarib qo'yamiz
+    spawnTransportWave();
 
     // ================= ASOSIY SIKL =================
     let lastTime = performance.now();
 
     function update(dt) {
+      if (state.pausedForPerk) return;
+
       const autoTarget = state.autoLvl * 1.15;
       if (autoTarget > 0 && Math.abs(state.angVel) < autoTarget) {
         state.angVel += (autoTarget - state.angVel) * 3 * dt;
@@ -624,35 +956,73 @@
         if (state.comboTimer <= 0) state.combo = 1;
       }
 
-      const spawnRate = 1.5 + state.crowdLvl * 1.2;
-      spawnTimer += dt * spawnRate;
-      while (spawnTimer >= 1) {
-        spawnTimer -= 1;
-        spawnPerson();
+      // Transport to'lqinlarini chiqarish
+      const transportFreq = (0.34 + state.crowdLvl * 0.08) * (1 + state.engTransportLvl * 0.25 + state.perks.fastTransport * 0.35);
+      transportTimer += dt * transportFreq;
+      while (transportTimer >= 1) {
+        transportTimer -= 1;
+        spawnTransportWave();
       }
 
+      // Transport harakati
+      for (let i = vehicles.length - 1; i >= 0; i--) {
+        const v = vehicles[i];
+        if (v.type === "plane" || v.type === "train") {
+          v.x += v.vx * dt;
+          if (!v.dropped && Math.abs(v.x - v.dropX) < 16) {
+            v.dropped = true;
+            const startState = v.type === "plane" ? "falling" : "queue";
+            for (let k = 0; k < v.count; k++) {
+              spawnPersonAt(v.x + (Math.random() - 0.5) * 24, v.y + 8, startState);
+            }
+          }
+          if (v.x < -140 || v.x > W + 140) {
+            vehicles.splice(i, 1);
+          }
+        } else if (v.type === "tunnel") {
+          v.life -= dt;
+          if (v.life <= 0) vehicles.splice(i, 1);
+        }
+      }
+
+      // Odamlar harakati (devor cheklovi bilan)
       for (let i = people.length - 1; i >= 0; i--) {
         const p = people[i];
 
-        if (p.state === "queue") {
-          const targetX = cx + Math.sin(i * 1.65) * (gateR * 0.58);
-          const targetY = cy + gateR + 18;
-          const dx = targetX - p.x;
-          const dy = targetY - p.y;
+        if (p.state === "falling") {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 320 * dt;
+          p.walkPhase += dt * 14;
+          const floorY = cy + gateR + 24;
+          if (p.y >= floorY) {
+            p.y = floorY;
+            p.vy = 0;
+            p.vx = 0;
+            p.state = "queue";
+          }
+        } else if (p.state === "queue") {
+          // Devor pastida navbatda turish (devordan o'tib ketmaydi)
+          const slotX = cx + Math.sin(i * 1.45) * Math.min(gateR * 0.85, (W - 60) * 0.35);
+          const slotY = cy + gateR + 24 + ((i % 3) * 10);
+          const dx = slotX - p.x;
+          const dy = slotY - p.y;
           const dist = Math.hypot(dx, dy);
 
-          if (dist > 4) {
-            p.x += (dx / dist) * 78 * dt;
-            p.y += (dy / dist) * 78 * dt;
+          if (dist > 3) {
+            p.x += (dx / dist) * 82 * dt;
+            p.y += (dy / dist) * 82 * dt;
             p.walkPhase += dt * 11;
           } else {
-            p.walkPhase += dt * 3;
+            p.walkPhase += dt * 2.5;
           }
 
-          if (dist < 28 && speed > 0.35) {
+          // Faqat eshik markaziga yaqinlashib, eshik aylanayotganda ichkariga kiradi
+          const dCenter = Math.hypot(p.x - cx, p.y - cy);
+          if (dCenter < gateR + 14 && p.y > cy - 4 && speed > 0.35) {
             p.state = "inside";
             p.pocketAngle = Math.atan2(p.y - cy, p.x - cx);
-            p.pocketDist = 0.45 + Math.random() * 0.32;
+            p.pocketDist = 0.45 + Math.random() * 0.3;
             p.spinTime = 0;
           }
         } else if (p.state === "inside") {
@@ -662,42 +1032,21 @@
           p.x = cx + Math.cos(p.pocketAngle) * (gateR * p.pocketDist);
           p.y = cy + Math.sin(p.pocketAngle) * (gateR * p.pocketDist);
 
-          if (speed > 13.5 && Math.random() < dt * 4) {
-            p.state = "flying";
-            const outAng = p.pocketAngle + (Math.random() - 0.5) * 0.6;
-            p.vx = Math.cos(outAng) * (220 + speed * 12);
-            p.vy = Math.sin(outAng) * (220 + speed * 12) - 100;
-            p.tumbleVel = (Math.random() < 0.5 ? -1 : 1) * (10 + speed * 0.5);
+          // Eshik aylanishini yakunlab yuqori qismga o'tganda ichkariga kiradi
+          if (p.spinTime >= Math.PI * 0.9 && p.y < cy - gateR * 0.25) {
+            p.state = "entered";
             state.combo = Math.min(25, state.combo + 1);
             state.comboTimer = 3.0;
-            Sound.playFly(state.combo);
-            addPopup(p.x, p.y - 12, `UCHDI! x${state.combo}`);
-            continue;
-          }
-
-          if (p.spinTime >= Math.PI * 0.85 && p.y < cy - gateR * 0.25) {
-            p.state = "entered";
-            const earned = getIncomePerPerson() * state.combo;
+            const earned = getIncomePerPerson() * (1 + (state.combo - 1) * 0.1);
             state.money += earned;
             state.passed += 1;
             state.totalPassedRun += 1;
             state.wallPulse = 1;
             Sound.playEnter(state.combo);
-            addPopup(p.x, p.y - 16, `+$${formatNum(earned)}`);
-          }
-        } else if (p.state === "flying") {
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vy += 430 * dt;
-          p.tumbleAngle += p.tumbleVel * dt;
-          p.walkPhase += dt * 22;
-          if (p.y > cy + gateR + 24) {
-            p.state = "queue";
-            p.tumbleAngle = 0;
-            p.x = Math.max(24, Math.min(W - 24, p.x));
+            addPopup(p.x, p.y - 14, `+$${formatNum(earned)}`);
           }
         } else if (p.state === "entered") {
-          p.y -= 105 * dt;
+          p.y -= 100 * dt;
           p.walkPhase += dt * 14;
           if (p.y < -28) {
             people.splice(i, 1);
@@ -706,7 +1055,7 @@
       }
 
       for (let i = popups.length - 1; i >= 0; i--) {
-        popups[i].y -= 38 * dt;
+        popups[i].y -= 36 * dt;
         popups[i].life -= dt * 1.15;
         if (popups[i].life <= 0) popups.splice(i, 1);
       }
@@ -719,17 +1068,20 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      const wallOffset = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 3;
+      const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 2.5;
       ctx.strokeStyle = fg;
       ctx.lineWidth = 4;
 
+      // Eshik atrofida ixcham yon devorchalar (to'liq ko'ndalang devor yo'q)
+      const sideWallLen = Math.min(46, Math.max(20, (W - gateR * 2) * 0.22));
       ctx.beginPath();
-      ctx.moveTo(0, cy + wallOffset);
-      ctx.lineTo(cx - gateR, cy + wallOffset);
-      ctx.moveTo(cx + gateR, cy + wallOffset);
-      ctx.lineTo(W, cy + wallOffset);
+      ctx.moveTo(cx - gateR - sideWallLen, cy + pulse);
+      ctx.lineTo(cx - gateR, cy + pulse);
+      ctx.moveTo(cx + gateR, cy + pulse);
+      ctx.lineTo(cx + gateR + sideWallLen, cy + pulse);
       ctx.stroke();
 
+      // Aylanuvchi eshik doirasi
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(cx, cy, gateR, -Math.PI * 0.82, -Math.PI * 0.18);
@@ -741,12 +1093,13 @@
 
       ctx.fillStyle = fg;
       ctx.globalAlpha = 0.35;
-      ctx.font = "700 12px sans-serif";
+      ctx.font = "700 11px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("ICHKARI (BINO)", cx, 24);
-      ctx.fillText("TASHQARI (NAVBAT)", cx, H - 14);
+      ctx.fillText("ICHKARI (BINO)", cx, 22);
+      ctx.fillText("TASHQARI (NAVBAT)", cx, H - 10);
       ctx.globalAlpha = 1;
 
+      // Parraklar
       const blades = bladeOptions[state.bladeIndex];
       ctx.lineWidth = 5;
       ctx.lineCap = "round";
@@ -758,21 +1111,27 @@
         ctx.stroke();
       }
 
+      // Markaziy o'q
       ctx.fillStyle = fg;
       ctx.beginPath();
-      ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = bg;
       ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
+      // Transportlar va odamchalar
+      for (const v of vehicles) {
+        drawVehicle(v, fg, bg);
+      }
       for (const p of people) {
         drawStickPerson(p, fg);
       }
 
+      // Qalqib chiquvchi yozuvlar
       ctx.fillStyle = fg;
-      ctx.font = "800 13px sans-serif";
+      ctx.font = "800 12px sans-serif";
       ctx.textAlign = "center";
       for (const pop of popups) {
         ctx.globalAlpha = Math.max(0, pop.life);
@@ -794,22 +1153,29 @@
         badge.style.opacity = "0";
       }
 
+      const perksWrap = document.getElementById("active-perks");
+      const chips = [];
+      if (state.perks.goldenTicket > 0) chips.push(`Oltin Chipta x${state.perks.goldenTicket}`);
+      if (state.perks.fastTransport > 0) chips.push(`Tez Transport x${state.perks.fastTransport}`);
+      if (state.perks.megaCrew > 0) chips.push(`Katta Ekipaj x${state.perks.megaCrew}`);
+      perksWrap.innerHTML = chips.map((c) => `<span class="perk-chip">${c}</span>`).join("");
+
       const feeCost = getFeeCost();
       document.getElementById("lvl-fee").textContent = `Lv ${state.feeLvl}`;
       document.getElementById("cost-fee").textContent = `$${formatNum(feeCost)}`;
-      document.getElementById("upg-fee").disabled = state.money < feeCost;
+      document.getElementById("upg-fee").disabled = state.money < feeCost || state.pausedForPerk;
 
       const autoCost = getAutoCost();
       document.getElementById("lvl-auto").textContent = `Lv ${state.autoLvl}`;
       document.getElementById("cost-auto").textContent = `$${formatNum(autoCost)}`;
-      document.getElementById("upg-auto").disabled = state.money < autoCost;
+      document.getElementById("upg-auto").disabled = state.money < autoCost || state.pausedForPerk;
 
       const curBlades = bladeOptions[state.bladeIndex];
       document.getElementById("lvl-blades").textContent = `${curBlades} ta`;
       if (state.bladeIndex < bladeCosts.length) {
         const bCost = bladeCosts[state.bladeIndex];
         document.getElementById("cost-blades").textContent = `$${formatNum(bCost)}`;
-        document.getElementById("upg-blades").disabled = state.money < bCost;
+        document.getElementById("upg-blades").disabled = state.money < bCost || state.pausedForPerk;
       } else {
         document.getElementById("cost-blades").textContent = "MAKSIMAL";
         document.getElementById("upg-blades").disabled = true;
@@ -818,11 +1184,21 @@
       const crowdCost = getCrowdCost();
       document.getElementById("lvl-crowd").textContent = `Lv ${state.crowdLvl}`;
       document.getElementById("cost-crowd").textContent = `$${formatNum(crowdCost)}`;
-      document.getElementById("upg-crowd").disabled = state.money < crowdCost;
+      document.getElementById("upg-crowd").disabled = state.money < crowdCost || state.pausedForPerk;
+
+      // Spin Energy tugmalari
+      document.getElementById("elvl-income").textContent = `Lv ${state.engIncomeLvl}`;
+      document.getElementById("eng-income").disabled = state.energy < 1 || state.pausedForPerk;
+
+      document.getElementById("elvl-transport").textContent = `Lv ${state.engTransportLvl}`;
+      document.getElementById("eng-transport").disabled = state.energy < 1 || state.pausedForPerk;
+
+      document.getElementById("elvl-crowd").textContent = `Lv ${state.engCrowdLvl}`;
+      document.getElementById("eng-crowd").disabled = state.energy < 1 || state.pausedForPerk;
 
       const rGain = getRebirthGain();
       document.getElementById("rebirth-gain").textContent = `+${rGain} Energy`;
-      document.getElementById("upg-rebirth").disabled = rGain <= 0;
+      document.getElementById("upg-rebirth").disabled = rGain <= 0 || state.pausedForPerk;
     }
 
     function loop(now) {
