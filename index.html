@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#111111" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SPINGATE" />
+  <link rel="manifest" href="./manifest.json" />
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
   <title>SPINGATE</title>
   <style>
     :root {
@@ -1020,6 +1027,23 @@
   </div>
 
   <script>
+    // Generate SVG app icon matching the 3-blade circle mark
+    (function setThreeBladeAppIcon() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="124" fill="#181818"/>
+        <circle cx="256" cy="256" r="158" fill="none" stroke="#e8e8e4" stroke-width="26"/>
+        <line x1="256" y1="256" x2="256" y2="98" stroke="#e8e8e4" stroke-width="24" stroke-linecap="round"/>
+        <line x1="256" y1="256" x2="392.8" y2="335" stroke="#e8e8e4" stroke-width="24" stroke-linecap="round"/>
+        <line x1="256" y1="256" x2="119.2" y2="335" stroke="#e8e8e4" stroke-width="24" stroke-linecap="round"/>
+        <circle cx="256" cy="256" r="34" fill="#e8e8e4"/>
+      </svg>`;
+      const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      const fav = document.getElementById("dynamic-favicon");
+      const apple = document.getElementById("dynamic-apple-icon");
+      if (fav) fav.href = url;
+      if (apple) apple.href = url;
+    })();
+
     const Sound = {
       ctx: null,
       enabled: true,
@@ -1567,7 +1591,6 @@
       targetCtx.lineTo(hubTop.x + hubW, hubTop.y);
       targetCtx.stroke();
 
-      // Central ring / spoked hub matching reference scene
       targetCtx.fillStyle = bg;
       targetCtx.strokeStyle = fg;
       targetCtx.lineWidth = 3.0 * Math.max(0.72, zoom);
@@ -1592,7 +1615,6 @@
       }
     }
 
-    // Title screen scene matching the curved-blade revolving door, walls, steps & dense crowd
     function drawTitleScene(now) {
       if (document.getElementById("title-screen").classList.contains("hidden")) return;
       const dark = document.body.classList.contains("dark");
@@ -1604,7 +1626,6 @@
       const tTilt = 0.56;
       const r = tBaseR;
 
-      // Left & right architectural corridor walls with window bays
       const drawCorridorSide = (dir) => {
         const startX = tcx + dir * (r + 12);
         const endX = tcx + dir * (TW * 0.72);
@@ -1627,7 +1648,6 @@
         tCtx.fill();
         tCtx.stroke();
 
-        // Window recesses
         const bays = 4;
         for (let i = 0; i < bays; i++) {
           const tA = 0.1 + (i / bays) * 0.8;
@@ -1650,7 +1670,6 @@
       drawCorridorSide(-1);
       drawCorridorSide(1);
 
-      // Left & right stepped platforms / ramps
       const drawStepsBlock = (ox, oy) => {
         const bw = 54, bh = 38;
         const c1 = toIso(ox - bw / 2, oy - bh / 2, 0, tcx, tcy, tTilt, 1);
@@ -1683,7 +1702,6 @@
       drawStepsBlock(tcx - r - 64, tcy + 28);
       drawStepsBlock(tcx + r + 64, tcy + 62);
 
-      // Outer curved enclosure wall segments + dashed top arc
       tCtx.strokeStyle = fg;
       tCtx.lineWidth = 2.6;
       tCtx.beginPath();
@@ -1697,10 +1715,8 @@
       tCtx.stroke();
       tCtx.restore();
 
-      // Curved blades + central spoked hub
       drawMorphingBlades(tCtx, tcx, tcy, r, tAngle, 4, 0.72, fg, bg, tTilt, 1);
 
-      // Dense crowd streaming in from bottom/sides and exiting upward
       const drawMiniPerson = (px, py, sc = 1) => {
         const iso = toIso(px, py, 0, tcx, tcy, tTilt, 1);
         tCtx.save();
@@ -1720,9 +1736,7 @@
         tCtx.restore();
       };
 
-      // Incoming queue & clustered crowd around gate
       for (let i = 0; i < 95; i++) {
-        const seedA = i * 2.39996;
         const ring = (i % 7) * 9;
         const rad = r * 0.45 + ring + ((i * 13) % 24);
         const ang = Math.PI * 0.12 + (i / 95) * Math.PI * 0.76 + Math.sin(now * 0.0008 + i) * 0.04;
@@ -1731,7 +1745,6 @@
         drawMiniPerson(px, py, 0.86);
       }
 
-      // Outgoing stream rising above the revolving door
       for (let j = 0; j < 42; j++) {
         const prog = ((now * 0.00018 + j / 42) % 1);
         const spread = (Math.sin(j * 4.1) * 0.5) * (24 + prog * 70);
@@ -2568,6 +2581,12 @@
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
