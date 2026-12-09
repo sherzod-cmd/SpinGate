@@ -776,7 +776,7 @@
       </div>
 
       <div class="title-footer">
-        <span>v1.2.2 · Fullscreen</span>
+        <span>v1.2.4 · Fullscreen</span>
         <span>Goal: 8.20B</span>
       </div>
     </div>
@@ -811,7 +811,7 @@
       </div>
 
       <div class="hud-pills" id="hud-pills"></div>
-      <div id="hint-pill">Hold and move in a circle (16 turns = Gulp!)</div>
+      <div id="hint-pill">Hold and move slowly in a circle (16 turns = Gulp!)</div>
 
       <div class="dock-container">
         <div class="dock-frame">
@@ -1335,7 +1335,6 @@
         pocketDist: 0.55,
         spinTime: 0,
         walkPhase: Math.random() * Math.PI * 2,
-        armPhase: Math.random() * Math.PI * 2,
         slotOffset: (Math.random() - 0.5) * 2,
         isSpecial,
         isGiant,
@@ -1393,7 +1392,6 @@
       const fg = dark ? "#f4f4f1" : "#111111";
       const bg = dark ? "#111111" : "#f6f6f3";
 
-      // Soya (zinapoya va metro ostidagi soya)
       targetCtx.save();
       targetCtx.fillStyle = fg;
       targetCtx.globalAlpha = 0.15;
@@ -1406,7 +1404,6 @@
       targetCtx.fill();
       targetCtx.restore();
 
-      // Zinapoya bloki
       targetCtx.fillStyle = bg;
       targetCtx.strokeStyle = fg;
       targetCtx.lineWidth = 2.0 * Math.max(0.75, zoom);
@@ -1429,7 +1426,6 @@
         targetCtx.stroke();
       }
 
-      // Metro kirish arkasi / tunneli
       const metroX = stairX - 24;
       const metroY = stairY + bh / 2 + 20;
       const mLeft = toIso(metroX - 24, metroY, 0, originX, originY, tiltY, zoom);
@@ -1447,20 +1443,18 @@
       targetCtx.closePath();
       targetCtx.stroke();
 
-      // Ichki qorong'u metro portali
       targetCtx.save();
       targetCtx.globalAlpha = 0.25;
       targetCtx.fillStyle = fg;
       targetCtx.fillRect(mTopL.x + 3 * zoom, mTopL.y + 4 * zoom, Math.max(8, mTopR.x - mTopL.x - 6 * zoom), Math.max(8, mLeft.y - mTopL.y - 4 * zoom));
       targetCtx.restore();
 
-      // "METRO" belgisi
       targetCtx.fillStyle = fg;
       targetCtx.font = `900 ${Math.max(8, Math.round(9 * zoom))}px sans-serif`;
       targetCtx.textAlign = "center";
       targetCtx.fillText("METRO", (mTopL.x + mTopR.x) * 0.5, (mTopL.y + mTopR.y) * 0.5 - 6 * zoom);
 
-      // Metro zinasi bo'ylab chiqib kelayotgan mini yo'lovchilar (qo'llari harakatlanuvchi)
+      // Metro zinasi bo'ylab chiqib kelayotgan qop-qora siluetli yo'lovchilar (qo'lsiz, oq ramkasiz)
       const count = isTitle ? 5 : 4;
       for (let i = 0; i < count; i++) {
         const prog = ((nowMs * 0.00035 + i / count) % 1);
@@ -1468,7 +1462,6 @@
         const py = metroY - 4 - prog * (bh + 14);
         const pz = (1 - prog) * 7;
         const pIso = toIso(px, py, pz, originX, originY, tiltY, zoom);
-        const swing = Math.sin(nowMs * 0.01 + i * 1.7) * 3.2;
 
         targetCtx.save();
         targetCtx.translate(pIso.x, pIso.y);
@@ -1482,18 +1475,7 @@
         targetCtx.fill();
         targetCtx.globalAlpha = 1;
 
-        // Qo'llar
-        targetCtx.strokeStyle = fg;
-        targetCtx.lineWidth = 2.0;
-        targetCtx.lineCap = "round";
-        targetCtx.beginPath();
-        targetCtx.moveTo(-3, -11);
-        targetCtx.lineTo(-5.5, -7 + swing * 0.5);
-        targetCtx.moveTo(3, -11);
-        targetCtx.lineTo(5.5, -7 - swing * 0.5);
-        targetCtx.stroke();
-
-        // Tana va bosh
+        // Faqat qop-qora siluet
         targetCtx.fillStyle = fg;
         targetCtx.beginPath();
         targetCtx.roundRect(-3.6, -12, 7.2, 6.8, 2.6);
@@ -1518,7 +1500,6 @@
       }
 
       const stride = Math.sin(p.walkPhase) * (p.state === "queue" ? 3.8 : 2.6);
-      const armSwing = Math.cos(p.walkPhase + (p.armPhase || 0)) * 3.6;
       const hop = p.state === "queue" ? Math.abs(Math.cos(p.walkPhase)) * 1.4 : 0;
 
       // 1. Soya (ground shadow)
@@ -1534,9 +1515,9 @@
       const shoulderY = -12.5 - hop;
       const headY = -17.5 - hop;
 
-      // 2. Oyoqlar
-      ctx.strokeStyle = bg;
-      ctx.lineWidth = 4.6;
+      // 2. Oyoqlar (faqat qop-qora siluet, oq ramkasiz)
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 3.0;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(-1.4, hipY);
@@ -1545,60 +1526,18 @@
       ctx.lineTo(1.4 - stride, footY);
       ctx.stroke();
 
-      ctx.strokeStyle = fg;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(-1.4, hipY);
-      ctx.lineTo(-1.4 + stride, footY);
-      ctx.moveTo(1.4, hipY);
-      ctx.lineTo(1.4 - stride, footY);
-      ctx.stroke();
-
-      // 3. Qo'llar (harakatlanuvchi qo'llar + kaft)
-      ctx.strokeStyle = bg;
-      ctx.lineWidth = 4.0;
-      ctx.beginPath();
-      ctx.moveTo(-3.8, shoulderY + 1);
-      ctx.lineTo(-5.8, shoulderY + 5.5 + armSwing * 0.65);
-      ctx.moveTo(3.8, shoulderY + 1);
-      ctx.lineTo(5.8, shoulderY + 5.5 - armSwing * 0.65);
-      ctx.stroke();
-
-      ctx.strokeStyle = fg;
-      ctx.lineWidth = 2.1;
-      ctx.beginPath();
-      ctx.moveTo(-3.8, shoulderY + 1);
-      ctx.lineTo(-5.8, shoulderY + 5.5 + armSwing * 0.65);
-      ctx.moveTo(3.8, shoulderY + 1);
-      ctx.lineTo(5.8, shoulderY + 5.5 - armSwing * 0.65);
-      ctx.stroke();
-
+      // 3. Tana (faqat qop-qora siluet, oq ramkasiz)
       ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.arc(-5.8, shoulderY + 5.5 + armSwing * 0.65, 1.5, 0, Math.PI * 2);
-      ctx.arc(5.8, shoulderY + 5.5 - armSwing * 0.65, 1.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 4. Tana
-      ctx.fillStyle = fg;
-      ctx.strokeStyle = bg;
-      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.roundRect(-4.2, shoulderY, 8.4, 7.6, 3.8);
       ctx.fill();
-      ctx.stroke();
 
-      // 5. Bosh
-      ctx.fillStyle = p.isSpecial ? bg : fg;
-      ctx.strokeStyle = p.isSpecial ? fg : bg;
-      ctx.lineWidth = 1.8;
+      // 4. Bosh (faqat qop-qora siluet, oq ramkasiz)
       ctx.beginPath();
       ctx.arc(0, headY, 4.4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
 
       if (p.isSpecial) {
-        ctx.fillStyle = fg;
         ctx.beginPath();
         ctx.moveTo(-3.2, headY - 3.6);
         ctx.lineTo(0, headY - 7.4);
@@ -1617,7 +1556,6 @@
       ctx.translate(iso.x, iso.y);
       ctx.scale(s, s);
 
-      // Transport soyasi
       ctx.fillStyle = fg;
       ctx.globalAlpha = 0.16;
       ctx.beginPath();
@@ -1716,7 +1654,6 @@
     }
 
     function drawMorphingBlades(targetCtx, originX, originY, radius, angle, bladeCount, curveAmt, fg, bg, tiltY = 0.58, zoom = 1) {
-      // Aylanma eshik ostidagi soya
       targetCtx.save();
       targetCtx.fillStyle = fg;
       targetCtx.globalAlpha = 0.14;
@@ -1825,7 +1762,6 @@
         const b0 = toIso(startX, y0, wH, tcx, tcy, tTilt, 1);
         const b1 = toIso(endX, y0, wH, tcx, tcy, tTilt, 1);
 
-        // Devor soyasi
         tCtx.save();
         tCtx.fillStyle = fg;
         tCtx.globalAlpha = 0.12;
@@ -1872,7 +1808,6 @@
       drawCorridorSide(-1);
       drawCorridorSide(1);
 
-      // Zinapoyali metro (titul sahnasida)
       drawStairwayMetro(tCtx, tcx, tcy, r, tTilt, 1, now, true);
 
       tCtx.strokeStyle = fg;
@@ -1890,9 +1825,8 @@
 
       drawMorphingBlades(tCtx, tcx, tcy, r, tAngle, 4, 0.72, fg, bg, tTilt, 1);
 
-      const drawMiniPerson = (px, py, sc = 1, idx = 0) => {
+      const drawMiniPerson = (px, py, sc = 1) => {
         const iso = toIso(px, py, 0, tcx, tcy, tTilt, 1);
-        const swing = Math.sin(now * 0.008 + idx) * 2.8;
         tCtx.save();
         tCtx.translate(iso.x, iso.y);
         tCtx.scale(sc, sc);
@@ -1905,28 +1839,14 @@
         tCtx.fill();
         tCtx.globalAlpha = 1;
 
-        // Qo'llar
-        tCtx.strokeStyle = fg;
-        tCtx.lineWidth = 1.8;
-        tCtx.beginPath();
-        tCtx.moveTo(-3.2, -9.8);
-        tCtx.lineTo(-5.2, -6 + swing * 0.5);
-        tCtx.moveTo(3.2, -9.8);
-        tCtx.lineTo(5.2, -6 - swing * 0.5);
-        tCtx.stroke();
-
-        // Tana va bosh
+        // Faqat qop-qora siluet (qo'lsiz, oq ramkasiz)
         tCtx.fillStyle = fg;
-        tCtx.strokeStyle = bg;
-        tCtx.lineWidth = 1.4;
         tCtx.beginPath();
         tCtx.roundRect(-3.2, -10.5, 6.4, 6.2, 2.5);
         tCtx.fill();
-        tCtx.stroke();
         tCtx.beginPath();
         tCtx.arc(0, -14, 3.3, 0, Math.PI * 2);
         tCtx.fill();
-        tCtx.stroke();
         tCtx.restore();
       };
 
@@ -1936,7 +1856,7 @@
         const ang = Math.PI * 0.12 + (i / 85) * Math.PI * 0.76 + Math.sin(now * 0.0008 + i) * 0.04;
         const px = tcx + Math.cos(ang) * rad;
         const py = tcy + Math.sin(ang) * rad;
-        drawMiniPerson(px, py, 0.88, i);
+        drawMiniPerson(px, py, 0.88);
       }
 
       for (let j = 0; j < 38; j++) {
@@ -1944,7 +1864,7 @@
         const spread = (Math.sin(j * 4.1) * 0.5) * (24 + prog * 70);
         const px = tcx + spread;
         const py = tcy - r * 0.4 - prog * (TH * 0.65);
-        drawMiniPerson(px, py, 0.86, j + 100);
+        drawMiniPerson(px, py, 0.86);
       }
     }
 
@@ -2004,7 +1924,6 @@
       state.crankAccum = 0;
       state.angVel = 0;
       state.combo = 1;
-      state.money = 0;
       people.length = 0;
       vehicles.length = 0;
       for (let k = 0; k < 10; k++) {
@@ -2026,7 +1945,7 @@
       Sound.init();
       showInfoModal("SPINGATE — Credits", `
         <p><strong>SPINGATE INC.</strong></p>
-        <p>Slanted 3D Revolving Door Incremental Simulation with Stairway Metro, Shadows & Animated Arms.</p>
+        <p>Slanted 3D Revolving Door Incremental Simulation with Stairway Metro & Shadows.</p>
       `);
     });
     document.getElementById("menu-quit").addEventListener("click", () => {
@@ -2038,6 +1957,7 @@
 
     let dragging = false;
     let lastPointerAngle = 0;
+    const MAX_STEP_DIFF = 0.032;
 
     function getAngleFromCenter(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
@@ -2073,19 +1993,28 @@
 
       dragging = true;
       lastPointerAngle = getAngleFromCenter(e.clientX, e.clientY);
+      state.angVel *= 0.25;
       document.getElementById("hint-pill").style.display = "none";
     });
 
     window.addEventListener("pointermove", (e) => {
       if (!dragging || state.pausedForPerk) return;
       const curAngle = getAngleFromCenter(e.clientX, e.clientY);
-      const diff = normalizeAngleDiff(curAngle - lastPointerAngle);
+      let diff = normalizeAngleDiff(curAngle - lastPointerAngle);
       lastPointerAngle = curAngle;
 
-      const gearMult = 1 + (state.gearLvl - 1) * 0.22;
-      const delta = diff * gearMult;
+      if (diff > MAX_STEP_DIFF) diff = MAX_STEP_DIFF;
+      if (diff < -MAX_STEP_DIFF) diff = -MAX_STEP_DIFF;
+
+      const slowStartFactor = 0.28 + Math.min(state.gearLvl - 1, 20) * 0.06;
+      const delta = diff * slowStartFactor;
+
       state.angle += delta;
-      state.angVel = state.angVel * 0.65 + delta * 25;
+      state.angVel = state.angVel * 0.78 + delta * 3.2;
+
+      const maxManualVel = 1.6 + Math.min(state.gearLvl - 1, 25) * 0.35;
+      if (state.angVel > maxManualVel) state.angVel = maxManualVel;
+      if (state.angVel < -maxManualVel) state.angVel = -maxManualVel;
 
       state.crankAccum += Math.abs(delta);
       if (state.crankAccum >= Math.PI * 2 * 16) {
@@ -2328,7 +2257,7 @@
 
       const prevAngle = state.angle;
       state.angle += state.angVel * dt;
-      const friction = Math.min(0.86, 0.42 + (state.gearLvl - 1) * 0.04);
+      const friction = dragging ? 0.25 : Math.min(0.86, 0.42 + (state.gearLvl - 1) * 0.04);
       state.angVel *= Math.pow(friction, dt);
 
       if (state.wallPulse > 0) state.wallPulse = Math.max(0, state.wallPulse - dt * 3);
@@ -2494,14 +2423,14 @@
             p.walkPhase += dt * 3;
           }
 
-          if (Math.abs(p.x - cx) < gateR * 0.9 && p.y <= cy + gateR + 8 && (speed > 0.12 || gulpActive)) {
+          if (Math.abs(p.x - cx) < gateR * 0.9 && p.y <= cy + gateR + 8 && (speed > 0.08 || gulpActive)) {
             p.state = "inside";
             p.pocketAngle = Math.PI * 0.5 + (p.x - cx) / Math.max(20, gateR);
             p.pocketDist = 0.55 + Math.random() * 0.25;
             p.spinTime = 0;
           }
         } else if (p.state === "inside") {
-          const spinRate = gulpActive && speed < 3.5 ? 5.5 : (Math.abs(state.angVel) > 0.12 ? state.angVel : 3.0);
+          const spinRate = gulpActive && speed < 3.5 ? 5.5 : (Math.abs(state.angVel) > 0.08 ? state.angVel : 2.2);
           p.pocketAngle += spinRate * dt;
           p.spinTime += Math.abs(spinRate) * dt;
           p.walkPhase += dt * (9 + Math.abs(spinRate));
@@ -2528,7 +2457,7 @@
             }
             if (popupCooldown <= 0) {
               popupCooldown = 0.08;
-              const popPos = toIso(p.x, p.y, 0, cx, cy, tiltY, zoom);
+              const popPos = toIso(p.x, p.y, 0, cx, cy, getTiltY(), getCameraZoom());
               addPopup(popPos.x, popPos.y - 12, `${p.isSpecial ? "VIP " : ""}+$${formatNum(earned)}`);
             }
           }
@@ -2536,7 +2465,7 @@
           p.y -= 195 * dt;
           p.x += p.slotOffset * 28 * dt;
           p.walkPhase += dt * 16;
-          if (toIso(p.x, p.y, 0, cx, cy, tiltY, zoom).y < -18) people.splice(i, 1);
+          if (toIso(p.x, p.y, 0, cx, cy, getTiltY(), getCameraZoom()).y < -18) people.splice(i, 1);
         }
       }
 
@@ -2579,7 +2508,6 @@
       }
       ctx.restore();
 
-      // Zinapoyali metro (o'yin sahnasida)
       drawStairwayMetro(ctx, cx, cy, gateR, tiltY, zoom, nowMs, false);
 
       const pulse = Math.sin(state.wallPulse * Math.PI * 4) * state.wallPulse * 1.5;
